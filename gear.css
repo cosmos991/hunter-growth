@@ -33,3 +33,22 @@
 #flow #smith .pouch>span{white-space:nowrap}
 #flow #smith .items button>small{flex:none}
 @media(max-width:370px){#flow #smith .items button{gap:6px;padding:9px}#flow #smith .items small{font-size:10px}}
+.risks,.modifiers,.target{display:flex;justify-content:space-between;gap:14px;font-size:12px}
+.risks>div{flex:1;color:#d3e3fa;--risk:#ffca68}
+.risks>div+div{--risk:#ff789d}
+.risks b{float:right;color:var(--risk)}
+.risks>div>div{display:flex;gap:3px;margin-top:6px}
+.risks span{flex:1;height:5px;background:#35415d;transform:skew(-16deg)}
+.risks .filled{background:var(--risk)}
+.modifiers{color:#e0beff;gap:3px;font-size:11px}
+.modifiers span+span{color:#ffe4ad}
+.target{align-items:center;padding:6px 0;border-bottom:1px solid #29405c;gap:8px}
+.target .beast{width:42px}
+.target small{display:block}
+.target>small{margin-left:auto}
+.report p{font-size:13px;line-height:1.55;margin:10px 0}
+.report strong{font-size:13px}
+#flow[data-page=hub]{gap:12px}
+#flow[data-page=hub] article{gap:9px}
+#flow[data-page=hub] figure{height:21svh}
+@media(max-height:760px){#flow[data-page=hub]{gap:9px}#flow[data-page=hub] article{gap:6px}#flow[data-page=hub] figure{height:15svh}}

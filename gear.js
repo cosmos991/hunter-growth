@@ -15,11 +15,12 @@ const weaponsByTier=[['훈련 장검','훈련 단검','훈련 대검'],['서광�
 const armorNames=['경량 전투복','중갑 조끼']
 const roll=()=>Math.random()
 function generateGate(){
+ const r=state.report=makeReport(!!localStorage.riftBattle)
  const ids=[0,1,2,3], stones=[0,1,2,3]
  const pick=list=>list.splice(Math.floor(roll()*list.length),1)[0]
  return [0,1,2].map((stage)=>{
   const id=pick(ids),el=pick(stones)
-  return {id,el,hp:145+stage*55+beasts[id][1]+5*Math.floor(roll()*3),power:Math.floor(roll()*3)}
+  return {id,el,hp:145+r.rank*15+stage*55+beasts[id][1]+5*Math.floor(roll()*3),power:r.risk-1+Math.floor(roll()*3)}
  })
 }
 function gate(){
@@ -39,12 +40,50 @@ function stone(i){return '<span style="color:'+colors[i]+'">◆ '+elements[i]+'<
 function preview(){
  return '<div class="scout">'+gate().map(({id,el},i)=>`<div>${sprite(id)}<span>${i===2?'보스 · ':''}${beasts[id][0]}<br>${stone(el)}</span></div>`).join('')+'</div>'
 }
+const penalties=['없음','회복 억제','기력 저하','마력 누출']
+const penaltyDetails=['불이익 없음','회복약 회복량 45 → 30','방어 시 기력 회복 2 → 1','각 구역 시작 기력 −1']
+function makeReport(legacy=false){
+ const rank=legacy?0:Math.floor(roll()*3)
+ const risk=1+rank+Number(!legacy&&roll()<.45)
+ const potential=Math.min(5,risk+1+Number(roll()<.4))
+ const chance=legacy?0:25+rank*15
+ return {rank,risk,potential:legacy?risk:potential,chance,surge:roll()*100<chance,
+  penalty:legacy?0:1+Math.floor(roll()*3),secret:Math.floor(roll()*4)}
+}
+function report(){
+ gate()
+ if(!state.report){state.report=makeReport(true);persist()}
+ return state.report
+}
+const grade=()=>['F','E','D'][report().rank]
+const penalty=()=>report().penalty
+const healValue=()=>penalty()===1?30:45
+const guardGain=()=>penalty()===2?1:2
+const initialEnergy=()=>Math.max(0,stats(w).energy-Number(penalty()===3))
+const enraged=()=>stage===2&&t>=5&&report().surge
+const surgePower=()=>3*(report().potential-report().risk)
+function riskBars(){
+ const {risk,potential}=report()
+ return '<div class="risks">'+[risk,potential].map((v,j)=>`<div>${j?'잠재 위험도':'위험도'} <b>${v}/5</b><div>${[1,2,3,4,5].map(n=>'<span class="'+(n<=v?'filled':'')+'"></span>').join('')}</div></div>`).join('')+'</div>'
+}
+function gateSummary(){
+ return riskBars()+preview()+'<div class="modifiers"><span>디버프 · '+penalties[penalty()]+'</span><span>숨겨진 보상 · ?</span></div>'
+}
 function scanGate(){
- const info=gate().map(({id,el,hp},i)=>`<p>${i===2?'보스':(i+1)+'구역'}　${stone(el)} ${beasts[id][0]} · HP ${hp}<br><small>${beasts[id].slice(3).join(' / ')}　·　마석과 가루 각 ${i===2?2:1}개</small></p>`).join('')
- show('<h3>게이트 탐색</h3>'+info+(state.job?'수주한 임무의 몬스터 구성은 고정됩니다.':'<button onclick="rescan()">다른 균열 탐색</button>'))
+ const r=report()
+ const info=gate().map(({id,el,hp},i)=>`<div class="target">${sprite(id)}<div>${i===2?'보스':(i+1)+'구역'}　${stone(el)} ${beasts[id][0]}<small>${beasts[id].slice(3).join(' / ')}</small></div><small>HP ${hp}</small></div>`).join('')
+ show(`<section class="report"><h3>폐쇄된 옥상　·　${grade()}급</h3>
+ ${riskBars()}
+ <p>보스전 5턴부터 ${r.chance?'광폭화 확률 '+r.chance+'% · 발동 시 공격력 +'+surgePower():'광폭화 없음'}</p>
+ <strong>몬스터 구성</strong>${info}
+ <p>디버프　${penalties[r.penalty]}<br><small>${penaltyDetails[r.penalty]}</small></p>
+ <strong>기본 보상</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>공략 보너스 · ${gear.drops<3?weaponsByTier[1][gear.drops]:'가루 3개'}${r.rank?' + 가루 '+r.rank+'개':''}</p>
+ <strong>숨겨진 보상　?</strong><p>보스전에서 회복약을 쓰지 않고 승리하면 발견합니다.</p></section>
+ ${state.job||!battle.hidden?'수주한 게이트의 정보가 고정되었습니다.':'<button onclick="rescan()">다른 균열 탐색</button>'}`)
+ modal.scrollTop=0
 }
 function rescan(){
- if(state.job)return
+ if(state.job||!battle.hidden)return
  state.gate=generateGate();persist();page('hub');scanGate()
 }
 function spawn(){
@@ -57,7 +96,7 @@ function intent(){
  const {id,power,el}=gate()[stage],species=beasts[id]
  const action=species[2][(t-1)%5]
  if(action===2)return ['숨 고르기',0]
- return [species[3+action],(action?34+stage*5:14+stage*3)+power+(el===0?2:0)]
+ return [species[3+action],(action?34+stage*5:14+stage*3)+power+(el===0?2:0)+(enraged()?surgePower():0)]
 }
 function loot(){
  const {el}=gate()[stage],qty=stage===2?2:1
@@ -68,6 +107,12 @@ function loot(){
    extra='<br>장비 획득 · '+weaponsByTier[1][gear.drops]+' (자동 장착)'
    gear.drops++
   }else{gear.dust+=3;extra='<br>추가 마석 가루 ×3'}
+  const r=report()
+  if(r.rank){gear.dust+=r.rank;extra+='<br>등급 보너스 · 가루 ×'+r.rank}
+  if(p===2){
+   gear.gems[r.secret]+=2
+   extra+='<br><strong>숨겨진 보상 발견</strong> · '+stone(r.secret)+' 마석 ×2'
+  }else extra+='<br>숨겨진 보상 미발견 · 회복약 사용'
  }
  persist()
  return '<p>'+stone(el)+' 마석 ×'+qty+' · 가루 ×'+qty+extra+'</p>'

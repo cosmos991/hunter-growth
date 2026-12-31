@@ -29,8 +29,8 @@ function page(key){
  <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`,
  hub:()=>banner(places[s.place],['lobby.png','title.png','lobby.png'][s.place],['center','center 34%','left'][s.place])+`
  <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
- <article><i>${s.job?'진행 중':'의뢰 게시판'}　 /　F급</i><div class="row"><h2>폐쇄된 옥상</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
- ${preview()}
+ <article><i>${s.job?'진행 중':'의뢰 게시판'}　 /　${grade()}급</i><div class="row"><h2>폐쇄된 옥상</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
+ ${gateSummary()}
  <button class="primary" onclick="mission()">${!s.job?(s.place?'협회로 이동':'임무 수주'):s.place===1?'게이트 입장':'게이트 앞으로 이동'}　›</button></article>
  <strong>자유 행동</strong>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
