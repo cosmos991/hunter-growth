@@ -6,7 +6,7 @@ module.exports=async(req,res)=>{
  if(req.method!=='POST')return res.status(405).end()
  if(!req.headers['content-type']?.startsWith('application/json'))return res.status(415).end()
  if(req.headers.origin && req.headers.origin!=='https://'+req.headers.host)return res.status(403).end()
- const token=process.env.AI_GATEWAY_API_KEY||process.env.VERCEL_OIDC_TOKEN
+ const token=process.env.AI_GATEWAY_API_KEY||process.env.VERCEL_OIDC_TOKEN||req.headers['x-vercel-oidc-token']
  if(!token)return res.status(503).json({error:'config'})
  const ip=req.headers['x-real-ip']||req.socket.remoteAddress
  const now=Date.now()
