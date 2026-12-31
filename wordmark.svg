@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 130">
+<defs>
+ <linearGradient id="ice" x2="0" y2="1">
+  <stop stop-color="#a4eaff"/><stop offset=".28" stop-color="white"/><stop offset=".61" stop-color="#f4fcff"/><stop offset=".85" stop-color="#a2ddfa"/><stop offset="1" stop-color="#53dffb"/>
+ </linearGradient>
+ <mask id="break"><path fill="white" d="M0 0H432V130H0Z"/><path d="M-4 85L86 55 24 79ZM142 97L237 46 188 75ZM327 70L426 23 362 57Z" fill="black"/></mask>
+</defs>
+<g fill="url(#ice)" fill-rule="evenodd" mask="url(#break)" transform="translate(12 0) skewX(-5)">
+<!-- 균 -->
+<path d="M6 12H92L83 45H66L70 23H20Z M-5 50H100L91 61H75V86L58 91V61H43V75H26V61H7Z M9 73L28 80V101H92L99 113H11V82Z"/>
+<!-- 열 -->
+<path d="M104 37A29 26 0 1 1 162 37A29 26 0 1 1 104 37M121 37A12 16 0 1 0 145 37A12 16 0 1 0 121 37 M161 20H176V12L195 5V64H176V53H162V43H176V31H161Z M105 68H195V95H133V104H195L202 115H115V85H177V78H115Z"/>
+<!-- 의 -->
+<path d="M206 47A33 32 0 1 1 272 47A33 32 0 1 1 206 47M224 47A15 21 0 1 0 254 47A15 21 0 1 0 224 47 M199 90L279 84 270 96 211 103Z M280 15L300 3V105L281 126Z"/>
+<!-- 밤 -->
+<path d="M320 11L339 17V31H358V10L375 16V65H322V20Z M339 41V54H358V41Z M385 13L404 4V32H424L413 44H404V66H385Z M321 72H404V105L410 115H330V82Z M348 83V104H386V83Z"/>
+</g></svg>

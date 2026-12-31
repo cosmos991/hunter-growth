@@ -38,21 +38,22 @@ button svg{width:21px}small{font-size:11px}
 </style>
 <style>
 [hidden]{display:none!important}
-#home{position:relative;width:min(100%,56.25svh);height:100svh;margin:auto;text-align:center;background:#050b19 url(title.png) center/cover;box-shadow:0 0 90px #17326670;overflow:hidden}
-#brand{position:absolute;top:7%;width:100%;text-shadow:0 0 20px #29d8ff66}
-#brand i{letter-spacing:.44em;font-size:min(3.3vw,1.9svh);padding-left:.44em}
-h1{font-size:min(14vw,8svh);letter-spacing:-.08em;margin:0;line-height:1.28;background:linear-gradient(white 45%,#88dafa);color:transparent;background-clip:text;font-weight:1000;transform:skew(-6deg)}
-#brand div{font:bold min(2.8vw,1.6svh) monospace;letter-spacing:.38em;color:#abd8ef;margin-top:6px}
-#choices{position:absolute;bottom:3%;width:100%;display:grid;justify-items:center;gap:1svh}
-#enter{background:linear-gradient(110deg,#93fff0,#44e5ec);color:#032031;width:76%;border:0;border-radius:2px;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);font-size:clamp(15px,2.3svh,21px);padding:1.65svh;letter-spacing:.12em}
-#choices div button{background:none;border:0;padding:1svh 14px;color:#c6d9eb}
-#choices small{color:#abd2ea}
 dialog{line-height:1.7}
 </style>
-<link rel="stylesheet" href="flow.css"><section hidden id="flow"></section><script src="flow.js"></script><section id=home>
-<div id=brand><i>◆ 각성 ◆</i><h1>균열의 밤</h1><div>NIGHT OF THE RIFT</div></div>
-<div id=choices><small id=slot></small><button id=enter onclick="enterGame()"></button>
-<div><button onclick="guide()">전투 안내</button>│<button onclick="records()">무기 숙련도</button></div></div>
+<link rel="stylesheet" href="title.css"><link rel="stylesheet" href="flow.css"><section hidden id="flow"></section><script src="flow.js"></script><section id=home>
+<div id=brand>
+  <i>각성</i>
+  <h1><img src="wordmark.svg" alt="균열의 밤"></h1>
+  <div>NIGHT OF THE RIFT</div>
+</div>
+<div id=choices>
+  <small id=slot></small>
+  <button id=enter onclick="enterGame()"><span id=enterLabel></span></button>
+  <div>
+    <button onclick="guide()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>전투 안내</button>
+    <button onclick="records()"><svg viewBox="0 0 24 24"><path d="M3 21L8 16M4 12L12 20M7 15L17 3L22 2L21 7L10 18"/></svg>무기 숙련도</button>
+  </div>
+</div>
 </section>
 <main hidden><header><span><i>01</i>　폐쇄된 옥상</span><button aria-label="메뉴" onclick="menu()">☰</button></header>
 <div id=arena></div><div id=bars></div>
@@ -76,8 +77,9 @@ function openBattle(){flow.hidden=true;home.hidden=true;battle.hidden=false}
 function titleScreen(){flow.hidden=true;
  modal.close();battle.hidden=true;home.hidden=false
  const save=JSON.parse(localStorage.riftBattle||'null')
- slot.textContent=save?'폐쇄된 옥상　·　'+(save.stage+1)+' / 3　·　'+save.t+'턴':state.name||state.city
- enter.textContent=save||localStorage.riftStory?'이어하기　›':'게임 시작　›'
+ slot.textContent=save?'폐쇄된 옥상　·　'+(save.stage+1)+' / 3　·　'+save.t+'턴':
+   localStorage.riftStory ? ({world:'세계관 설정',sheet:'헌터 등록',intro:'프롤로그',hub:state.name+'　·　'+places[state.place]})[state.page] : ''
+ enterLabel.textContent=save||localStorage.riftStory?'이어하기':'게임 시작'
 }
 function enterGame(){
  openBattle()
