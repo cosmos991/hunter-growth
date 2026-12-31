@@ -1,10 +1,10 @@
-const state=JSON.parse(localStorage.riftStory||'null')||{
+const state=JSON.parse(storyStorage.riftStory||'null')||{
  page:'world',city:'서울',world:'첫 게이트가 열린 지 10년. 도시 곳곳의 균열에서 마수가 쏟아진다. 헌터의 능력은 각성하는 순간 결정되며, 이후에는 바뀌지 않는다.',
  name:'',age:22,bio:'',arm:0,place:0,job:false,clears:0,chats:{}
 }
 const places=['헌터 협회','게이트 앞','전망대']
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-function persist(){localStorage.riftStory=JSON.stringify(state)}
+function persist(){storyStorage.riftStory=JSON.stringify(state)}
 function page(key){
  modal.close();home.hidden=battle.hidden=true;flow.hidden=false
  state.page=key;persist()
@@ -37,6 +37,7 @@ function page(key){
  <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · 4시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}
  <div class="row"><strong>자유 행동</strong><button id="pauseButton" onclick="restMenu()">☾　휴식</button></div>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
+ <button id="teamButton" onclick="social()">동료 관리 · ${career.contacts.length}명${partner()?"　동행 "+esc(partner().name):""}</button>
  <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
  <nav><button onclick="smith()">장비 공방</button><button onclick="profile()">캐릭터 시트</button><button onclick="records()">무기 숙련도</button></nav>`
  }
@@ -57,4 +58,3 @@ function mission(){
  if(state.place!==1)return moveTo(1)
  enterGate()
 }
-function social(context){show('<h3>'+context+'</h3>아직 등록된 동료가 없습니다.')}

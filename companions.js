@@ -1,0 +1,70 @@
+const recruits=[
+ {name:'윤해솔',role:'빙결 사수',bio:'구조대 출신. 빙결 화살로 적의 발을 묶는다. 걱정이 많아도 농담부터 던진다.'},
+ {name:'차이준',role:'결계 검사',bio:'무너진 게이트에서 생환한 검사. 결계의 반동으로 검을 가속한다. 과묵하지만 약속은 꼭 지킨다.'}
+]
+function partner(){
+ return career.contacts.find(c=>c.id&&c.id===career.partner)
+}
+function assist(){
+ return !career.exam&&partner()&&t%3===0?6+hunterRank()*2:0
+}
+function social(context='동료 관리'){
+ const team=career.contacts
+ const badge=document.getElementById("teamButton")
+ if(badge)badge.textContent="동료 관리 · "+team.length+"명"+(partner()?"　동행 "+partner().name:"")
+ show(`<section class="roster"><h3>${context} · 동료 ${team.length}명</h3>
+ <small>한 명과 동행할 수 있어요. 승급 시험을 제외하고 3턴마다 지원 공격을 합니다. 현재 피해 +${6+hunterRank()*2}</small>
+ ${team.map((c,i)=>`<article><small>${c===partner()?'◆ 동행 중 · ':''}${esc(c.role||'지인')} · 친밀도 ${c.bond}</small><h3>${esc(c.name)}</h3>
+ <p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
+ <div class="row"><button class="on" onclick="chat('${context==='데이트'?'데이트':'만남'}',career.contacts[${i}])">${context==='데이트'?'데이트':'대화'}</button><button onclick="chat('단말',career.contacts[${i}])">단말</button>
+ <button onclick="joinParty(${i})">${c===partner()?'해제':'동행'}</button></div></article>`).join('')}
+ <button class="on" onclick="recruit()">＋ 동료 모집</button></section>`)
+ modal.scrollTop=0
+}
+function joinParty(i){
+ const ally=career.contacts[i]
+ ally.id??=crypto.randomUUID()
+ career.partner=partner()===ally?null:ally.id
+ persist();social()
+}
+function recruit(){
+ show(`<section class="roster"><h3>동료 모집</h3>
+ ${recruits.map((c,i)=>`<button onclick="companionSheet(recruits[${i}])">${c.name} · ${c.role}</button>`).join('')}
+ <button onclick="companionSheet()">직접 작성</button>
+ <button class="on" onclick="generateAlly(this)">AI 동료 생성</button>
+ <small>AI 생성 시 도시·세계관·기존 동료 이름을 전송합니다. 생성 후 검토하고 영입할 수 있어요.</small>
+ <p role="status"></p><button onclick="social()">동료 목록</button></section>`)
+}
+async function generateAlly(button){
+ button.disabled=true;button.textContent='후보를 찾고 있어요…'
+ try{
+  const {text}=await askAI('companion',{input:JSON.stringify({city:state.city,world:state.world,team:career.contacts.map(c=>c.name)})})
+  const person=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))
+  if(!['name','role','bio'].every(k=>typeof person[k]==='string'&&person[k].trim()))throw Error()
+  if(button.isConnected)companionSheet(person)
+ }catch(err){
+  if(!button.isConnected)return
+  button.disabled=false;button.textContent='AI 동료 생성'
+  button.parentNode.querySelector('p').textContent=Object.values(aiErrors).includes(err.message)?err.message:'후보 정보를 받지 못했어요. 다시 시도해 주세요.'
+ }
+}
+function companionSheet(c={}){
+ show(`<form id="allyForm"><h3>동료 시트</h3>
+ <label>이름<input required name="name" maxlength="16"></label>
+ <label>전투 특기<input required name="role" maxlength="24"></label>
+ <label>성격 · 말투 · 배경<textarea required name="bio" maxlength="400" rows="5"></textarea></label>
+ <p role="status"></p><button class="on">영입 확정</button></form><button onclick="recruit()">다른 후보 보기</button>`)
+ const form=modal.querySelector('form')
+ for(const key of ['name','role','bio'])form.elements[key].value=(c[key]||'').slice(0,form.elements[key].maxLength)
+ form.onsubmit=event=>{
+  event.preventDefault()
+  const [name,role,bio]=['name','role','bio'].map(k=>form.elements[k].value.trim())
+  if(!name||!role||!bio||name===state.name||career.contacts.some(v=>v.name===name)){
+   form.querySelector('p').textContent='모든 항목을 채우고 헌터와 동료 이름이 겹치지 않게 해 주세요.'
+   return
+  }
+  career.contacts.push({id:crypto.randomUUID(),name,role,bio,bond:0})
+  persist();social()
+  modal.querySelector('article:last-of-type').scrollIntoView({block:'nearest'})
+ }
+}

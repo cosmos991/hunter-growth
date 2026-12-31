@@ -4,7 +4,8 @@ const providers={
  claude:['Claude','claude-haiku-4-5','claude-sonnet-4-6','https://console.anthropic.com/settings/keys']
 }
 const prefs=JSON.parse(localStorage.riftAI||'null')||{provider:'gemini',models:{},use:{missions:0,chat:0,world:1,event:1}}
-const roles={missions:'임무 생성',chat:'대화',world:'세계관',event:'인트로'}
+prefs.use.companion??=0
+const roles={companion:'동료 생성',missions:'임무 생성',chat:'대화',world:'세계관',event:'인트로'}
 const aiErrors={missing:'API 키를 먼저 저장해 주세요.',invalid:'키 또는 모델 설정을 확인하세요.',denied:'API 사용 권한을 확인하세요.',key:'API 키를 확인하세요.',model:'모델 ID 또는 이용 권한을 확인하세요.',quota:'사용 한도나 요청 빈도를 확인하세요.',config:'서버 설정을 확인하세요.',generation:'응답을 받지 못했어요. 다시 시도하세요.'}
 const modelPair=p=>prefs.models[p]||providers[p].slice(1,3)
 async function aiCall(action,provider,params={}){
@@ -32,7 +33,8 @@ function aiSettings(){
  <input id="credential" type="password" autocomplete="off" maxlength="768" placeholder="API 키 입력"></label>
  <button id="catalog">사용 가능한 모델 불러오기</button><datalist id="models"></datalist><div class="modelrow">${['기본','고급'].map((title,i)=>`<label>${title} 모델 ID<input id="model${i}" list="models" spellcheck="false" maxlength="90"></label>`).join('')}</div>
  <div class="routes">${Object.entries(roles).map(([role,title])=>`<label>${title}<select data-role="${role}"><option value="0">기본</option><option value="1" ${prefs.use[role]?'selected':''}>고급</option></select></label>`).join('')}</div>
- <small>키는 이 기기의 암호화된 쿠키에 30일간 보관돼요. 연결 테스트는 기본·고급 모델을 각각 호출하며 API 요금이 발생할 수 있어요.</small>
+ <label class="remember"><input id="keepAI" type="checkbox"> 이 기기에서 장기 보관</label>
+ <small>모든 이야기가 이 브라우저의 암호화된 키를 공유해요. 기본 30일, 장기 보관은 1년이며 저장된 키 사용 시 갱신돼요. 공용 기기에서는 장기 보관을 피하세요. 연결 테스트는 기본·고급 모델을 각각 호출하며 API 요금이 발생할 수 있어요.</small>
  <output role="status" id="feedback"></output>
  <div class="pair"><button id="probe">연결 테스트</button><button class="on" id="applyAI">설정 저장</button></div>
  <button id="forget">이 제공자의 키 삭제</button></section>`)
@@ -43,10 +45,10 @@ function aiSettings(){
  function saved(ok){key.placeholder=ok?'저장됨 · 변경할 때만 입력':'API 키 입력';el('forget').disabled=!ok}
  async function load(){
   const p=vendor.value
-  key.value='';el('models').replaceChildren();saved(false);msg('')
+  el('keepAI').checked=false;key.value='';el('models').replaceChildren();saved(false);msg('')
   el('issue').href=providers[p][3]
   models.forEach((v,i)=>v.value=modelPair(p)[i])
-  try{const r=await aiCall('status',p);if(vendor.value===p)saved(r.saved)}
+  try{const r=await aiCall('status',p);if(vendor.value===p){saved(r.saved);el('keepAI').checked=!!r.keep}}
   catch{if(vendor.value===p)msg('서버 연결을 확인해 주세요.')}
  }
  vendor.onchange=load;load()
@@ -71,7 +73,7 @@ function aiSettings(){
     msg('연결 성공 · 적용하려면 설정을 저장하세요.')
    }else{
     msg('처리 중…')
-    connected=(await aiCall(action,p,action==='save'?params:{})).saved
+    connected=(await aiCall(action,p,action==='save'?{...params,keep:el('keepAI').checked}:{})).saved
     key.value=''
     if(action==='save'){
      prefs.provider=p;prefs.models[p]=ids

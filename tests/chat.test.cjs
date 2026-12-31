@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
 const vm=require('node:vm')
 const source=file=>readFileSync(__dirname+'/../'+file,'utf8')
-const {chatLine}=vm.runInNewContext(source('flow.js').split('function persist')[0]+source('chat.js')+'\n;({chatLine})',{localStorage:{}})
+const {chatLine}=vm.runInNewContext(source('flow.js').split('function persist')[0]+source('chat.js')+'\n;({chatLine})',{storyStorage:{}})
 
 test('Lumen dialogue tags separate emotion, action and spoken text',()=>{
  const html=chatLine('*화면이 켜졌다.*\n협회 안내｜미소｜안녕하세요.')

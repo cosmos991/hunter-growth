@@ -1,11 +1,11 @@
 const {randomBytes,createCipheriv,createDecipheriv}=require('node:crypto')
 const providers=['gemini','openai','claude']
-const lifetime=30*86400
-function seal(secret,provider,key){
+const lifetime=keep=>(keep?365:30)*86400
+function seal(secret,provider,key,keep){
  const iv=randomBytes(12)
  const cipher=createCipheriv('aes-256-gcm',secret,iv)
  cipher.setAAD(Buffer.from(provider))
- return Buffer.concat([iv,cipher.update(JSON.stringify({key,expires:Date.now()+lifetime*1000})),cipher.final(),cipher.getAuthTag()]).toString('base64url')
+ return Buffer.concat([iv,cipher.update(JSON.stringify({key,keep,expires:Date.now()+lifetime(keep)*1000})),cipher.final(),cipher.getAuthTag()]).toString('base64url')
 }
 function read(secret,provider,cookie){
  try{
@@ -14,7 +14,7 @@ function read(secret,provider,cookie){
  decipher.setAAD(Buffer.from(provider))
  decipher.setAuthTag(data.subarray(-16))
  const record=JSON.parse(Buffer.concat([decipher.update(data.subarray(12,-16)),decipher.final()]))
- if(record.expires>Date.now())return record.key
+ if(record.expires>Date.now())return record
  }catch{}
 }
 function missionPrompt(data){
@@ -68,6 +68,8 @@ async function generate(provider,key,model,prompt,limit,json){
  return {text:text?.trim(),usage:tokens(provider,result)}
 }
 const prompts={
+ companion:'이 세계관에서 활동하는 성인 헌터 한 명을 창작해. 기존 동료와 다른 인물로 한국어 JSON만 출력해. {"name":"이름 10자 이내","role":"전투 특기 16자 이내","bio":"성격, 말투, 각성 능력과 사연 200자 이내"}',
+ partner:'한국어로 주어진 동료의 시점과 말투로만 플레이어의 마지막 말에 3문장 이내로 답해. 별표 사이는 행동 묘사야. 화자명은 생략하고 플레이어의 행동이나 대사는 쓰지 마. 게임 상태를 변경하지 마.',
  world:'현대 헌터 게임의 도시에 어울리는 세계관을 한국어 300자 이내로 써줘. 설정 초안을 존중하고 제목 없이 본문만.',
  event:'F급 헌터가 성장 능력을 각성해 첫 게이트 경보를 받는 순간을 1인칭 한국어 250자 이내로 써줘. 사용한 무기 숙련도가 오르는 설정. 본문만.',
  chat:'헌터 협회 안내원으로 현재 게임 상태와 최근 대화를 참고해 한국어로 3문장 이내 답해. 전투 중에는 짧게 전황을, 전투 후에는 결과를 반영해. 별표 사이 글은 행동 묘사야. 대사는 협회 안내|감정|대사 형식으로 쓰고, 필요한 경우에만 짧은 상황 묘사를 별표로 감싸 별도 줄에 써. 플레이어의 행동이나 대사를 대신 쓰지 마. 게임 상태를 변경하거나 없는 사실을 만들지 마.',
@@ -85,13 +87,15 @@ module.exports=async(req,res)=>{
  if(action==='delete'){cookie('',0);return res.json({saved:false})}
  const secret=Buffer.from(process.env.RIFT_COOKIE_KEY||'','hex')
  if(secret.length!==32)return fail(503,'config')
- const stored=read(secret,provider,req.cookies?.[name])
- if(action==='status')return res.json({saved:!!stored})
+ const record=read(secret,provider,req.cookies?.[name])
+ const stored=record?.key
+ const remember=(key,keep)=>cookie(seal(secret,provider,key,keep),lifetime(keep))
+ if(action==='status')return res.json({saved:!!stored,keep:!!record?.keep})
  if(data.key!==undefined&&(typeof data.key!=='string'||!/^[-a-zA-Z0-9_.+=/]{12,768}$/.test(data.key)))return fail(400,'key')
  const key=data.key||stored
  if(!key)return fail(401,'missing')
  if(action==='save'){
-  if(data.key)cookie(seal(secret,provider,key),lifetime)
+  remember(key,data.keep===true)
   return res.json({saved:true})
  }
  if(action==='models'){
@@ -111,7 +115,8 @@ module.exports=async(req,res)=>{
  if(typeof model!=='string'||!(/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,89}$/).test(model))return fail(400,'model')
  const missions=action==='missions'
  if(!missions&&!Object.hasOwn(prompts,action))return fail(400,'action')
- const prompt=missions?missionPrompt(data):prompts[action]+'\n'+String(data.input||'').slice(0,3500)
+ if(!data.key&&record?.keep&&record.expires-Date.now()<364*86400000)remember(key,true)
+ const prompt=missions?missionPrompt(data):prompts[action==='chat'&&data.partner===true?'partner':action]+'\n'+String(data.input||'').slice(0,3500)
  let usage=null
  try{
   const generated=await generate(provider,key,model,prompt,action==='test'?1024:missions?4096:2600,missions)

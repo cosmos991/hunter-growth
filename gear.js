@@ -143,7 +143,7 @@ function completeCraft(i,rank){
 }
 const roll=()=>Math.random()
 function generateGate(){
- const r=state.report=makeReport(!!localStorage.riftBattle)
+ const r=state.report=makeReport(!!storyStorage.riftBattle)
  const ids=roster(r.rank), stones=[0,1,2,3]
  const pick=list=>list.splice(Math.floor(roll()*list.length),1)[0]
  return [0,1,2].map((stage)=>{
@@ -154,8 +154,8 @@ function generateGate(){
 function gate(){
  if(!state.gate){
   state.gate=generateGate()
-  if(localStorage.riftBattle){
-   const saved=JSON.parse(localStorage.riftBattle)
+  if(storyStorage.riftBattle){
+   const saved=JSON.parse(storyStorage.riftBattle)
    state.gate=state.gate.map((_,i)=>({id:0,el:i,hp:145+55*i,power:0}))
    state.gate[saved.stage].hp=Math.max(saved.e,state.gate[saved.stage].hp)
   }

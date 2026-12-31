@@ -27,7 +27,7 @@ function moveTo(i){if(i!==state.place&&!spend(30,0))return;state.place=i;page('h
 function rest(){if(spend(60,0)){career.fatigue=Math.max(0,career.fatigue-25);page('hub')}}
 function train(){
  if(career.trained||!spend(120,15))return
- career.trained=true;xp[state.arm]+=6;localStorage.hunterXP=JSON.stringify(xp)
+ career.trained=true;xp[state.arm]+=6;storyStorage.hunterXP=JSON.stringify(xp)
  page('hub');show('<h3>훈련 완료</h3>'+arms[state.arm][0]+' 숙련 +6 · Lv.'+(1+Math.floor(Math.sqrt(xp[state.arm]/4))))
 }
 function enterGate(){
@@ -56,13 +56,13 @@ function finishExam(passed){
  if(passed){career.rank++;career.qualified=0}
  career.exam=false
  delete state.report;delete state.activeTitle;delete state.gate;delete state.selection
- localStorage.removeItem('riftBattle');persist()
+ storyStorage.removeItem('riftBattle');persist()
  page('hub')
  show(passed?'<h2>승급 성공</h2><div class="promotion">◆ '+grades[hunterRank()]+'급 헌터 ◆</div>새 임무 목록에 등급이 반영됩니다.':'<h2>시험 종료</h2>승급 조건은 유지됩니다. 준비되면 다시 도전하세요.')
 }
 
 function returnContract(){
- if(!state.job||!battle.hidden||localStorage.riftBattle)return
+ if(!state.job||!battle.hidden||storyStorage.riftBattle)return
  state.job=false
  for(const key of ['selection','activeTitle','gate','report'])delete state[key]
  page('hub')

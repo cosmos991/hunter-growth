@@ -31,3 +31,5 @@
 #usagePanel article{border-top:1px solid #2a4159;padding:9px 0;font-size:13px}
 #usagePanel em{color:#ff9e9e;font-style:normal}
 #usagePanel>small{display:block;margin-top:14px;line-height:1.6}
+.ai .remember{display:flex;align-items:center;gap:8px}
+.ai #keepAI{width:18px;height:18px;margin:0;accent-color:#7df5da}

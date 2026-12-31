@@ -14,38 +14,43 @@ function splitDialogueLine(line){
 
 let lastFight
 const conversations=new Map()
-function chatLine(text,mine=false){
+function chatLine(text,mine=false,speaker="협회 안내"){
  const marked=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<em>$1</em>')
  const parts=text.split('\n').map(line=>{
   const parsed=!mine&&splitDialogueLine(line)
-  if(!parsed||!['협회 안내','안내원','협회 안내원'].includes(parsed.name))return marked(line)
+  if(!parsed||![speaker,'협회 안내','안내원','협회 안내원'].includes(parsed.name))return marked(line)
   return (parsed.emotion?'<small>'+esc(parsed.emotion)+'</small> ':'')+marked(parsed.speech)
  })
- return '<div class="utterance'+(mine?' mine':'')+'">'+(mine?'':'<b>협회 안내</b>')+'<p>'+parts.join('<br>')+'</p></div>'
+ return '<div class="utterance'+(mine?' mine':'')+'">'+(mine?'':'<b>'+esc(speaker)+'</b>')+'<p>'+parts.join('<br>')+'</p></div>'
 }
 
-function chat(context){
+function chat(context,ally){
+ if(ally&&!ally.id){ally.id=crypto.randomUUID();persist()}
+ const key=ally?'ally:'+ally.id:context
+ const speaker=ally?.name||'협회 안내'
+ const reply=text=>chatLine(text,false,speaker)
  const active=context==='전투 중',after=context==='전투 후',field=active||after
  const weapon=field?w:state.arm
  const status={context,location:field?titleOfGate():places[state.place],mission:state.job?titleOfGate():null,weapon:arms[weapon][0],
   ...(active?{enemy:enemy(),hp:h,enemyHP:e,turn:t}:after?lastFight:{fatigue:career.fatigue,injured:career.injured})}
- const room=conversations.get(context)||{draft:'',ai:false}
- conversations.set(context,room)
- const log=state.chats[context]??=[]
+ if(ally)Object.assign(status,{ally,player:state.name,world:state.world.slice(0,350)})
+ const room=conversations.get(key)||{draft:'',ai:false}
+ conversations.set(key,room)
+ const log=state.chats[key]??=[]
  const place=esc(status.location)
- const intro=active?status.enemy+' 출현 · '+t+'턴':after?status.result+' · '+status.turn+'턴':state.job?'진행 중 · '+status.mission:'수주한 임무가 없습니다.'
- const greeting=active?'교신 연결됐습니다. 현재 체력과 적의 상태를 확인해 드릴게요.':after?(h?'무사하셔서 다행이에요. 전투 기록을 확인할까요?':'부상이 확인됐어요. 호텔에서 쉬거나 집에서 푹 주무세요.'):'안녕하세요, '+(state.name||'헌터')+' 님. 무엇을 확인할까요?'
+ const intro=ally?(ally.role||'지인')+' · 친밀도 '+ally.bond:active?status.enemy+' 출현 · '+t+'턴':after?status.result+' · '+status.turn+'턴':state.job?'진행 중 · '+status.mission:'수주한 임무가 없습니다.'
+ const greeting=ally?(context==='데이트'?'오늘은 어디부터 가 볼까?':'왔어? 오늘은 무슨 일이야?'):active?'교신 연결됐습니다. 현재 체력과 적의 상태를 확인해 드릴게요.':after?(h?'무사하셔서 다행이에요. 전투 기록을 확인할까요?':'부상이 확인됐어요. 호텔에서 쉬거나 집에서 푹 주무세요.'):'안녕하세요, '+(state.name||'헌터')+' 님. 무엇을 확인할까요?'
  const scene=field?'skyline':['lobby','title','rooftop'][state.place]
  const panel=document.createElement('dialog')
  panel.id='comms'
  panel.setAttribute('aria-label',context+' 대화')
- panel.innerHTML=`<div class="commsBar"><button aria-label="대화 닫기" autofocus>‹</button><div><b>협회 안내</b><small>${context} · 연결됨</small></div><button id="compact" aria-pressed="false">본문 확대</button></div>
+ panel.innerHTML=`<div class="commsBar"><button aria-label="대화 닫기" autofocus>‹</button><div><b>${esc(speaker)}</b><small>${context} · 연결됨</small></div><button id="compact" aria-pressed="false">본문 확대</button></div>
  <div class="chatScene" style="background-image:linear-gradient(transparent,#071021f7),url(${scene}.png)">
  <small>DAY ${career.day}　 ${timeLabel()}</small><strong>${glyph('pin')} ${place}</strong><span>${esc(intro)}</span></div>
  <div id="thread" role="log" aria-label="대화 기록"></div>
  <div class="compose">
- <div class="suggest">${(field?['체력','전투 기록','무기']:['임무','위치','무기','상태']).map(v=>'<button>'+v+'</button>').join('')}</div>
- <label id="chatmode"><input type="checkbox" ${room.ai?'checked':''}> ${providers[prefs.provider][0]} · 켜면 현재 상태와 최근 대화 4쌍 전송</label>
+ <div class="suggest">${(ally?['안녕','자기소개','우리 사이']:field?['체력','전투 기록','무기']:['임무','위치','무기','상태']).map(v=>'<button>'+v+'</button>').join('')}</div>
+ <label id="chatmode"><input type="checkbox" ${room.ai?'checked':''}> ${providers[prefs.provider][0]} · ${ally?'동료 시트·주인공 이름·세계관 일부·상태':'현재 상태'}와 최근 대화 4쌍 전송</label>
  <form id="send"><button type="button" aria-label="행동 묘사 삽입">✧</button><textarea rows="1" maxlength="500" aria-label="메시지" placeholder="대화 또는 *행동* 입력"></textarea><button aria-label="전송">${glyph('send')}</button></form></div>`
  document.body.append(panel)
  const get=s=>panel.querySelector(s)
@@ -64,8 +69,8 @@ function chat(context){
   bottom()
  }
  function draw(){
-  thread.innerHTML=log.map(([q,a])=>chatLine(q,true)+chatLine(a)).join('')+
-   (room.pending?chatLine(room.pending,true)+'<span class="typing">답변 작성 중…</span>':!log.length?chatLine(greeting):'')
+  thread.innerHTML=log.map(([q,a])=>chatLine(q,true)+reply(a)).join('')+
+   (room.pending?chatLine(room.pending,true)+'<span class="typing">답변 작성 중…</span>':!log.length?reply(greeting):'')
   for(const control of panel.querySelectorAll('.suggest button,form button,textarea'))control.disabled=!!room.pending
   bottom()
  }
@@ -110,11 +115,12 @@ function chat(context){
    /무기|숙련/.test(q)?status.weapon+' · 사용 '+xp[weapon]+'회':
    /임무|게이트|의뢰/.test(q)?field?status.location+' · '+intro:status.mission?status.mission+' 의뢰 진행 중입니다. 게이트 앞에서 입장하세요.':'협회에서 임무 리스트를 받아 수주하세요.':
    '자동 안내에서는 임무, 위치, 무기, 상태를 확인할 수 있어요. 자유 대화는 AI를 켜 주세요.'
+  if(ally)answer=/소개/.test(q)?ally.bio||'우린 같이 쉬었던 사이잖아.':/사이/.test(q)?'우리 친밀도는 '+ally.bond+'야. 같이 쉴 때마다 더 가까워져.':/안녕/.test(q)?'반가워, '+state.name+'! 오늘 컨디션은 어때?':'자유 대화를 하려면 AI를 켜 주세요.'
   input.value='';resize()
   if(toggle.checked){
    room.pending=q;draw()
-   const history=log.slice(-4).map(pair=>pair.map(line=>line.slice(0,230)))
-   try{answer=(await askAI('chat',{input:JSON.stringify({q,status,history})})).text}
+   const history=log.slice(-4).map(pair=>pair.map(line=>line.slice(0,ally?135:230)))
+   try{answer=(await askAI('chat',{partner:!!ally,input:JSON.stringify({q,status,history})})).text}
    catch(err){answer=(aiErrors.missing===err.message?err.message:'AI 연결 실패')+' · '+answer}
    finally{room.pending=null}
   }

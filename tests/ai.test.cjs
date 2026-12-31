@@ -59,3 +59,12 @@ test('generation attempts without token metadata stay unknown',async t=>{
  assert.equal((await call(body)).body.usage,null)
  assert.equal((await call({...body,key:undefined})).body.usage,undefined)
 })
+test('long retention is per provider and can be turned off without retyping the key',async()=>{
+ const send=(action,extra,cookies)=>call({provider:'gemini',action,...extra},cookies)
+ const saved=await send('save',{key,keep:true})
+ assert.match(saved.headers['Set-Cookie'],/Max-Age=31536000/)
+ const cookies={'__Host-hunter-gemini':saved.headers['Set-Cookie'].split(';')[0].split('=')[1]}
+ assert.equal((await send('status',{},cookies)).body.keep,true)
+ const reset=await send('save',{keep:false},cookies)
+ assert.match(reset.headers['Set-Cookie'],/Max-Age=2592000/)
+})
