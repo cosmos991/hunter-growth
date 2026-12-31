@@ -20,7 +20,7 @@ function read(secret,provider,cookie){
 function missionPrompt(data){
  const context=String(data.tags||'현대 도시').slice(0,90)
  const clears=Math.min(999,Math.max(0,parseInt(data.clears)||0))
- return `한국 헌터 RPG의 게이트 임무 5개를 JSON으로 생성. 배경: ${context}, 공략 횟수: ${clears}. 전부 3구역 토벌. 각자 다른 장소와 특색 있는 한글 이름 12자 이내. 형식 {"missions":[{"name":"정적의 승강장","location":"지하철 3번 출구","rank":0,"risk":1,"potential":3,"monsters":[2,0,1],"elements":[1,3,0],"penalty":2,"secret":1}]}. 반드시 5개. rank는 순서대로 0,0,1,1,2. risk는 rank+1 또는 rank+2. potential은 risk보다 크고 최대 5. monsters는 늑대0 골렘1 박쥐2 전갈3 중 서로 다른 3개 번호(마지막 보스), elements도 화염0 서리1 암흑2 뇌전3 중 서로 다른 3개 번호. penalty는 회복억제1 기력저하2 마력누출3 중 하나, secret은 보상 속성 번호 0~3. 한국어 JSON만 출력.`
+ return `한국 헌터 RPG의 게이트 임무 5개를 JSON으로 생성. 배경: ${context}, 공략 횟수: ${clears}. 헌터 등급 ${"FEDCBAS"[Number(data.hunter)]||"F"}. 전부 3구역 토벌. 각자 다른 장소와 특색 있는 한글 이름 12자 이내. 형식 {"missions":[{"name":"정적의 승강장","location":"지하철 3번 출구","rank":0,"risk":1,"potential":3,"monsters":[2,0,1],"elements":[1,3,0],"penalty":2,"secret":1}]}. 반드시 5개. rank는 순서대로 0,0,1,1,2. risk는 rank+1 또는 rank+2. potential은 risk보다 크고 최대 5. monsters는 늑대0 골렘1 박쥐2 전갈3 슬라임4 독거미5 고블린6 해골기사7 오크8 리치9 우두귀10 흑룡11 중 서로 다른 3개 번호(마지막 보스), elements도 화염0 서리1 암흑2 뇌전3 중 서로 다른 3개 번호. penalty는 회복억제1 기력저하2 마력누출3 중 하나, secret은 보상 속성 번호 0~3. 한국어 JSON만 출력.`
 }
 async function generate(provider,key,model,prompt,limit,json){
  let url,body

@@ -2,7 +2,15 @@ const beasts=[
  ['늑대',0,[0,1,2,0,1],'할퀴기','송곳니 돌진'],
  ['골렘',15,[1,2,0,1,2],'돌주먹','지면 강타'],
  ['박쥐',-15,[0,0,1,2,1],'날개 베기','초음파'],
- ['전갈',5,[1,0,2,0,1],'집게 공격','꼬리 찌르기']
+ ['전갈',5,[1,0,2,0,1],'집게 공격','꼬리 찌르기'],
+ ['슬라임',-20,[0,2,0,1],'점액 튀기기','몸통 박치기'],
+ ['독거미',-5,[0,1,0,2],'독니','거미줄 포획'],
+ ['고블린',-10,[0,0,1,0,2],'도끼질','기습 도약'],
+ ['해골기사',10,[2,1,0,0,1],'방패 밀기','참수 베기'],
+ ['오크',20,[1,0,2,1,0],'몽둥이질','대지 분쇄'],
+ ['리치',0,[0,2,1,1,2],'영혼 탄환','망자의 손'],
+ ['우두귀',25,[0,1,1,2,0],'뿔치기','광란의 도끼'],
+ ['흑룡',35,[1,2,0,1,0,2],'꼬리 휩쓸기','멸망의 숨결']
 ]
 const elements=['화염','서리','암흑','뇌전']
 const colors=['#ff907d','#6edfff','#d6a1ff','#ffdc83']
@@ -16,7 +24,7 @@ const armorNames=['경량 전투복','중갑 조끼']
 const roll=()=>Math.random()
 function generateGate(){
  const r=state.report=makeReport(!!localStorage.riftBattle)
- const ids=[0,1,2,3], stones=[0,1,2,3]
+ const ids=roster(r.rank), stones=[0,1,2,3]
  const pick=list=>list.splice(Math.floor(roll()*list.length),1)[0]
  return [0,1,2].map((stage)=>{
   const id=pick(ids),el=pick(stones)
@@ -55,7 +63,7 @@ function report(){
  if(!state.report){state.report=makeReport(true);persist()}
  return state.report
 }
-const grade=()=>['F','E','D'][report().rank]
+const grade=()=>grades[report().rank]
 const penalty=()=>report().penalty
 const healValue=()=>penalty()===1?30:45
 const guardGain=()=>penalty()===2?1:2
@@ -77,7 +85,7 @@ function scanGate(){
  <p>보스전 5턴부터 ${r.chance?'광폭화 확률 '+r.chance+'% · 발동 시 공격력 +'+surgePower():'광폭화 없음'}</p>
  <strong>몬스터 구성</strong>${info}
  <p>디버프　${penalties[r.penalty]}<br><small>${penaltyDetails[r.penalty]}</small></p>
- <strong>기본 보상</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>공략 보너스 · ${gear.drops<3?weaponsByTier[1][gear.drops]:'가루 3개'}${r.rank?' + 가루 '+r.rank+'개':''}</p>
+ <strong>기본 보상 · 협회 공적 +${merit(r.rank)}</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>공략 보너스 · ${gear.drops<3?weaponsByTier[1][gear.drops]:'가루 3개'}${r.rank?' + 가루 '+r.rank+'개':''}</p>
  <strong>숨겨진 보상　?</strong><p>보스전에서 회복약을 쓰지 않고 승리하면 발견합니다.</p></section>
  ${state.job||!battle.hidden?'수주한 게이트의 정보가 고정되었습니다.':'<button class="on" onclick="acceptMission()">임무 수주</button><button onclick="listMissions()">목록으로</button>'}`)
  modal.scrollTop=0
@@ -86,24 +94,24 @@ function spawn(){
  document.getElementById('gateName').textContent=titleOfGate()
  const {id,el}=gate()[stage]
  foe.innerHTML=sprite(id)
- foe.className=(stage===2?'boss ':'')+(id===2?'flying':'')
+ foe.className=(stage===2?'boss ':'')+([2,9].includes(id)?'flying':'')
  foe.style.setProperty('--aura',colors[el])
 }
 function intent(){
  const {id,power,el}=gate()[stage],species=beasts[id]
- const action=species[2][(t-1)%5]
+ const action=species[2][(t-1)%species[2].length]
  if(action===2)return ['숨 고르기',0]
  return [species[3+action],(action?34+stage*5:14+stage*3)+power+(el===0?2:0)+(enraged()?surgePower():0)]
 }
 function loot(){
  const {el}=gate()[stage],qty=stage===2?2:1
  gear.gems[el]+=qty;gear.dust+=qty
- let extra=''
+ let extra=registerKill()
  if(stage===2){
   if(gear.drops<3){
-   extra='<br>장비 획득 · '+weaponsByTier[1][gear.drops]+' (자동 장착)'
+   extra+='<br>장비 획득 · '+weaponsByTier[1][gear.drops]+' (자동 장착)'
    gear.drops++
-  }else{gear.dust+=3;extra='<br>추가 마석 가루 ×3'}
+  }else{gear.dust+=3;extra+='<br>추가 마석 가루 ×3'}
   const r=report()
   if(r.rank){gear.dust+=r.rank;extra+='<br>등급 보너스 · 가루 ×'+r.rank}
   if(p===2){

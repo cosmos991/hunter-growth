@@ -3,22 +3,38 @@ const titleOfGate=()=>state.activeTitle||'폐쇄된 옥상'
 function buildList(data){
  if(!Array.isArray(data)||data.length!==5)throw Error()
  const valid=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b
- const triple=a=>Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(x=>valid(x,0,3))
+ const triple=(a,max=3)=>Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(x=>valid(x,0,max))
  const text=v=>typeof v==='string'&&v.trim().length>0&&v.length<=30
  if(new Set(data.map(x=>x.name)).size!==5)throw Error()
- return data.map(({name,location,rank,risk,potential,monsters,elements,penalty,secret})=>{
- if(!text(name)||!text(location)||!valid(rank,0,2)||!valid(risk,rank+1,rank+2)||!valid(potential,risk+1,5)||!triple(monsters)||!triple(elements)||!valid(penalty,1,3)||!valid(secret,0,3))throw Error()
- const chance=25+rank*15
+ return data.map(({name,location,rank,risk,potential,monsters,elements,penalty,secret},slot)=>{
+ if(!text(name)||!text(location)||!valid(rank,0,2)||!valid(risk,rank+1,rank+2)||!valid(potential,risk+1,5)||!triple(monsters,beasts.length-1)||!triple(elements)||!valid(penalty,1,3)||!valid(secret,0,3))throw Error()
+ // The model supplies relative difficulty. The association sets the actual tier.
+ const extraRisk=risk-rank-1, span=potential-risk
+ rank=ranksForBoard()[slot]
+ risk=Math.min(4,1+Math.floor(rank/2)+extraRisk)
+ potential=Math.min(5,risk+span)
+ const pool=roster(rank)
+ monsters=monsters.map(id=>{
+  const index=pool.indexOf(id)
+  return pool.splice(index<0?Math.floor(roll()*pool.length):index,1)[0]
+ })
+ // Feature a newly unlocked species in the hardest contract.
+ if(slot===4&&rank>0){
+  const boss=roster(rank).at(-1),pos=monsters.indexOf(boss)
+  if(pos>=0)monsters[pos]=monsters[2]
+  monsters[2]=boss
+ }
+ const chance=Math.min(85,25+rank*10)
  return {name,location,report:{rank,risk,potential,penalty,secret,chance,surge:Math.random()*100<chance},
- gate:monsters.map((id,i)=>({id,el:elements[i],hp:145+rank*15+i*55+beasts[id][1]+5*Math.floor(roll()*3),power:risk-1+Math.floor(roll()*3)}))}
+ gate:monsters.map((id,i)=>({id,el:elements[i],hp:145+rank*15+i*55+beasts[id][1]+5*Math.floor(roll()*3),power:risk-1+Math.floor(rank/2)+Math.floor(roll()*3)}))}
  })
 }
 function offlineList(){
  const names=['무너진 승강장','수몰된 광장','봉쇄 구역','푸른 송전탑','잿빛 고가도로','심야의 부두','침묵의 연구동','잠든 관측소']
- const triple=()=>{const a=[0,1,2,3];return [0,1,2].map(()=>a.splice(Math.floor(roll()*a.length),1)[0])}
- return buildList([0,0,1,1,2].map(rank=>{
+ const triple=(a=[0,1,2,3])=>{return [0,1,2].map(()=>a.splice(Math.floor(roll()*a.length),1)[0])}
+ return buildList([0,0,1,1,2].map((rank,slot)=>{
  const risk=rank+1+Math.floor(roll()*2)
- return {name:names.splice(Math.floor(roll()*names.length),1)[0],location:state.city,rank,risk,potential:Math.min(5,risk+1+Math.floor(roll()*2)),monsters:triple(),elements:triple(),penalty:1+Math.floor(roll()*3),secret:Math.floor(roll()*4)}
+ return {name:names.splice(Math.floor(roll()*names.length),1)[0],location:state.city,rank,risk,potential:Math.min(5,risk+1+Math.floor(roll()*2)),monsters:triple(roster(ranksForBoard()[slot])),elements:triple(),penalty:1+Math.floor(roll()*3),secret:Math.floor(roll()*4)}
  }))
 }
 function board(){
@@ -34,7 +50,7 @@ async function requestMissions(){
  const tags=['현대','폐허','마법','학교','바다','숲','도시','사막','지하','미래','설원','중세','좀비','탑','우주','던전','균열'].filter(tag=>state.world.includes(tag))
  let list,source
  try{
- const result=await askAI('missions',{tags,clears:state.clears})
+ const result=await askAI('missions',{tags,clears:state.clears,hunter:hunterRank()})
  list=buildList(result.missions);source=providers[prefs.provider][0]+' 생성'
   }catch{
  let session
@@ -43,7 +59,7 @@ async function requestMissions(){
  const options={expectedOutputs:[{type:'text',languages:['ko']}]}
  if(!model||await model.availability(options)!=='available')throw Error()
  session=await model.create(options)
- const prompt='한국 헌터 RPG 협회 임무. 배경 '+tags.join(',')+'. 서로 다른 임무 5개를 JSON 배열로만 출력. 각 항목 형식 {"name":"정적의 승강장","location":"지하역","rank":0,"risk":1,"potential":3,"monsters":[2,0,1],"elements":[1,3,0],"penalty":2,"secret":1}. rank 순서 0 0 1 1 2. risk=rank+1, potential=risk+1. monsters와 elements는 0~3 중 다른 정수 3개, penalty 1~3, secret 0~3.'
+ const prompt='한국 헌터 RPG 협회 임무. 배경 '+tags.join(',')+'. 서로 다른 임무 5개를 JSON 배열로만 출력. 각 항목 형식 {"name":"정적의 승강장","location":"지하역","rank":0,"risk":1,"potential":3,"monsters":[2,0,1],"elements":[1,3,0],"penalty":2,"secret":1}. rank 순서 0 0 1 1 2. risk=rank+1, potential=risk+1. monsters는 0~11 중 다른 정수 3개, elements는 0~3 중 다른 정수 3개, penalty 1~3, secret 0~3.'
  const output=await session.prompt(prompt,{signal:AbortSignal.timeout(20000)})
  list=buildList(JSON.parse(output.slice(output.indexOf('['),output.lastIndexOf(']')+1)))
  source='기기 AI 생성'
@@ -60,7 +76,7 @@ async function requestMissions(){
 }
 function listMissions(){
  if(state.job||requesting)return
- show('<h3>임무 목록　<small>'+esc(state.source)+'</small></h3>'+state.board.map(({name,location,report:r,gate:g},i)=>`<button class="listing" onclick="selectMission(${i})">${sprite(g[2].id)}<span><strong>${'FED'[r.rank]}급</strong>　${esc(name)}<small>${esc(location)} · 위험 ${r.risk}/5 · ${penalties[r.penalty]}</small></span>〉</button>`).join(''))
+ show('<h3>임무 목록　<small>'+esc(state.source)+'</small></h3>'+state.board.map(({name,location,report:r,gate:g},i)=>`<button class="listing" onclick="selectMission(${i})">${sprite(g[2].id)}<span><strong>${grades[r.rank]}급</strong>　${esc(name)}<small>${esc(location)} · 위험 ${r.risk}/5 · ${penalties[r.penalty]}</small></span>〉</button>`).join(''))
  modal.scrollTop=0
 }
 function selectMission(i){

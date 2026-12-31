@@ -10,7 +10,7 @@ function page(key){
  state.page=key;persist()
  const s=state, city=esc(s.city),name=esc(s.name)
  const banner=(title,img='lobby.png',pos='center')=>`<figure style="background-image:linear-gradient(transparent 40%,#071024ed),url(${img});background-position:${pos}"><h2>${title}</h2></figure>`
- const top=`<header><i>◆　${{world:'01 / 03',sheet:'02 / 03',intro:'03 / 03',hub:'F급　'+name}[key]}</i><button onclick="titleScreen()" aria-label="타이틀">⌂</button></header>`
+ const top=`<header><i>◆　${{world:'01 / 03',sheet:'02 / 03',intro:'03 / 03',hub:grades[hunterRank()]+'급　'+name}[key]}</i><button onclick="titleScreen()" aria-label="타이틀">⌂</button></header>`
  const next=(text)=>`<button class="primary">${text}　›</button>`
  const views={
  world:()=>banner('세계관 설정','title.png','50% 34%')+`<form>
@@ -31,6 +31,7 @@ function page(key){
  <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`,
  hub:()=>banner(places[s.place],['lobby.png','title.png','lobby.png'][s.place],['center','center 34%','left'][s.place])+`
  <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
+ ${rankCard()}
  ${s.job?`<article><i>진행 중　 /　${grade()}급</i><div class="row"><h2>${esc(titleOfGate())}</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
  ${gateSummary()}
  <button class="primary" onclick="mission()">${s.place===1?'게이트 입장':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="state.place=0;page(&quot;hub&quot;)">협회로 이동</button></article>':board()}
@@ -50,7 +51,7 @@ function page(key){
  }
 }
 function travel(){show('<h3>장소 이동</h3>'+places.map((a,j)=>`<button onclick="state.place=${j};page('hub')" ${j===state.place?'disabled':''}>${a}${j===state.place?' · 현재 위치':''}</button>`).join(''))}
-function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}
+function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><button onclick="hunterFile()">${grades[hunterRank()]}급 · 협회 공적 ${state.merit}점</button><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}
 function mission(){
  if(!state.job)return
  else if(state.place!==1)state.place=1
