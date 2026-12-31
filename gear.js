@@ -21,6 +21,77 @@ const recipes=[
 ]
 const weaponsByTier=[['훈련 장검','훈련 단검','훈련 대검'],['서광의 장검','그믐 단검','낙성 대검']]
 const armorNames=['경량 전투복','중갑 조끼']
+// Each row is an independent grade. Columns are ore, hide and boss core.
+gear.stock??=Array.from({length:7},()=>[0,0,0])
+gear.tiers??=Array(5).fill(-1)
+const materialNames=['균열 광석','마수 가죽','게이트 핵']
+const series=['강철','은빛','청월','흑요','서광','천뢰','성운']
+const tierColors=['#bfccdc','#79ebbc','#6adfff','#87a8ff','#d3a2ff','#ffa875','#ffdb69']
+const slots=['장검','단검','대검','경갑','중갑']
+const recipesBySlot=[[3,1,1],[2,2,1],[3,2,1],[1,3,1],[2,3,1]]
+const tierCost=[1,2,3,5,8,12,16]
+function requirements(slot,rank){return recipesBySlot[slot].map(n=>n*tierCost[rank])}
+function gearBonus(i,rank=gear.tiers[i]){
+ if(rank<0)return i<3&&gear.drops>i?4:0
+ return i<3?5+rank*2:1+rank
+}
+function awardParts(rank,zone){
+ const amounts=[1,1,Number(zone===2)]
+ amounts.forEach((v,j)=>gear.stock[rank][j]+=v)
+ return '<br><strong>'+grades[rank]+'급 재료</strong> · 광석 1 · 가죽 1'+(zone===2?' · 핵 1':'')
+}
+function craftedName(i,rank){
+ return grades[rank]+'급 '+series[rank]+' '+slots[i]+(gear.up[i]?' +'+gear.up[i]:'')
+}
+function craftStatus(i,rank){
+ if(!Number.isInteger(i)||i<0||i>=5||!Number.isInteger(rank)||rank<0||rank>=7)return '잘못된 설계도'
+ if(gear.tiers[i]>=rank)return gear.tiers[i]===rank?'제작 완료':'상위 등급 보유'
+ return requirements(i,rank).every((n,j)=>gear.stock[rank][j]>=n)?'제작 가능':'재료 부족'
+}
+function forgeItem(i,rank){
+ if(craftStatus(i,rank)!=='제작 가능')return false
+ const needed=requirements(i,rank)
+ gear.stock[rank]=gear.stock[rank].map((n,j)=>n-needed[j])
+ gear.tiers[i]=rank
+ persist()
+ return true
+}
+function materialStrip(rank,needed){
+ const shapes=['M3 17L5 8L13 3L21 10L19 19L9 21ZM5 8L12 10L13 3M12 10L9 21M12 10L21 10','M6 2Q12 7 18 2L22 6Q16 12 22 18L18 22Q12 17 6 22L2 18Q8 12 2 6ZM9 8L15 16M9 16L15 8','M12 2L21 7V17L12 22L3 17V7ZM12 6L17 12L12 18L7 12Z']
+ return '<div class="materials">'+materialNames.map((name,j)=>{
+  const qty=gear.stock[rank][j]
+  return `<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[j]}"/></svg><small>${name}</small><b class="${needed&&qty<needed[j]?'short':''}">${qty}${needed?' / '+needed[j]:''}</b></div>`
+ }).join('')+'</div>'
+}
+function craftPanel(rank){
+ return `<section id="plans" style="--tier:${tierColors[rank]}">
+ <div class="row"><strong>제작 재료</strong><small>${grades[rank]}급 게이트에서 획득</small></div>
+ <div class="tierPick">${Array.from(grades,(name,r)=>`<button aria-pressed="${r===rank}" style="--tone:${tierColors[r]}" onclick="smith(3,${r})">${name}</button>`).join('')}</div>
+ ${materialStrip(rank)}
+ <div class="row"><strong>${grades[rank]}급 · ${series[rank]} 설계도</strong><small>같은 등급 재료만 사용</small></div>
+ <div class="items">${slots.map((_,i)=>row(i,craftedName(i,rank),(i<3?'공격 피해 +':'피해 감소 +')+gearBonus(i,rank),false,'inspectPlan('+i+','+rank+')',craftStatus(i,rank))).join('')}</div>
+ </section>`
+}
+function inspectPlan(i,rank){
+ const status=craftStatus(i,rank),diff=gearBonus(i,rank)-gearBonus(i)
+ show(`<section id="plans" style="--tier:${tierColors[rank]}">
+ <h3>${craftedName(i,rank)}</h3>
+ <small>현재 보유 · ${item(i)}</small>
+ <div class="row">${i<3?'공격 피해':'피해 감소'} 보너스<strong>+${gearBonus(i)} → +${gearBonus(i,rank)}${diff>0?' (+'+diff+')':''}</strong></div>
+ <div class="row">${grades[rank]}급 재료<small>보유 / 필요</small></div>${materialStrip(rank,requirements(i,rank))}
+ <small>같은 종류의 장비를 교체합니다. 강화 수치와 숙련도는 유지되며, 다른 종류를 장착 중이면 장착 상태는 바뀌지 않습니다.</small>
+ <button class="on" ${status==='제작 가능'?'':'disabled'} onclick="completeCraft(${i},${rank})">${status==='제작 가능'?'재료 소모 및 제작':status}</button></section>`)
+ modal.scrollTop=0
+}
+function completeCraft(i,rank){
+ if(!forgeItem(i,rank))return
+ smith(3,rank)
+ const equipped=i<3?state.arm===i:gear.armor===i-3
+ show(`<h2>제작 완료</h2><strong style="color:${tierColors[rank]}">${item(i)}</strong>
+ <p>${equipped?'현재 장착 중인 장비에 적용되었습니다.':'공방에 보관되었습니다.'}</p>
+ ${equipped?'':'<button onclick="equip('+i+')">바로 장착</button>'}`)
+}
+
 const roll=()=>Math.random()
 function generateGate(){
  const r=state.report=makeReport(!!localStorage.riftBattle)
@@ -85,7 +156,7 @@ function scanGate(){
  <p>보스전 5턴부터 ${r.chance?'광폭화 확률 '+r.chance+'% · 발동 시 공격력 +'+surgePower():'광폭화 없음'}</p>
  <strong>몬스터 구성</strong>${info}
  <p>디버프　${penalties[r.penalty]}<br><small>${penaltyDetails[r.penalty]}</small></p>
- <strong>기본 보상 · 협회 공적 +${merit(r.rank)}</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>의뢰 보수 · ${won(gatePay(r.rank))}<br>공략 보너스 · ${gear.drops<3?weaponsByTier[1][gear.drops]:'가루 3개'}${r.rank?' + 가루 '+r.rank+'개':''}</p>
+ <strong>기본 보상 · 협회 공적 +${merit(r.rank)}</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>의뢰 보수 · ${won(gatePay(r.rank))}<br>공략 보너스 · 가루 ${3+r.rank}개<br><strong>${grade()}급 제작 재료</strong> · 광석 3 · 가죽 3 · 핵 1</p>
  <strong>숨겨진 보상　?</strong><p>보스전에서 회복약을 쓰지 않고 승리하면 발견합니다.</p></section>
  ${!battle.hidden?'전투 중에는 임무를 변경할 수 없습니다.':state.job?'<button onclick="returnContract()">수주 취소 · 목록으로 반환</button>':'<button class="on" onclick="acceptMission()">임무 수주</button><button onclick="listMissions()">목록으로</button>'}`)
  modal.scrollTop=0
@@ -106,17 +177,14 @@ function intent(){
 function loot(){
  const {el}=gate()[stage],qty=stage===2?2:1
  gear.gems[el]+=qty;gear.dust+=qty
- let extra=registerKill()
+ let extra=registerKill()+awardParts(report().rank,stage)
  if(stage===2){
   const pay=gatePay(report().rank)
   career.cash+=pay
   extra+='<br>의뢰 보수 +'+won(pay)
-  if(gear.drops<3){
-   extra+='<br>장비 획득 · '+weaponsByTier[1][gear.drops]+' (자동 장착)'
-   gear.drops++
-  }else{gear.dust+=3;extra+='<br>추가 마석 가루 ×3'}
   const r=report()
-  if(r.rank){gear.dust+=r.rank;extra+='<br>등급 보너스 · 가루 ×'+r.rank}
+  gear.dust+=3+r.rank
+  extra+='<br>추가 마석 가루 ×'+(3+r.rank)
   if(p===2){
    gear.gems[r.secret]+=2
    extra+='<br><strong>숨겨진 보상 발견</strong> · '+stone(r.secret)+' 마석 ×2'
@@ -125,11 +193,11 @@ function loot(){
  persist()
  return '<p>'+stone(el)+' 마석 ×'+qty+' · 가루 ×'+qty+extra+'</p>'
 }
-const item=i=>(i<3?weaponsByTier[Number(gear.drops>i)][i]:armorNames[i-3])+(gear.up[i]?' +'+gear.up[i]:'')
+const item=i=>gear.tiers[i]>=0?craftedName(i,gear.tiers[i]):(i<3?weaponsByTier[Number(gear.drops>i)][i]:armorNames[i-3])+(gear.up[i]?' +'+gear.up[i]:'')
 function stats(i=state.arm,armor=gear.armor,relic=gear.relic){
  const [,,,atk=0,def=0,mp=0]=recipes[relic]||[]
- const bonus=2*gear.up[i]+(gear.drops>i?4:0)+atk+2*Math.floor(Math.sqrt(xp[i]/4))
- return {bonus,attack:arms[i][2]+bonus,defense:def+armor*3+gear.up[3+armor],energy:Math.min(4,2-armor+mp)}
+ const bonus=2*gear.up[i]+gearBonus(i)+atk+2*Math.floor(Math.sqrt(xp[i]/4))
+ return {bonus,attack:arms[i][2]+bonus,defense:def+armor*3+gear.up[3+armor]+gearBonus(3+armor),energy:Math.min(4,2-armor+mp)}
 }
 function incoming(hit,action,weapon){
  const base=Math.max(0,hit-stats(weapon).defense)
@@ -144,12 +212,12 @@ function summary(next){
  return '<div><small>'+title+'</small><b>'+now[key]+'</b>'+(diff?'<em style="color:'+(diff>0?'#62fada':'#ff94a9')+'">'+(diff>0?'+':'')+diff+'</em>':'')+'</div>'
  }).join('')+'</div>'
 }
-function smith(tab=0){
+function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
  modal.close()
  const list=tab===0?[0,1,2]:[3,4]
- const rows=tab<2?list.map(i=>{
+ const rows=tab===3?'':tab<2?list.map(i=>{
  const equipped=i<3?state.arm===i:gear.armor===i-3
- const note=i<3?arms[i][1]+' · 일반 피해 '+stats(i).attack:'피해 감소 '+((i-3)*3+gear.up[i])+' · 시작 기력 '+(5-i)
+ const note=i<3?arms[i][1]+' · 일반 피해 '+stats(i).attack:'피해 감소 '+((i-3)*3+gear.up[i]+gearBonus(i))+' · 시작 기력 '+(5-i)
  return row(i,item(i),note,equipped,'inspectItem('+i+')')
  }).join(''):recipes.map(([name,a,b],i)=>row(5,name,stone(a)+' + '+stone(b),gear.relic===i,'inspectGem('+i+')',gear.owned.includes(i)?'보유':gear.gems[a]&&gear.gems[b]?'제작 가능':'미보유')).join('')
  flow.innerHTML=`<section id="smith">
@@ -157,10 +225,10 @@ function smith(tab=0){
  <figure><h2>장비 관리</h2></figure>
  ${summary()}
  <div class="loadout">${item(state.arm)}　/　${item(3+gear.armor)}　/　${recipes[gear.relic]?.[0]||'장신구 없음'}</div>
- <div class="tabs">${['무기','방어구','마석 조합'].map((a,i)=>`<button class="${tab===i?'on':''}" onclick="smith(${i})">${a}</button>`).join('')}</div>
+ <div class="tabs">${['무기','방어구','마석 조합','제작'].map((a,i)=>`<button class="${tab===i?'on':''}" onclick="smith(${i})">${a}</button>`).join('')}</div>
  ${tab===2?'<div class="pouch">'+gear.gems.map((v,i)=>stone(i)+' '+v).join(' ')+'</div>':''}
- <div class="items">${rows}</div>
- <small>${tab===2?'서로 다른 마석 두 개를 조합해 장신구를 만드세요. 한 번에 하나만 장착할 수 있습니다.':'몬스터를 처치해 얻은 마석 가루로 +5까지 강화합니다. 보스 공략 시 장검, 단검, 대검 순으로 상위 무기를 얻으며 강화 수치는 유지됩니다.'}</small></section>`
+ ${tab===3?craftPanel(rank):'<div class="items">'+rows+'</div>'}
+ <small>${tab===3?'구역마다 광석과 가죽을 하나씩 얻고, 보스에게서 핵을 하나 더 얻습니다.':tab===2?'서로 다른 마석 두 개를 조합해 장신구를 만드세요. 한 번에 하나만 장착할 수 있습니다.':'몬스터를 처치해 얻은 마석 가루로 +5까지 강화합니다. 제작 탭에서 게이트 재료로 상위 장비를 만들 수 있습니다.'}</small></section>`
  motes(flow.querySelector('figure'),16)
  window.scrollTo(0,0)
 }

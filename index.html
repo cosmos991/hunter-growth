@@ -115,7 +115,7 @@ document.getElementById('intent').innerHTML='<b>⚠　'+move+'</b><span>예상 �
 condition.textContent=(enraged()?'광폭화 · ':stage===2&&t<5&&report().chance?'5턴 광폭화 주의 · ':'')+penalties[penalty()]
 turn.textContent='TURN '+String(t).padStart(2,'0')
 logs.innerHTML=historyLines.map(line=>'<div>'+line+'</div>').join('');logs.scrollTop=logs.scrollHeight
-weapon.innerHTML=item(w).replace('훈련 ','')+'<small>숙련 Lv.'+(level()+1)+'</small> ⇄'
+weapon.innerHTML=(gear.tiers[w]>=0?grades[gear.tiers[w]]+'급 '+name:item(w).replace('훈련 ',''))+'<small>숙련 Lv.'+(level()+1)+'</small> ⇄'
 mana.textContent='기력　'+'◆'.repeat(m)+'◇'.repeat(4-m)
 let options=[['일반 공격',(d+b)+' 피해 · 기력 +1'],[skill,(s+b)+' 피해 · 기력 −'+c],['방어','85% 경감 · 기력 +'+guardGain()],['회복약 ×'+p,'체력 +'+healValue()]]
 grid.innerHTML=options.map(([a,z],i)=>'<button onclick="k='+i+';render()" class="'+(i===k?'on':'')+'" '+((busy||i===1&&m<c||i===3&&(!p||h===100))?'disabled':'')+'><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" fill="none" d="'+icons[i]+'"/></svg><span>'+a+'<small>'+z+'</small></span></button>').join('')
