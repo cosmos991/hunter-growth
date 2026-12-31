@@ -4,7 +4,7 @@ const providers={
  claude:['Claude','claude-haiku-4-5','claude-sonnet-4-6','https://console.anthropic.com/settings/keys']
 }
 const prefs=JSON.parse(localStorage.riftAI||'null')||{provider:'gemini',models:{},use:{missions:0,chat:0,world:1,event:1}}
-const roles={missions:'임무 생성',chat:'단말 대화',world:'세계관',event:'인트로'}
+const roles={missions:'임무 생성',chat:'대화',world:'세계관',event:'인트로'}
 const aiErrors={missing:'API 키를 먼저 저장해 주세요.',invalid:'키 또는 모델 설정을 확인하세요.',denied:'API 사용 권한을 확인하세요.',key:'API 키를 확인하세요.',model:'모델 ID 또는 이용 권한을 확인하세요.',quota:'사용 한도나 요청 빈도를 확인하세요.',config:'서버 설정을 확인하세요.',generation:'응답을 받지 못했어요. 다시 시도하세요.'}
 const modelPair=p=>prefs.models[p]||providers[p].slice(1,3)
 async function aiCall(action,provider,params={}){

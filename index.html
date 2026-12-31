@@ -150,6 +150,7 @@ localStorage.hunterXP=JSON.stringify(xp)
 if(h&&e){t++;if(stage===2&&t===5&&report().chance)historyLines.push(enraged()?'보스 광폭화 · 공격력 +'+surgePower():'광폭화 없이 균열이 안정되었습니다.');busy=false;k=0;render();return}
 localStorage.removeItem("riftBattle")
 if(career.exam)return finishExam(h>0)
+lastFight={location:titleOfGate(),enemy:enemy(),enemyHP:e,hp:h,turn:t,result:h?stage===2?"게이트 공략 완료":"전투 승리":"전투 패배"}
 if(!h)career.injured=true
 const reward=h?loot():'<p>부상을 입었습니다. 호텔에서 쉬거나 취침 후 다시 도전하세요.</p>'
 if(state.page==='hub'){
@@ -171,4 +172,4 @@ function withdraw(){
 motes(home,32);motes(arena,15)
 document.querySelector('main header button').innerHTML=glyph('menu')
 titleScreen()
-</script></html>
+</script><link rel="stylesheet" href="chat.css"><script src="chat.js"></script></html>

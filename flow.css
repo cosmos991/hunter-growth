@@ -11,7 +11,3 @@
 #flow .primary{background:#69efdc;color:#071f2a;border:none}
 input,textarea,select{width:100%;padding:12px;border-radius:9px;border:1px solid #394d71;background:#0a1223;color:white;font:16px system-ui;margin-top:6px}
 textarea{resize:vertical;line-height:1.65}
-#thread{height:40svh;overflow:auto;padding:6px}
-#thread p{background:#253149;border-radius:12px;padding:9px 13px;width:85%}
-#thread .mine{margin-left:auto;background:#13545a;color:white}
-#send{display:flex;gap:6px}#send button{width:70px}

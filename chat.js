@@ -1,0 +1,128 @@
+// Adapted from cosmos991/lumen public/dialogue.js
+// One parser for speaker detection and display; dialogue punctuation stays in the speech.
+function splitDialogueLine(line){
+ const match=String(line).match(/^\s*(?:\*\*)?([^:：|｜\n]{1,40}?)(?:\*\*)?\s*([:：|｜])\s*(.*)$/);
+ if(!match)return null;
+ const name=match[1].trim();if(!name||/^[-\s]+$/.test(name))return null;
+ let speech=match[3],emotion=null;
+ if(['|','｜'].includes(match[2])){
+  const separator=speech.search(/[|｜]/);
+  if(separator>=0){const label=speech.slice(0,separator).trim();if(label.length&&label.length<=40&&!/^["'“”‘’]/.test(label)){emotion=label;speech=speech.slice(separator+1).trimStart()}}
+ }
+ return {name,speech,emotion};
+}
+
+let lastFight
+const conversations=new Map()
+function chatLine(text,mine=false){
+ const marked=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<em>$1</em>')
+ const parts=text.split('\n').map(line=>{
+  const parsed=!mine&&splitDialogueLine(line)
+  if(!parsed||!['협회 안내','안내원','협회 안내원'].includes(parsed.name))return marked(line)
+  return (parsed.emotion?'<small>'+esc(parsed.emotion)+'</small> ':'')+marked(parsed.speech)
+ })
+ return '<div class="utterance'+(mine?' mine':'')+'">'+(mine?'':'<b>협회 안내</b>')+'<p>'+parts.join('<br>')+'</p></div>'
+}
+
+function chat(context){
+ const active=context==='전투 중',after=context==='전투 후',field=active||after
+ const weapon=field?w:state.arm
+ const status={context,location:field?titleOfGate():places[state.place],mission:state.job?titleOfGate():null,weapon:arms[weapon][0],
+  ...(active?{enemy:enemy(),hp:h,enemyHP:e,turn:t}:after?lastFight:{fatigue:career.fatigue,injured:career.injured})}
+ const room=conversations.get(context)||{draft:'',ai:false}
+ conversations.set(context,room)
+ const log=state.chats[context]??=[]
+ const place=esc(status.location)
+ const intro=active?status.enemy+' 출현 · '+t+'턴':after?status.result+' · '+status.turn+'턴':state.job?'진행 중 · '+status.mission:'수주한 임무가 없습니다.'
+ const greeting=active?'교신 연결됐습니다. 현재 체력과 적의 상태를 확인해 드릴게요.':after?(h?'무사하셔서 다행이에요. 전투 기록을 확인할까요?':'부상이 확인됐어요. 호텔에서 쉬거나 집에서 푹 주무세요.'):'안녕하세요, '+(state.name||'헌터')+' 님. 무엇을 확인할까요?'
+ const scene=field?'skyline':['lobby','title','rooftop'][state.place]
+ const panel=document.createElement('dialog')
+ panel.id='comms'
+ panel.setAttribute('aria-label',context+' 대화')
+ panel.innerHTML=`<div class="commsBar"><button aria-label="대화 닫기" autofocus>‹</button><div><b>협회 안내</b><small>${context} · 연결됨</small></div><button id="compact" aria-pressed="false">본문 확대</button></div>
+ <div class="chatScene" style="background-image:linear-gradient(transparent,#071021f7),url(${scene}.png)">
+ <small>DAY ${career.day}　 ${timeLabel()}</small><strong>${glyph('pin')} ${place}</strong><span>${esc(intro)}</span></div>
+ <div id="thread" role="log" aria-label="대화 기록"></div>
+ <div class="compose">
+ <div class="suggest">${(field?['체력','전투 기록','무기']:['임무','위치','무기','상태']).map(v=>'<button>'+v+'</button>').join('')}</div>
+ <label id="chatmode"><input type="checkbox" ${room.ai?'checked':''}> ${providers[prefs.provider][0]} · 켜면 현재 상태와 최근 대화 4쌍 전송</label>
+ <form id="send"><button type="button" aria-label="행동 묘사 삽입">✧</button><textarea rows="1" maxlength="500" aria-label="메시지" placeholder="대화 또는 *행동* 입력"></textarea><button aria-label="전송">${glyph('send')}</button></form></div>`
+ document.body.append(panel)
+ const get=s=>panel.querySelector(s)
+ const thread=get('#thread'),form=get('form'),input=get('textarea'),toggle=get('input')
+ function bottom(){thread.scrollTop=thread.scrollHeight}
+ function resize(){
+  input.style.height='auto'
+  input.style.height=input.scrollHeight+'px'
+  room.draft=input.value
+ }
+ function viewport(){
+  const v=window.visualViewport
+  panel.style.height=(v?.height||innerHeight)+'px'
+  panel.style.top=(v?.offsetTop||0)+'px'
+  panel.classList.toggle('short',panel.clientHeight<520)
+  bottom()
+ }
+ function draw(){
+  thread.innerHTML=log.map(([q,a])=>chatLine(q,true)+chatLine(a)).join('')+
+   (room.pending?chatLine(room.pending,true)+'<span class="typing">답변 작성 중…</span>':!log.length?chatLine(greeting):'')
+  for(const control of panel.querySelectorAll('.suggest button,form button,textarea'))control.disabled=!!room.pending
+  bottom()
+ }
+ room.draw=draw
+ panel.onclose=()=>{
+  window.visualViewport?.removeEventListener('resize',viewport)
+  window.visualViewport?.removeEventListener('scroll',viewport)
+  if(room.draw===draw)delete room.draw
+  panel.remove()
+ }
+ get('.commsBar button').onclick=()=>panel.close()
+ get('#compact').onclick=event=>{
+  const distance=thread.scrollHeight-thread.clientHeight-thread.scrollTop
+  const on=panel.classList.toggle('compact')
+  event.currentTarget.textContent=on?'배경 보기':'본문 확대'
+  event.currentTarget.setAttribute('aria-pressed',String(on))
+  thread.scrollTop=thread.scrollHeight-thread.clientHeight-distance
+ }
+ input.value=room.draft
+ input.oninput=resize
+ toggle.onchange=()=>room.ai=toggle.checked
+ form.querySelector('button').onclick=()=>{
+  const start=input.selectionStart,end=input.selectionEnd
+  if(input.value.length>498)return
+  input.setRangeText('*'+input.value.slice(start,end)+'*',start,end)
+  input.focus();input.setSelectionRange(start+1,end+1);resize()
+ }
+ input.onkeydown=ev=>{
+  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.keyCode!==229){
+   ev.preventDefault();form.requestSubmit()
+  }
+ }
+ for(const button of panel.querySelectorAll('.suggest button'))button.onclick=()=>{
+  input.value=button.textContent;resize();input.focus()
+ }
+ form.onsubmit=async event=>{
+  event.preventDefault()
+  const q=input.value.trim()
+  if(!q||room.pending)return
+  let answer=/체력|상태|전투/.test(q)?field?intro+' · 헌터 '+status.hp+' HP · '+status.enemy+' '+status.enemyHP+' HP':'피로 '+career.fatigue+' / 100 · '+(career.injured?'부상':'정상'):
+   /위치|어디/.test(q)?state.city+' · '+status.location:
+   /무기|숙련/.test(q)?status.weapon+' · 사용 '+xp[weapon]+'회':
+   /임무|게이트|의뢰/.test(q)?field?status.location+' · '+intro:status.mission?status.mission+' 의뢰 진행 중입니다. 게이트 앞에서 입장하세요.':'협회에서 임무 리스트를 받아 수주하세요.':
+   '자동 안내에서는 임무, 위치, 무기, 상태를 확인할 수 있어요. 자유 대화는 AI를 켜 주세요.'
+  input.value='';resize()
+  if(toggle.checked){
+   room.pending=q;draw()
+   const history=log.slice(-4).map(pair=>pair.map(line=>line.slice(0,230)))
+   try{answer=(await askAI('chat',{input:JSON.stringify({q,status,history})})).text}
+   catch(err){answer=(aiErrors.missing===err.message?err.message:'AI 연결 실패')+' · '+answer}
+   finally{room.pending=null}
+  }
+  log.push([q,answer]);if(log.length>50)log.shift()
+  persist();room.draw?.()
+ }
+ panel.showModal()
+ window.visualViewport?.addEventListener('resize',viewport)
+ window.visualViewport?.addEventListener('scroll',viewport)
+ viewport();resize();draw()
+}

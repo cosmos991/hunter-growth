@@ -50,9 +50,6 @@ dialog>button:last-child{background:none;color:#abbfdc;border:none;margin-bottom
 dialog.result{text-align:center}
 dialog.result h2{font-size:25px;letter-spacing:.12em;text-shadow:0 0 24px #62f7ff88}
 dialog.result button:first-of-type{margin-top:18px;color:#94ffff;border-color:#55cde5}
-#thread{margin:14px -6px;height:min(43dvh,410px);border-block:1px solid #28435b}
-#thread p{width:fit-content;max-width:88%;padding:10px 14px;background:#21334e;color:#e3eeff;border-radius:2px 14px 14px}
-#thread .mine{background:#135665;color:white;border-radius:14px 2px 14px 14px}
 #send{align-items:center}#send input{margin:0;min-width:0}
 #send button{width:48px;height:48px;flex:none}
 #send .glyph{color:#042135}
@@ -72,7 +69,7 @@ dialog.result button:first-of-type{margin-top:18px;color:#94ffff;border-color:#5
 @keyframes reveal{from{opacity:0;clip-path:inset(0 48%)}to{opacity:1;clip-path:inset(0)}}
 @media(prefers-reduced-motion:no-preference){
  #brand img{animation:reveal .7s ease-out}
- #choices,dialog[open],#flow>*,#thread p:last-child{animation:rise .28s ease-out backwards}
+ #choices,dialog[open],#flow>*{animation:rise .28s ease-out backwards}
  #flow article,#flow form{animation-delay:.06s}
  #flow .pair,#flow nav{animation-delay:.11s}
  #flow figure h2{animation:rise .4s .1s backwards}

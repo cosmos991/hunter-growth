@@ -58,37 +58,3 @@ function mission(){
  enterGate()
 }
 function social(context){show('<h3>'+context+'</h3>아직 등록된 동료가 없습니다.')}
-function chat(context){
- const log=state.chats[context]??=[]
- show(`<strong>${context} · 협회 안내</strong><label id="chatmode"><input type="checkbox"> ${providers[prefs.provider][0]}로 대화 · 최근 대화 4쌍 및 현재 상태 전송</label><div id="thread"></div><form id="send"><input maxlength="180" required placeholder="임무, 위치, 무기, 체력" aria-label="메시지"><button aria-label="전송">${glyph("send")}</button></form>`)
- function draw(){
- thread.innerHTML='<p>임무, 위치, 무기 또는 체력을 입력해 주세요.</p>'+log.map(([q,a])=>'<p class="mine">'+esc(q)+'</p><p>'+esc(a)+'</p>').join('')
- thread.scrollTop=thread.scrollHeight
- }
- draw()
- const aiToggle=modal.querySelector('#chatmode input')
- const form=modal.querySelector('#send')
- aiToggle.onchange=()=>form.querySelector('input').placeholder=aiToggle.checked?'자유롭게 질문하세요':'임무, 위치, 무기, 체력'
- form.onsubmit=async event=>{
- event.preventDefault()
- const input=event.target.elements[0],q=input.value.trim()
- if(!q)return
- const active=context==='전투 중'
- let answer=/체력|상태/.test(q)?active?'헌터 '+h+' HP · 적 '+e+' HP':'현재 전투 중이 아닙니다.':
- /위치|어디/.test(q)?state.city+' · '+(active?titleOfGate():places[state.place]):
- /무기|숙련/.test(q)?arms[active?w:state.arm][0]+' · 사용 '+xp[active?w:state.arm]+'회':
- /임무|게이트|의뢰/.test(q)?active?titleOfGate()+' 구역 '+(stage+1)+'/3 · '+enemy():state.job?titleOfGate()+' 의뢰 진행 중입니다. 게이트 앞에서 입장하세요.':'협회에서 임무 리스트를 받아 수주하세요.':
- '자동 안내는 임무, 위치, 무기, 체력 질문에 답할 수 있어요.'
- if(aiToggle.checked){
-  const status={context,location:active?titleOfGate():places[state.place],mission:state.job?titleOfGate():null,weapon:arms[active?w:state.arm][0],hp:active?h:null,enemy:active?enemy():null,enemyHP:active?e:null}
-  const history=log.slice(-4).map(pair=>pair.map(line=>line.slice(0,250)))
-  input.disabled=form.querySelector('button').disabled=true
-  const pending=document.createElement('p')
-  pending.textContent='답변 작성 중…';thread.append(pending);thread.scrollTop=thread.scrollHeight
-  try{answer=(await askAI('chat',{input:JSON.stringify({status,history,q})})).text}
-  catch{answer='AI 연결 실패 · '+answer}
-  finally{input.disabled=form.querySelector('button').disabled=false}
- }
- log.push([q,answer]);if(log.length>50)log.shift();persist();input.value='';if(form.isConnected)draw()
- }
-}
