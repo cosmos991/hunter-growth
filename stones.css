@@ -21,3 +21,10 @@
 }
 .facetOdds+.facetOdds{border-top:1px solid #203750;margin-top:6px;padding-top:6px}
 .facetOdds small{font-size:11px;overflow-wrap:anywhere}
+.fusionOdds,.fusionResult{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#092338;border-radius:8px;color:#91f8e7}
+.fusionOdds b{font-size:18px}
+.fusionResult.lost{color:#ffae96;background:#371d2b}
+@media(prefers-reduced-motion:no-preference){
+ .missed .crystal{animation:stoneShake .4s ease-out}
+ @keyframes stoneShake{20%,60%{transform:translateX(-6px);filter:brightness(1.6)}40%,80%{transform:translateX(5px)}}
+}

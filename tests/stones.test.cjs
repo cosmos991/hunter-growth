@@ -6,6 +6,7 @@ function run(script){
  vm.runInNewContext(src+'\n'+script,{state:{arm:0},arms:[['','',17]],xp:[0,0,0],assert,persist(){}})
 }
 test('all four stone paths preserve lines and require two equivalent stones per promotion',()=>run(`
+ Math.random=()=>0
  for(let el=0;el<4;el++){
   gear.gems[el]=128
   for(let rank=0;rank<=6;rank++){
@@ -75,20 +76,40 @@ test('preview excludes duplicate types and the exact line being replaced at ever
   assert.deepEqual(options.find(o=>o.type===4).values,[1])
  }
 `))
-test('highest eligible value gets 18 to 30 percent, with fixed single choices',()=>run(`
- for(let rank=0;rank<=6;rank++){
-  const gem={rank,facets:[]}
-  const maximum=facetMax(rank)[3]
-  let high=0
-  for(let tick=0;tick<100;tick++){
-   const rolls=[.65,(tick+.5)/100]
-   Math.random=()=>rolls.shift()
-   const result=rollFacet(gem,0)
-   assert.equal(result.type,3)
-   if(result.value===maximum)high++
+test('fusion odds rise with rank and only a quarter rounded up is lost on failure',()=>run(`
+ for(let rank=1;rank<=6;rank++){
+  let wins=0
+  for(let ticket=0;ticket<100;ticket++){
+   Math.random=()=>(ticket+.5)/100
+   const base={rank:rank-1,facets:[{type:2,value:3}]}
+   gear.cutStones[0]=base
+   gear.socket=0
+   gear.gems[0]=2**rank
+   if(fuseStone(0,rank)){
+    wins++
+    assert.equal(base.rank,rank)
+    assert.equal(gear.gems[0],0)
+   }else{
+    assert.equal(base.rank,rank-1)
+    assert.equal(base.facets.length,1)
+    assert.equal(gear.gems[0],2**rank-Math.ceil(2**rank/4))
+   }
+   assert.equal(gear.socket,0)
+   assert.equal(base.facets[0].value,3)
   }
-  assert.equal(high,18+rank*2)
-  Math.random=()=>.99
-  assert.equal(rollFacet(gem,0).value,1)
+  assert.equal(wins,18+2*(rank-1))
+ }
+`))
+test('facet values are uniform again and initial fusion never fails',()=>run(`
+ Math.random=()=>.999
+ gear.gems[0]=2
+ assert.ok(fuseStone(0,0))
+ for(let rank=0;rank<7;rank++){
+  const max=facetMax(rank)[3]
+  for(let i=0;i<max;i++){
+   const rolls=[.65,(i+.5)/max]
+   Math.random=()=>rolls.shift()
+   assert.equal(rollFacet({rank,facets:[]},0).value,i+1)
+  }
  }
 `))

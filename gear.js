@@ -30,27 +30,32 @@ function stoneStats(el=gear.socket){
  }
  return totals
 }
-const highRollChance=rank=>18+rank*2
+
 function facetChoices(gem,index){
  return facetMax(gem.rank).flatMap((max,type)=>{
   if(gem.facets.some((slot,j)=>j!==index&&slot.type===type))return []
   const values=Array.from({length:max},(_,n)=>n+1).filter(value=>gem.facets[index]?.type!==type||gem.facets[index].value!==value)
-  return values.length?[{type,values,high:values.length===1?100:highRollChance(gem.rank)}]:[]
+  return values.length?[{type,values}]:[]
  })
 }
 function rollFacet(gem,index){
  const choices=facetChoices(gem,index)
- const {type,values,high}=choices[Math.floor(Math.random()*choices.length)]
- // Reserve the last interval for the highest eligible value. Split the remainder evenly.
- const ticket=Math.random()*100
- const position=ticket>=100-high?values.length-1:Math.floor(ticket*(values.length-1)/(100-high))
- return {type,value:values[position]}
+ const {type,values}=choices[Math.floor(Math.random()*choices.length)]
+ return {type,value:values[Math.floor(Math.random()*values.length)]}
 }
+// Indexed by target rank. The first F stone is guaranteed.
+const fusionChance=rank=>[100,18,20,22,24,26,28][rank]
+const fusionLoss=rank=>Math.ceil(fusionCost(rank)/4)
 function fusionCost(rank){return rank===0?2:2**rank}
 function fuseStone(el,rank){
  if(!Number.isInteger(el)||el<0||el>=elements.length)return false
  const gem=gear.cutStones[el]||{rank:-1,facets:[]}
  if(gem.pending||rank!==gem.rank+1||rank>=7||gear.gems[el]<fusionCost(rank))return false
+ if(rank>0&&Math.floor(Math.random()*100)>=fusionChance(rank)){
+  gear.gems[el]-=fusionLoss(rank)
+  persist()
+  return false
+ }
  gear.gems[el]-=fusionCost(rank)
  gem.rank=rank
  if(gem.facets.length<facetCount(rank))gem.facets.push(rollFacet(gem,gem.facets.length))

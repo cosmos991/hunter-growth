@@ -18,37 +18,48 @@ function stoneBench(){
  <div class="row"><strong>장신구 조합</strong><small>서로 다른 속성 원석 사용</small></div></section>`
 }
 const facetLabel=({type,value})=>facetNames[type]+' +'+value
-function stoneBook(el,flash=false){
+function stoneBook(el,flash=false,result=''){
  const gem=gear.cutStones[el],rank=gem?.rank??-1,next=rank+1
  const pending=gem?.pending,worn=gear.socket===el,price=fusionCost(next)
  const options=gem?.facets.map((opt,j)=>`<button class="cutSlot" data-cut="${j}" ${pending?'disabled':''}>
   <span>${facetLabel(opt)}</span><small>${opt.value===facetMax(rank)[opt.type]?'최대 · ':''}세공 〉</small></button>`).join('')||''
  const totals=stoneStats(el)
  show(`<section class="stoneBook" style="--tone:${colors[el]}">
- <div class="stoneTop ${flash?'spark':''}">${crystal(el)}<div><small>${worn?'장착 중':gem?'보유 중':'합성 전'}</small>
+ <div class="stoneTop ${flash?'spark':result?'missed':''}">${crystal(el)}<div><small>${worn?'장착 중':gem?'보유 중':'합성 전'}</small>
  <h3>${gem?grades[rank]+'급 ':''}${elements[el]} 마석</h3>
  <span>고유 · ${facetNames[el]} +${innate(el,Math.max(rank,0))}</span></div></div>
  <div class="row"><small>${elements[el]} 원석 ×${gear.gems[el]}</small><small>마석 가루 ×${gear.dust}</small></div>
+ ${result}
  ${pending?`<div class="newCut"><strong>세공 결과 · ${pending.index+1}번째 옵션</strong>
  <p>${facetLabel(gem.facets[pending.index])} → <b>${facetLabel(pending.next)}</b></p>
  <div class="pair"><button data-keep>기존 유지</button><button data-take class="on">새 옵션 적용</button></div>
  <small>재료는 이미 소모됐어요. 나중에 선택해도 결과는 그대로예요.</small></div>`:''}
- ${gem?`<div class="row"><strong>추가 옵션</strong><small>세공 시 최고 수치 확률 ${highRollChance(rank)}%</small></div>
+ ${gem?`<div class="row"><strong>추가 옵션</strong><small>변경할 한 줄을 선택하세요</small></div>
  <div>${options}${[2,4].filter(n=>rank<n).map(n=>'<small class="locked">'+grades[n]+'급에서 추가 옵션 개방</small>').join('')}</div>
  <div class="stoneTotal">합계　${totals.map((n,j)=>n?facetNames[j]+' +'+n:'').filter(Boolean).join(' · ')}</div>
  <button data-equip class="on">${worn?'마석 해제':gear.socket<0?'마석 장착':elements[gear.socket]+' 마석과 교체'}</button>`:''}
  ${next<7?`<div class="upgradeStone"><div class="row"><b>${grades[next]}급 ${gem?'승급':'합성'}</b><small>${facetNames[el]} +${innate(el,next)} · 옵션 ${facetCount(next)}줄</small></div>
- <small>${gem?'현재 마석에 같은 등급의 마석 하나를 합쳐요. 필요한 재료는 원석으로 자동 합성하고, 기존 옵션은 모두 보존해요.':'합성하면 고유 능력과 무작위 추가 옵션 한 줄을 얻어요. 여러 수치 중 가장 높은 값이 나올 확률은 F급 18%부터 등급마다 2%p씩 올라요.'}</small>
- <button data-fuse ${pending||gear.gems[el]<price?'disabled':''}>${elements[el]} 원석 ${price}개 소모 · ${gem?'승급':'합성'}${gear.gems[el]<price?' ('+(price-gear.gems[el])+'개 부족)':''}</button></div>`:'<small>최고 등급 · 추가 옵션은 계속 세공할 수 있어요.</small>'}
+ <div class="row fusionOdds"><span>${gem?grades[rank]+' → '+grades[next]+' 승급 확률':'첫 합성 확률'}</span><b>${fusionChance(next)}%</b></div>
+ <small>${gem?'성공 시 원석 '+price+'개, 실패 시 '+fusionLoss(next)+'개만 소모해요. 실패해도 등급과 옵션은 유지돼요.':'같은 속성 원석 2개로 F급 마석을 만들어요. 이후 승급 확률은 18%부터 등급마다 2%p씩 올라요.'}</small>
+ <button data-fuse ${pending||gear.gems[el]<price?'disabled':''}>${elements[el]} 원석 ${price}개 필요 · ${gem?'승급 시도':'합성'}${gear.gems[el]<price?' ('+(price-gear.gems[el])+'개 부족)':''}</button></div>`:'<small>최고 등급 · 추가 옵션은 계속 세공할 수 있어요.</small>'}
  </section>`)
  modal.scrollTop=0
  const root=modal.querySelector('.stoneBook')
  function bind(attr,action){
   const btn=root.querySelector('[data-'+attr+']')
-  if(btn)btn.onclick=()=>{action();smith(2);stoneBook(el,attr==='fuse'||attr==='take')}
+  if(btn)btn.onclick=()=>{action();smith(2);stoneBook(el,attr==='take')}
  }
  bind('equip',()=>socketStone(el))
- bind('fuse',()=>fuseStone(el,next))
+ const fuse=root.querySelector('[data-fuse]')
+ if(fuse)fuse.onclick=()=>{
+  fuse.disabled=true
+  const before=gear.gems[el]
+  const success=fuseStone(el,next)
+  const spent=before-gear.gems[el]
+  const title=success?grades[next]+'급 '+(gem?'승급':'합성')+' 성공':'승급 실패 · '+grades[rank]+'급 유지'
+  smith(2)
+  stoneBook(el,success,spent?`<div role="status" class="fusionResult ${success?'won':'lost'}">${title}<small>원석 −${spent}개</small></div>`:'')
+ }
  bind('keep',()=>resolveFacet(el,false))
  bind('take',()=>resolveFacet(el,true))
  for(const btn of root.querySelectorAll('[data-cut]'))btn.onclick=()=>confirmCut(el,Number(btn.dataset.cut))
@@ -56,9 +67,9 @@ function stoneBook(el,flash=false){
 function confirmCut(el,index){
  const gem=gear.cutStones[el],cost=gem.rank+1
  const choices=facetChoices(gem,index)
- const ranges=choices.map(({type,values,high})=>`<div class="facetOdds">
-  <div class="row"><span>${facetNames[type]}</span><b>+${values.at(-1)} · ${high===100?'고정':high+'%'}</b></div>
-  ${values.length>1?'<small>+'+values.slice(0,-1).join(' / +')+' · 각각 '+Number(((100-high)/(values.length-1)).toFixed(2))+'%</small>':''}</div>`)
+ const ranges=choices.map(({type,values})=>`<div class="facetOdds">
+  <div class="row"><span>${facetNames[type]}</span><b>${values.length===1?'고정':'각 '+Number((100/values.length).toFixed(2))+'%'}</b></div>
+  <small>+${values.join(' / +')}</small></div>`)
  show(`<section class="stoneBook" style="--tone:${colors[el]}"><h3>${grades[gem.rank]}급 ${elements[el]} 마석 세공</h3>
  <strong>현재 · ${facetLabel(gem.facets[index])}</strong><div class="stoneTotal">${ranges.join('')}</div>
  <small>각 종류가 선택될 확률은 ${Number((100/choices.length).toFixed(2))}%예요. 위 수치 확률은 해당 종류가 뽑힌 뒤의 확률입니다. 다른 줄은 그대로이며 기존 옵션을 유지해도 재료는 소모돼요.</small>
