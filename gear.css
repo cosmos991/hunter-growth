@@ -1,0 +1,35 @@
+#arena{background-image:url(skyline.png)}
+.beast{display:block;aspect-ratio:1;background:url(creatures.png) 0 0/200% 200%}
+.b1{background-position:100% 0}.b2{background-position:0 100%}.b3{background-position:100% 100%}
+#foe{width:32%;position:absolute;left:60%;bottom:3%;filter:drop-shadow(0 0 5px var(--aura))}
+#foe.boss{width:38%;left:57%;bottom:0}
+#foe.flying{bottom:13%}
+@media(prefers-reduced-motion:no-preference){#foe.flying{animation:hovering 2s ease-in-out infinite alternate}@keyframes hovering{to{translate:0 -7px}}}
+#flow[data-page=hub] article{background:linear-gradient(90deg,#061227f5,#061227c9),url(skyline.png) center/cover}
+.scout{display:flex;justify-content:space-between;font-size:11px}
+.scout>div{display:flex;align-items:center;gap:4px}
+.scout .beast{width:clamp(30px,10vw,48px)}
+#flow nav button{flex-direction:column;font-size:12px;padding:4px;gap:5px}
+#flow #smith{display:grid;gap:14px}
+#flow #smith header{margin-bottom:-14px}
+#flow #smith header button{font-size:25px}
+#flow #smith figure{background:linear-gradient(transparent 35%,#050e20ed),url(forge.png) center/cover;height:clamp(108px,19svh,210px)}
+.numbers,.tabs,.pouch{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.numbers>div,.tabs button{flex:1;text-align:center}
+.numbers>div+div{border-left:1px solid #28415e}
+.numbers small,.items span small{display:block}
+.numbers b{font-size:21px}
+.numbers em{margin-left:4px;font-style:normal}
+.loadout,.pouch{text-align:center;background:#101f36;border-radius:7px;padding:10px 4px;font-size:12px;color:#b8defb}
+.tabs button{font-size:13px;padding:5px}
+.items{display:grid;gap:8px}
+.items button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px}
+.items button>small{margin-left:auto}
+.items .glyph{width:40px;height:40px;padding:7px;background:#081528;border:1px solid #34516f;border-radius:8px;flex:none}
+.items .on .glyph,.tabs .on{color:#8bfff4;border-color:#58eadb}
+#smith>small{line-height:1.8}
+@media(max-width:370px){.scout .beast{width:24px}.scout{font-size:10px}.pouch{font-size:11px}#weapon{font-size:12px;gap:4px}#flow[data-page=hub] article{padding:10px}}
+#flow #scan{min-height:32px;font-size:12px;color:#86ebff;margin:0;padding:5px 9px}
+#flow #smith .pouch>span{white-space:nowrap}
+#flow #smith .items button>small{flex:none}
+@media(max-width:370px){#flow #smith .items button{gap:6px;padding:9px}#flow #smith .items small{font-size:10px}}
