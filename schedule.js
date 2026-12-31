@@ -4,6 +4,7 @@ function scheduleBar(){
 }
 function sleep(){
  const settled=advanceCrisis()
+ for(const c of career.contacts||[])allyDay(c)
  Object.assign(career,{day:career.day+1,minute:420,fatigue:0,injured:false,trained:false})
  state.place=0
  page('hub')

@@ -33,7 +33,7 @@ function chat(context,ally){
  const weapon=field?w:state.arm
  const status={context,location:field?titleOfGate():places[state.place],mission:state.job?titleOfGate():null,weapon:arms[weapon][0],
   ...(active?{enemy:enemy(),hp:h,enemyHP:e,turn:t}:after?lastFight:{fatigue:career.fatigue,injured:career.injured})}
- if(ally)Object.assign(status,{player:state.name,world:state.world.slice(0,350)})
+ if(ally)Object.assign(status,{allyStatus:allyStatus(ally),latestActivity:growth(ally).news[0],player:state.name,world:state.world.slice(0,350)})
  const room=conversations.get(key)||{draft:'',ai:false}
  conversations.set(key,room)
  const log=state.chats[key]??=[]

@@ -48,3 +48,8 @@ for(const blade of [false,true]){
 assert.equal(plan({rank:6,trust:600,order:'attack'}).action.amount,38)
 assert.equal(plan({rank:6,trust:60,hit:50,enemyHp:38}).damage,0)
 assert.equal(plan({rank:6,trust:60,blade:true,hit:12,order:'shield'}).damage,0)
+const training={attack:4,skill:3,awake:true}
+assert.equal(plan({training,order:'attack'}).action.amount,13)
+assert.equal(plan({training,turn:3,order:'attack'}).action.amount,36)
+assert.equal(plan({training,blade:true,order:'shield'}).action.amount,29)
+assert.equal(plan({training,hp:50,order:'heal'}).action.amount,21)

@@ -12,7 +12,10 @@ function initSupport(saved){
 }
 function isBlade(c){return c.style?c.style==='blade':/검|방패|기사|전사|탱커|수호/.test(c.role||'')}
 function allyProfile(c){
- return {blade:isBlade(c),rank:hunterRank(),trust:journal(c).trust}
+ const g=growth(c)
+ return {blade:isBlade(c),rank:g.rank,trust:journal(c).trust,training:{
+  attack:masteryBonus(g.weapon)+giftPower(g.gift)+Math.floor((g.level-1)/4),
+  skill:masteryBonus(g.skill),awake:g.awake}}
 }
 function forecast(){
  if(!support)return null
@@ -41,6 +44,8 @@ function command(event){
 }
 async function resolveSupport(action){
  const {kind,amount,name}=action
+ if(kind==='attack')support.weaponUses=(support.weaponUses||0)+1
+ if(kind!=='attack'||t%3===0)support.skillUses=(support.skillUses||0)+1
  if(kind==='heal'){support.heals--;h+=amount}
  if(kind==='shield')support.shieldReady=t+2
  if(kind==='attack')e=Math.max(0,e-amount)

@@ -37,6 +37,7 @@ function page(key){
  <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · 4시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}
  <div class="row"><strong>자유 행동</strong><button id="pauseButton" onclick="restMenu()">☾　휴식</button></div>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
+ <button id="allyUpdates" onclick="allyInbox()" ${career.contacts.length?'':'hidden'}>${updatesLabel()}</button>
  <button id="teamButton" onclick="social()">동료 관리 · ${career.contacts.length}명${partner()?"　동행 "+esc(partner().name):""}</button>
  <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
  <nav><button onclick="smith()">장비 공방</button><button onclick="profile()">캐릭터 시트</button><button onclick="records()">무기 숙련도</button></nav>`

@@ -144,7 +144,7 @@ function beginDefense(){
  career.defending=true
  w=state.arm;persist();start(2)
 }
-function endDefense(outcome){
+function endDefense(outcome,allyReward=""){
  if(!career.defending)return
  career.defending=false
  storyStorage.removeItem('riftBattle')
@@ -154,7 +154,7 @@ function endDefense(outcome){
  const message=win?stabilize('defended'):outcome==='lost'?'부상을 회복하고 다시 도전할 수 있어요.':'경보 기간에 다시 도전할 수 있어요.'
  if(partner())remember(partner(),'방어전',district()+(win?'에서 함께 범람을 막았다.':' 방어선에서 함께 물러났다.'))
  page('hub')
- show('<h2>'+(win?'도시 방어 성공':outcome==='lost'?'방어전 패배':'방어전 철수')+'</h2>'+message+'<button onclick="crisisReport()">사건 기록</button>')
+ show('<h2>'+(win?'도시 방어 성공':outcome==='lost'?'방어전 패배':'방어전 철수')+'</h2>'+message+allyReward+'<button onclick="crisisReport()">사건 기록</button>')
 }
 function hazard(){
  if(career.exam)return 0

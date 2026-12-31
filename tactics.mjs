@@ -22,18 +22,19 @@ export function chooseAction(actor, actions, {mode='auto', order, focus}={}) {
 }
 
 // The roster and combat preview share the same unmodified values.
-export function supportStats({rank,blade,trust=0}){
+export function supportStats({rank,blade,trust=0,training={}}){
  const milestones=[2,6,16,32,60]
  const synergy=milestones.filter(n=>trust>=n).length
- const attack=(blade?7+3*rank:9+4*rank)+synergy
- return {attack,burst:Math.round(attack*1.75),shield:(blade?20:14)+rank+synergy,
-  heal:18+rank+synergy,synergy,next:milestones[synergy]}
+ const attack=(blade?7+3*rank:9+4*rank)+synergy+(training.attack||0)
+ const skill=training.skill||0
+ return {attack,burst:Math.round(attack*1.75)+skill+(training.awake&&!blade?10:0),shield:(blade?20:14)+rank+synergy+skill+(training.awake&&blade?6:0),
+  heal:18+rank+synergy+skill,synergy,next:milestones[synergy]}
 }
 
 // Project the hunter's action first. Both the preview and resolution use this plan.
-export function planSupport({hp,enemyHp,hit,turn,rank,blade,trust,order='auto',heals=2,shieldReady=1,weakHealing=false}){
+export function planSupport({hp,enemyHp,hit,turn,rank,blade,trust,training,order='auto',heals=2,shieldReady=1,weakHealing=false}){
  const burst=turn%3===0
- const stats=supportStats({rank,blade,trust})
+ const stats=supportStats({rank,blade,trust,training})
  const power=burst?stats.burst:stats.attack
  const attack={kind:'attack',amount:power,target:{hp:enemyHp},name:blade?(burst?'결계 파열':'섬광 베기'):(burst?'빙결 일제사격':'서리 화살')}
  const shield={kind:'shield',amount:Math.min(hit,stats.shield),target:{hp,maxHp:100,incoming:hit},name:blade?'반월 결계':'빙벽'}

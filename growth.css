@@ -1,0 +1,10 @@
+.growth h3{margin:6px 0 12px}
+.growth h4{margin:16px 0 6px}
+.growth .roster,.growth article{border-radius:14px;border:1px solid #345176;padding:14px;margin-bottom:10px;background:linear-gradient(135deg,#1c3556,#0c1728)}
+.growth .roster progress{clear:both;margin:12px 0}
+.growth small{line-height:1.65}
+.growth p{font-size:14px;line-height:1.6}
+.giftRanks{display:flex;gap:4px;margin-top:8px}
+.giftRanks button{padding:8px 0}
+.roster .growthLink{color:#8df4de;background:#122f3b;border-color:#2e625f}
+.growth .materials{--tier:#78dafa}
