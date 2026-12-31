@@ -5,7 +5,7 @@ const fs=require('node:fs')
 const src=fs.readFileSync(__dirname+'/../stories.js','utf8')
 test('legacy story, XP and suspended combat are isolated across story switches',()=>{
  const localStorage={riftStory:'legacy',hunterXP:'[3,0,0]',riftBattle:'battle',riftAI:'shared',
-  getItem(key){return this[key]??null},removeItem(key){delete this[key]}}
+  setItem(key,value){this[key]=value},getItem(key){return this[key]??null},removeItem(key){delete this[key]}}
  const load=()=>vm.runInNewContext(src+'\nstoryStorage',{localStorage,window:{addEventListener(){}}})
  const first=load()
  assert.equal(first.riftStory,'legacy')
