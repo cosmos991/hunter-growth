@@ -1,0 +1,97 @@
+:root{--ice:#75ecff;--edge:#293c56;--ink:#061326;color-scheme:dark}
+body{background:radial-gradient(ellipse at top,#102345,#030711 78%);word-break:keep-all}
+button,input,select,textarea{touch-action:manipulation;transition:border-color .18s,background-color .18s,box-shadow .18s,transform .16s}
+button{border-radius:8px;border-color:var(--edge);background:linear-gradient(120deg,#172740,#0c172b)}
+button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid var(--ice);outline-offset:2px}
+button:active:not(:disabled){transform:scale(.965)}
+@media(hover:hover){button:not(:disabled):hover{border-color:#68ddef;filter:brightness(1.15)}}
+.glyph{flex:none;width:21px;height:21px;stroke:currentColor;color:var(--ice);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
+#flow,main{max-width:480px;background:linear-gradient(160deg,#101f38 0%,#081225 48%,#060c18);box-shadow:0 0 70px #0005}
+#flow{padding-top:0;gap:clamp(11px,1.85svh,19px)}
+#flow header{margin:0 -18px -16px;padding:6px 16px;background:#081326}
+#flow header i,main header i{background:none;border:0;color:var(--ice);font:700 13px system-ui;letter-spacing:.06em}
+#flow header button,main header button{min-height:38px;min-width:38px;border:1px solid #263957;border-radius:50%;display:grid;place-items:center;padding:0;background:#15243b}
+.steps{flex:1;display:flex;gap:5px;padding:0 9%}
+.steps span{height:3px;flex:1;background:#213852;transform:skew(-28deg)}
+.steps .lit{background:#63ecff;box-shadow:0 0 9px #44edff55}
+#flow figure{position:relative;overflow:hidden;height:clamp(118px,24svh,238px);border-bottom:1px solid #294867}
+#flow figure h2{font-size:clamp(24px,3.6svh,34px);text-shadow:0 2px 10px #010714}
+#flow .row{font-size:13px}
+#flow .row strong{display:flex;align-items:center;gap:6px;color:#ddf5ff}
+#flow .row .glyph{width:16px}
+#flow .row small{flex:none}
+#flow form{gap:clamp(12px,2svh,24px)}
+#flow label{color:#c3def3;font-weight:600;font-size:13px}
+input,textarea,select{border:1px solid var(--edge);background:#060e1fa8;color:#eefaff;border-radius:8px;line-height:1.6}
+#flow form strong,#flow>strong{color:var(--ice);letter-spacing:.03em}
+#flow form small{line-height:1.65}
+#flow article{position:relative;background:linear-gradient(125deg,#132b45,#0b162a);border:1px solid #345775;border-radius:10px;gap:10px}
+#flow[data-page=hub] article{background:linear-gradient(90deg,#091932 8%,#0a1830ee 39%,#0a19362b 100%),url(rooftop.png) right center/auto 100%;border-color:#38628a;overflow:hidden}
+#flow article i{color:#8defff;font:600 12px system-ui}
+#flow article p{margin:0;font-size:14px}
+#flow[data-page=hub] article p{color:#d6e7ff;text-shadow:0 1px 4px black}
+#flow[data-page=hub] article h2{font-size:23px}
+#flow .primary,#go,#send button{position:relative;overflow:hidden;background:linear-gradient(105deg,#8af7e3,#50def0);border:1px solid #91fffa;border-radius:7px;color:#042135;box-shadow:0 4px 20px #00cbff13;font-weight:800}
+#flow article button{margin-top:5px}
+#flow .primary:after,#go:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,#ffffff55,transparent 58%);background-size:300%;animation:glint 6s infinite;pointer-events:none}
+#flow[data-page=hub] .pair button,#flow nav button{display:flex;align-items:center;justify-content:center;gap:10px}
+#flow[data-page=hub] .pair button{min-height:clamp(48px,7.4svh,70px);justify-content:start;padding-left:5%;font-weight:600}
+#flow[data-page=hub] .pair:nth-last-child(2) .glyph{color:#c5adff}
+#flow>strong{display:flex;align-items:center;gap:12px;font-size:13px}
+#flow>strong:after{content:"";height:1px;background:#263956;flex:1}
+#flow nav{border-top:1px solid #263956;padding-top:8px}
+#flow nav button{background:none;border:none;color:#bed0e5;font-size:13px}
+#flow nav .glyph{color:#97b9e4;width:18px}
+dialog{border:1px solid #3a546f;background:linear-gradient(155deg,#152b47,#091122 72%);padding:20px;border-radius:14px;color:#e2f1ff;box-shadow:0 24px 90px #000a;max-height:88dvh}
+dialog::backdrop{background:#010613b8;backdrop-filter:blur(5px)}
+dialog h3,dialog h2{margin:0 0 14px;color:#a0f6ff}
+dialog>button{min-height:44px}
+dialog>button:last-child{background:none;color:#abbfdc;border:none;margin-bottom:0}
+dialog.result{text-align:center}
+dialog.result h2{font-size:25px;letter-spacing:.12em;text-shadow:0 0 24px #62f7ff88}
+dialog.result button:first-of-type{margin-top:18px;color:#94ffff;border-color:#55cde5}
+#thread{margin:14px -6px;height:min(43dvh,410px);border-block:1px solid #28435b}
+#thread p{width:fit-content;max-width:88%;padding:10px 14px;background:#21334e;color:#e3eeff;border-radius:2px 14px 14px}
+#thread .mine{background:#135665;color:white;border-radius:14px 2px 14px 14px}
+#send{align-items:center}#send input{margin:0;min-width:0}
+#send button{width:48px;height:48px;flex:none}
+#send .glyph{color:#042135}
+#grid button{background:linear-gradient(120deg,#192d49,#0e1d35);border-color:#283f60}
+#grid button.on{border-color:var(--ice);background:linear-gradient(120deg,#164057,#0c293b);box-shadow:inset 3px 0 var(--ice),0 0 14px #49ddff19}
+#grid .on,#mana,main strong,#turn{color:var(--ice)}
+#grid svg{stroke-linejoin:round;stroke-linecap:round}
+#logs{border-left-color:#244a60}
+#logs div:last-child{color:white}
+#weapon{background:#102338}
+#arena canvas,.motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.motes{overflow:hidden}
+.motes em{position:absolute;width:3px;height:3px;opacity:0;background:#c8fdff;box-shadow:0 0 7px 1px #48dafa;transform:rotate(45deg);animation:floatUp linear infinite}
+.motes em:nth-child(odd){width:2px;height:2px}
+@keyframes floatUp{0%{translate:-10px 60px}40%{opacity:.8}100%{translate:12px -80px}}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;clip-path:inset(0 48%)}to{opacity:1;clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference){
+ #brand img{animation:reveal .7s ease-out}
+ #choices,dialog[open],#flow>*,#thread p:last-child{animation:rise .28s ease-out backwards}
+ #flow article,#flow form{animation-delay:.06s}
+ #flow .pair,#flow nav{animation-delay:.11s}
+ #flow figure h2{animation:rise .4s .1s backwards}
+}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+@media(max-height:740px){
+ #flow{gap:10px;padding-bottom:6px}
+ #flow header{margin-bottom:-10px}
+ #flow figure{height:19svh}
+ #flow article{padding:12px;gap:5px}
+ #flow form{gap:10px}
+ #flow nav{padding-top:0}
+ #flow[data-page=hub] .pair button{min-height:44px}
+ #flow form textarea{max-height:21svh}
+ main header button{min-height:30px;min-width:30px}
+}
+@media(prefers-reduced-motion:no-preference){
+ main:not([hidden]){animation:appear .26s ease-out}
+ @keyframes appear{from{opacity:.2}to{opacity:1}}
+}
+@media(max-height:740px){main{gap:6px;padding-block:5px}main header button{min-height:28px}}
+@media(max-height:620px){main{gap:5px}#grid button{padding-block:6px}}

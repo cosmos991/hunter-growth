@@ -28,9 +28,9 @@ function page(key){
 <strong>「성장」 사용한 무기의 숙련도가 상승합니다.</strong><p>곧이어 옥상 게이트의 경보가 울렸다. 나는 ${arms[s.arm][0]} 손잡이를 움켜쥐었다.</p></article>
  <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`,
  hub:()=>banner(places[s.place],['lobby.png','title.png','lobby.png'][s.place],['center','center 34%','left'][s.place])+`
- <div class="row"><strong>${city}</strong><small>게이트 공략　${s.clears}회</small></div>
+ <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
  <article><i>${s.job?'진행 중':'의뢰 게시판'}　 /　F급</i><h2>폐쇄된 옥상</h2>
- <p>균열 늑대부터 황혼의 송곳니까지 세 차례의 전투에서 승리하세요.</p>
+ <p>늑대 무리 토벌　·　전투 3회</p>
  <button class="primary" onclick="mission()">${!s.job?(s.place?'협회로 이동':'임무 수주'):s.place===1?'게이트 입장':'게이트 앞으로 이동'}　›</button></article>
  <strong>자유 행동</strong>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
@@ -38,6 +38,7 @@ function page(key){
  <nav><button onclick="profile()">캐릭터 시트</button><button onclick="records()">무기 숙련도</button></nav>`
  }
  flow.innerHTML=top+views[key]()
+ decorate(key)
  window.scrollTo(0,0)
  const form=flow.querySelector('form')
  if(form){
@@ -56,7 +57,7 @@ function mission(){
 function social(context){show('<h3>'+context+'</h3>아직 등록된 동료가 없습니다.')}
 function chat(context){
  const log=state.chats[context]??=[]
- show(`<strong>${context} · 협회 자동 안내</strong><div id="thread"></div><form id="send"><input maxlength="180" required placeholder="임무, 위치, 무기, 체력" aria-label="메시지"><button>전송</button></form>`)
+ show(`<strong>${context} · 협회 자동 안내</strong><div id="thread"></div><form id="send"><input maxlength="180" required placeholder="임무, 위치, 무기, 체력" aria-label="메시지"><button aria-label="전송">${glyph("send")}</button></form>`)
  function draw(){
  thread.innerHTML='<p>임무, 위치, 무기 또는 체력을 입력해 주세요.</p>'+log.map(([q,a])=>'<p class="mine">'+esc(q)+'</p><p>'+esc(a)+'</p>').join('')
  thread.scrollTop=thread.scrollHeight
