@@ -1,0 +1,21 @@
+.stoneBench,.stoneBook{display:grid;gap:10px}
+.stoneShelf{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.stoneShelf button,.stoneTop{background:radial-gradient(ellipse at center top,color-mix(in srgb,var(--tone) 24%,transparent),transparent 80%),#0c182d}
+.stoneShelf button{padding:10px 1px;font-size:13px;color:var(--tone)}
+.stoneShelf .worn{border-color:var(--tone)}
+.stoneShelf small{font-size:11px;color:#d1dff7}
+.crystal{display:block;width:37px;height:auto;margin:0 auto 8px;filter:drop-shadow(0 0 7px color-mix(in srgb,currentColor 50%,transparent))}
+.stoneBook button,.stoneBook h3{margin:0}
+.stoneBook h3,.newCut b{color:var(--tone)}
+.stoneTop{display:flex;align-items:center;justify-content:center;gap:22px;padding:14px;border-radius:12px}
+.stoneTop .crystal{width:68px;margin:0}
+.stoneBook small,.stoneBench small{line-height:1.5}
+.stoneBook .cutSlot{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:14px}
+.stoneBook .locked{display:block;padding:6px 10px;color:#869abe;border-left:2px solid #475c83}
+.stoneTotal,.newCut{padding:10px 12px;background:#071223;border-radius:8px;color:#cee7ff;font-size:13px}
+.stoneTotal b{color:var(--tone)}
+.upgradeStone{display:grid;gap:7px;border-top:1px solid #354864;padding-top:10px}
+@media(prefers-reduced-motion:no-preference){
+ .spark .crystal{animation:facetShine .58s ease-out}
+ @keyframes facetShine{from{transform:scale(.6) rotate(-30deg);filter:brightness(3)}55%{transform:scale(1.16) rotate(6deg);filter:drop-shadow(0 0 14px currentColor)}}
+}

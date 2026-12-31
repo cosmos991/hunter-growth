@@ -15,6 +15,63 @@ const beasts=[
 const elements=['화염','서리','암흑','뇌전']
 const colors=['#ff907d','#6edfff','#d6a1ff','#ffdc83']
 const gear=state.gear??={dust:0,gems:[0,0,0,0],up:[0,0,0,0,0],armor:0,relic:-1,owned:[],drops:0}
+// One evolving stone per element. The four raw stacks also fund legacy recipes.
+gear.cutStones??=[null,null,null,null]
+gear.socket??=-1
+const facetNames=['공격 피해','피해 감소','회복약 효과','스킬 추가 피해','시작 기력']
+const facetCount=rank=>1+Number(rank>=2)+Number(rank>=4)
+const facetMax=rank=>[2+Math.floor(rank/2),1+Math.floor(rank/3),4+rank,3+rank,1]
+const innate=(el,rank)=>[1+rank,1+rank,3+2*rank,2+rank][el]
+function stoneStats(el=gear.socket){
+ const totals=[0,0,0,0,0],gem=gear.cutStones[el]
+ if(gem){
+  totals[el]=innate(el,gem.rank)
+  for(const {type,value} of gem.facets)totals[type]+=value
+ }
+ return totals
+}
+function rollFacet(gem,index){
+ const choices=facetMax(gem.rank).flatMap((max,type)=>{
+  if(gem.facets.some((slot,j)=>j!==index&&slot.type===type))return []
+  const values=Array.from({length:max},(_,n)=>n+1).filter(value=>gem.facets[index]?.type!==type||gem.facets[index].value!==value)
+  return values.length?[{type,values}]:[]
+ })
+ const {type,values}=choices[Math.floor(Math.random()*choices.length)]
+ return {type,value:values[Math.floor(Math.random()*values.length)]}
+}
+function fusionCost(rank){return rank===0?2:2**rank}
+function fuseStone(el,rank){
+ if(!Number.isInteger(el)||el<0||el>=elements.length)return false
+ const gem=gear.cutStones[el]||{rank:-1,facets:[]}
+ if(gem.pending||rank!==gem.rank+1||rank>=7||gear.gems[el]<fusionCost(rank))return false
+ gear.gems[el]-=fusionCost(rank)
+ gem.rank=rank
+ if(gem.facets.length<facetCount(rank))gem.facets.push(rollFacet(gem,gem.facets.length))
+ gear.cutStones[el]=gem
+ persist()
+ return true
+}
+function cutFacet(el,index){
+ const gem=gear.cutStones[el]
+ if(!Number.isInteger(index)||!gem?.facets[index]||gem.pending||gear.gems[el]<1||gear.dust<gem.rank+1)return false
+ gear.gems[el]--;gear.dust-=gem.rank+1
+ gem.pending={index,next:rollFacet(gem,index)}
+ persist()
+ return true
+}
+function resolveFacet(el,accept){
+ const gem=gear.cutStones[el]
+ if(!gem?.pending)return false
+ if(accept)gem.facets[gem.pending.index]=gem.pending.next
+ delete gem.pending
+ persist()
+ return true
+}
+function socketStone(el){
+ if(!gear.cutStones[el])return
+ gear.socket=gear.socket===el?-1:el
+ persist()
+}
 const recipes=[
  ['증기의 인장',0,1,3,1],['흑염의 눈',0,2,6,0],['폭풍의 심장',0,3,4,0,1],
  ['월식의 거울',1,2,0,3],['눈보라의 별',1,3,0,2,1],['황혼의 고리',2,3,1,1,2]
@@ -195,7 +252,7 @@ function report(){
 }
 const grade=()=>grades[report().rank]
 const penalty=()=>report().penalty
-const healValue=()=>(penalty()===1?30:45)+qualityPower(3+gear.armor)
+const healValue=()=>(penalty()===1?30:45)+qualityPower(3+gear.armor)+stoneStats()[2]
 const guardGain=()=>penalty()===2?1:2
 const initialEnergy=()=>Math.max(0,stats(w).energy-Number(penalty()===3))
 const enraged=()=>stage===2&&t>=5&&report().surge
@@ -215,7 +272,7 @@ function scanGate(){
  <p>보스전 5턴부터 ${r.chance?'광폭화 확률 '+r.chance+'% · 발동 시 공격력 +'+surgePower():'광폭화 없음'}</p>
  <strong>몬스터 구성</strong>${info}
  <p>디버프　${penalties[r.penalty]}<br><small>${penaltyDetails[r.penalty]}</small></p>
- <strong>기본 보상 · 협회 공적 +${merit(r.rank)}</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>의뢰 보수 · ${won(gatePay(r.rank))}<br>공략 보너스 · 가루 ${3+r.rank}개<br><strong>${grade()}급 제작 재료</strong> · 광석 3 · 가죽 3 · 핵 1</p>
+ <strong>기본 보상 · 협회 공적 +${merit(r.rank)}</strong><p>처치 시 해당 속성 마석 원석과 가루 각 1개, 보스는 각 2개<br>의뢰 보수 · ${won(gatePay(r.rank))}<br>공략 보너스 · 가루 ${3+r.rank}개<br><strong>${grade()}급 제작 재료</strong> · 광석 3 · 가죽 3 · 핵 1</p>
  <strong>숨겨진 보상　?</strong><p>보스전에서 회복약을 쓰지 않고 승리하면 발견합니다.</p></section>
  ${!battle.hidden?'전투 중에는 임무를 변경할 수 없습니다.':state.job?'<button onclick="returnContract()">수주 취소 · 목록으로 반환</button>':'<button class="on" onclick="acceptMission()">임무 수주</button><button onclick="listMissions()">목록으로</button>'}`)
  modal.scrollTop=0
@@ -246,17 +303,18 @@ function loot(){
   extra+='<br>추가 마석 가루 ×'+(3+r.rank)
   if(p===2){
    gear.gems[r.secret]+=2
-   extra+='<br><strong>숨겨진 보상 발견</strong> · '+stone(r.secret)+' 마석 ×2'
+   extra+='<br><strong>숨겨진 보상 발견</strong> · '+stone(r.secret)+' 마석 원석 ×2'
   }else extra+='<br>숨겨진 보상 미발견 · 회복약 사용'
  }
  persist()
- return '<p>'+stone(el)+' 마석 ×'+qty+' · 가루 ×'+qty+extra+'</p>'
+ return '<p>'+stone(el)+' 마석 원석 ×'+qty+' · 가루 ×'+qty+extra+'</p>'
 }
 const item=i=>gear.tiers[i]>=0?craftedName(i,gear.tiers[i]):(i>=5?slots[i]+' · 미제작':isWeapon(i)?weaponsByTier[Number(gear.drops>i)][i]:armorNames[i-3])+(gear.up[i]?' +'+gear.up[i]:'')
-function stats(i=state.arm,armor=gear.armor,relic=gear.relic){
+function stats(i=state.arm,armor=gear.armor,relic=gear.relic,socket=gear.socket){
+ const [power,shield,,,energy]=stoneStats(socket)
  const [,,,atk=0,def=0,mp=0]=recipes[relic]||[]
- const bonus=2*gear.up[i]+gearBonus(i)+atk+2*Math.floor(Math.sqrt(xp[i]/4))
- return {bonus,attack:arms[i][2]+bonus,defense:def+armor*3+gear.up[3+armor]+gearBonus(3+armor),energy:Math.min(4,2-armor+mp)}
+ const bonus=power+2*gear.up[i]+gearBonus(i)+atk+2*Math.floor(Math.sqrt(xp[i]/4))
+ return {bonus,attack:arms[i][2]+bonus,defense:shield+def+armor*3+gear.up[3+armor]+gearBonus(3+armor),energy:Math.min(4,2-armor+mp+energy)}
 }
 function incoming(hit,action,weapon){
  const base=Math.max(0,hit-stats(weapon).defense)
@@ -285,10 +343,10 @@ function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
  <header><button onclick="page('hub')" aria-label="돌아가기">‹</button>장비 공방<small>가루　<strong>${gear.dust}</strong></small></header>
  <figure><h2>장비 관리</h2></figure>
  ${summary()}
- <div class="loadout">${item(state.arm)}　/　${item(3+gear.armor)}　/　${recipes[gear.relic]?.[0]||'장신구 없음'}</div>
+ <div class="loadout">${item(state.arm)}　/　${item(3+gear.armor)}　/　${recipes[gear.relic]?.[0]||'장신구 없음'}${gear.socket<0?'':'<br>'+stone(gear.socket)+' '+grades[gear.cutStones[gear.socket].rank]+'급 마석'}</div>
  <button class="lookButton" onclick="appearance()">✧　AI 외형 변경　›</button>
  <div class="tabs">${['무기','방어구','마석 조합','제작'].map((a,i)=>`<button class="${tab===i?'on':''}" onclick="smith(${i})">${a}</button>`).join('')}</div>
- ${tab===2?'<div class="pouch">'+gear.gems.map((v,i)=>stone(i)+' '+v).join(' ')+'</div>':''}
+ ${tab===2?stoneBench():''}
  ${tab===3?craftPanel(rank):'<div class="items">'+rows+'</div>'}
  <small>${tab===3?'구역마다 광석과 가죽을 하나씩 얻고, 보스에게서 핵을 하나 더 얻습니다.':tab===2?'서로 다른 마석 두 개를 조합해 장신구를 만드세요. 한 번에 하나만 장착할 수 있습니다.':'몬스터를 처치해 얻은 마석 가루로 +5까지 강화합니다. 제작 탭에서 게이트 재료로 상위 장비를 만들 수 있습니다.'}</small></section>`
  motes(flow.querySelector('figure'),16)
@@ -301,7 +359,7 @@ function row(i,name,note,on,action,status='비교'){
 function inspectItem(i){
  const blade=isWeapon(i),cost=gear.up[i]+1,active=blade?state.arm===i:gear.armor===i-3
  const next=blade?stats(i):stats(state.arm,i-3)
- show(`<h3>${item(i)} ${qualityName(qualityAt(i))}</h3>${summary(next)}${gear.tiers[i]<0?'':'<p>'+optionName(i)+' +'+qualityPower(i)+'</p>'}<p>${blade?arms[i][1]+' · 피해 '+(arms[i][3]+next.bonus+qualityPower(i))+' · 기력 '+arms[i][4]+'<br>'+arms[i][5]:'장비의 피해 감소는 방어 행동보다 먼저 적용됩니다.'}</p>
+ show(`<h3>${item(i)} ${qualityName(qualityAt(i))}</h3>${summary(next)}${gear.tiers[i]<0?'':'<p>'+optionName(i)+' +'+qualityPower(i)+'</p>'}<p>${blade?arms[i][1]+' · 피해 '+(arms[i][3]+next.bonus+qualityPower(i)+stoneStats()[3])+' · 기력 '+arms[i][4]+'<br>'+arms[i][5]:'장비의 피해 감소는 방어 행동보다 먼저 적용됩니다.'}</p>
  <button ${active?'disabled':''} onclick="equip(${i})">${active?'장착 중':'장착하기'}</button>
  <button ${cost>5||gear.dust<cost?'disabled':''} onclick="upgrade(${i})">${cost>5?'최대 강화':'강화 · '+(blade?'피해 +2':'피해 감소 +1')+'　가루 '+gear.dust+'/'+cost}</button>`)
 }
