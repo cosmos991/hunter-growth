@@ -3,14 +3,14 @@ const assert=require('node:assert/strict')
 const vm=require('node:vm')
 const fs=require('node:fs')
 function run(check){
- const source=['gear.js','ranks.js','board.js'].map(file=>fs.readFileSync(__dirname+'/../'+file,'utf8')).join('\n')
- vm.runInNewContext(source+'\n'+check,{state:{clears:8,city:'서울'},assert})
+ const source=['gear.js','ranks.js','board.js','schedule.js'].map(file=>fs.readFileSync(__dirname+'/../'+file,'utf8')).join('\n')
+ vm.runInNewContext(source+'\n'+check,{state:{clears:8,city:'서울'},xp:[0,0,0],assert,show(){},page(){}})
 }
 test('existing clears, tier ranges, roster and all attack patterns',()=>run(`
- assert.equal(state.merit,800)
+ assert.equal(state.merit,16500)
  assert.equal(grades[hunterRank()],'C')
  thresholds.forEach((value,index)=>{
-  state.merit=value
+  career.rank=index;state.merit=value
   assert.equal(hunterRank(),index)
   for(const {report:r,gate:g} of offlineList()){
    assert.equal(new Set(g.map(m=>m.id)).size,3)
@@ -24,8 +24,8 @@ test('existing clears, tier ranges, roster and all attack patterns',()=>run(`
   for(t=1;t<=12;t++) assert.ok(intent()[0]&&Number.isFinite(intent()[1]))
  }
 `))
-test('AI board respects unlocked species and boss victory awards promotion',()=>run(`
- state.merit=0
+test('AI board respects unlocked species and boss victory alone cannot promote',()=>run(`
+ career.rank=0;state.merit=0
  const list=buildList(Array.from({length:5},(_,i)=>({name:'폐허'+i,location:'서울',rank:0,risk:1,potential:2,monsters:[11,9,10],elements:[0,1,2],penalty:1,secret:0})))
  assert.ok(list[0].gate.every(m=>unlock[m.id]===0))
  state.gate=list[0].gate;state.report=list[0].report
@@ -33,6 +33,44 @@ test('AI board respects unlocked species and boss victory awards promotion',()=>
  registerKill()
  assert.equal(state.merit,0)
  stage=2
- assert.match(registerKill(),/E급/)
+ assert.match(registerKill(),/공적/);assert.equal(hunterRank(),0)
  assert.equal(state.merit,100)
+`))
+test('all six promotions require merit, relevant clears and mastery',()=>run(`
+ career.rank=0
+ state.merit=0
+ state.gate=[{id:0},{id:1},{id:2}]
+ let stage=2, count=0
+ for(let r=0;r<6;r++){
+  career.qualified=0
+  state.report={rank:r}
+  xp[0]=0
+  for(let i=0;i<requiredClears[r];i++){registerKill();count++}
+  assert.equal(eligible(),false)
+  xp[0]=4*(requiredMastery[r]-1)**2
+  assert.equal(eligible(),true)
+  assert.equal(hunterRank(),r)
+  career.rank++
+  if(r===4)assert.equal(count,360)
+ }
+ assert.equal(count,540)
+ assert.equal(eligible(),false)
+`))
+test('fatigue and late actions are atomic, sleep preserves job and recovers injuries',()=>run(`
+ state.job=true
+ assert.equal(spend(240,32),true)
+ career.fatigue=90
+ assert.equal(spend(240,32),false)
+ assert.equal(career.minute,660)
+ rest()
+ assert.equal(career.fatigue,65)
+ career.minute=1360
+ assert.equal(spend(30,0),false)
+ career.injured=true
+ sleep()
+ assert.equal(career.day,2)
+ assert.equal(career.minute,420)
+ assert.equal(career.fatigue,0)
+ assert.equal(career.injured,false)
+ assert.equal(state.job,true)
 `))

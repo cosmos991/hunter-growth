@@ -31,10 +31,10 @@ function page(key){
  <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`,
  hub:()=>banner(places[s.place],['lobby.png','title.png','lobby.png'][s.place],['center','center 34%','left'][s.place])+`
  <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
- ${rankCard()}
+ ${scheduleBar()}${rankCard()}
  ${s.job?`<article><i>진행 중　 /　${grade()}급</i><div class="row"><h2>${esc(titleOfGate())}</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
  ${gateSummary()}
- <button class="primary" onclick="mission()">${s.place===1?'게이트 입장':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="state.place=0;page(&quot;hub&quot;)">협회로 이동</button></article>':board()}
+ <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · 4시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}
  <strong>자유 행동</strong>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
  <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
@@ -50,13 +50,12 @@ function page(key){
  form.onsubmit=event=>{event.preventDefault();form.oninput();if(!s.city||!s.world||key==='sheet'&&!s.name)return show('빈칸을 채워 주세요.');page(key==='world'?'sheet':'intro')}
  }
 }
-function travel(){show('<h3>장소 이동</h3>'+places.map((a,j)=>`<button onclick="state.place=${j};page('hub')" ${j===state.place?'disabled':''}>${a}${j===state.place?' · 현재 위치':''}</button>`).join(''))}
+function travel(){show('<h3>장소 이동</h3>'+places.map((a,j)=>`<button onclick="moveTo(${j})" ${j===state.place?'disabled':''}>${a}${j===state.place?' · 현재 위치':''}</button>`).join(''))}
 function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><button onclick="hunterFile()">${grades[hunterRank()]}급 · 협회 공적 ${state.merit}점</button><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}
 function mission(){
  if(!state.job)return
- else if(state.place!==1)state.place=1
- else {w=state.arm;return start()}
- page('hub')
+ if(state.place!==1)return moveTo(1)
+ enterGate()
 }
 function social(context){show('<h3>'+context+'</h3>아직 등록된 동료가 없습니다.')}
 function chat(context){

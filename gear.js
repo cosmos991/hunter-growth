@@ -87,7 +87,7 @@ function scanGate(){
  <p>디버프　${penalties[r.penalty]}<br><small>${penaltyDetails[r.penalty]}</small></p>
  <strong>기본 보상 · 협회 공적 +${merit(r.rank)}</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>공략 보너스 · ${gear.drops<3?weaponsByTier[1][gear.drops]:'가루 3개'}${r.rank?' + 가루 '+r.rank+'개':''}</p>
  <strong>숨겨진 보상　?</strong><p>보스전에서 회복약을 쓰지 않고 승리하면 발견합니다.</p></section>
- ${state.job||!battle.hidden?'수주한 게이트의 정보가 고정되었습니다.':'<button class="on" onclick="acceptMission()">임무 수주</button><button onclick="listMissions()">목록으로</button>'}`)
+ ${!battle.hidden?'전투 중에는 임무를 변경할 수 없습니다.':state.job?'<button onclick="returnContract()">수주 취소 · 목록으로 반환</button>':'<button class="on" onclick="acceptMission()">임무 수주</button><button onclick="listMissions()">목록으로</button>'}`)
  modal.scrollTop=0
 }
 function spawn(){

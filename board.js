@@ -26,7 +26,7 @@ function buildList(data){
  }
  const chance=Math.min(85,25+rank*10)
  return {name,location,report:{rank,risk,potential,penalty,secret,chance,surge:Math.random()*100<chance},
- gate:monsters.map((id,i)=>({id,el:elements[i],hp:145+rank*15+i*55+beasts[id][1]+5*Math.floor(roll()*3),power:risk-1+Math.floor(rank/2)+Math.floor(roll()*3)}))}
+ gate:monsters.map((id,i)=>({id,el:elements[i],hp:145+rank*42+rank*rank*7+i*(55+rank*5)+beasts[id][1]+5*Math.floor(roll()*3),power:risk-1+Math.floor(rank/2)+Math.floor(roll()*3)}))}
  })
 }
 function offlineList(){
