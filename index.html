@@ -36,7 +36,25 @@ button svg{width:21px}small{font-size:11px}
 #weapon,header button{padding:4px 7px}
 }
 </style>
-<main><header><span><i>01</i>　폐쇄된 옥상</span><button aria-label="메뉴" onclick="menu()">☰</button></header>
+<style>
+[hidden]{display:none!important}
+#home{position:relative;width:min(100%,56.25svh);height:100svh;margin:auto;text-align:center;background:#050b19 url(title.png) center/cover;box-shadow:0 0 90px #17326670;overflow:hidden}
+#brand{position:absolute;top:7%;width:100%;text-shadow:0 0 20px #29d8ff66}
+#brand i{letter-spacing:.44em;font-size:min(3.3vw,1.9svh);padding-left:.44em}
+h1{font-size:min(14vw,8svh);letter-spacing:-.08em;margin:0;line-height:1.28;background:linear-gradient(white 45%,#88dafa);color:transparent;background-clip:text;font-weight:1000;transform:skew(-6deg)}
+#brand div{font:bold min(2.8vw,1.6svh) monospace;letter-spacing:.38em;color:#abd8ef;margin-top:6px}
+#choices{position:absolute;bottom:3%;width:100%;display:grid;justify-items:center;gap:1svh}
+#enter{background:linear-gradient(110deg,#93fff0,#44e5ec);color:#032031;width:76%;border:0;border-radius:2px;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);font-size:clamp(15px,2.3svh,21px);padding:1.65svh;letter-spacing:.12em}
+#choices div button{background:none;border:0;padding:1svh 14px;color:#c6d9eb}
+#choices small{color:#abd2ea}
+dialog{line-height:1.7}
+</style>
+<section id=home>
+<div id=brand><i>◆ 각성 ◆</i><h1>균열의 밤</h1><div>NIGHT OF THE RIFT</div></div>
+<div id=choices><small id=slot></small><button id=enter onclick="enterGame()"></button>
+<div><button onclick="guide()">전투 안내</button>│<button onclick="records()">무기 숙련도</button></div></div>
+</section>
+<main hidden><header><span><i>01</i>　폐쇄된 옥상</span><button aria-label="메뉴" onclick="menu()">☰</button></header>
 <div id=arena></div><div id=bars></div>
 <div class=row id=intent></div><div class=row><i id=turn></i><small>전투 기록</small></div><div id=logs></div>
 <footer><button id=weapon onclick="weapons()"></button><strong id=mana></strong></footer>
@@ -47,13 +65,37 @@ const icons=['M3 21L9 15M4 12L12 20M8 13L18 3H22V7L12 17','M14 2L4 14H11L9 22L21
 let xp=JSON.parse(localStorage.hunterXP||'[0,0,0]'),w=0,h,e,m,p,t,k,stage,busy,historyLines
 const level=()=>Math.floor(Math.sqrt(xp[w]/4)),max=()=>145+stage*55
 function start(n=0){go.onclick=play;
-modal.close();stage=n;h=100;e=max();m=2;p=2;t=1;k=0;busy=false
+openBattle();modal.close();stage=n;h=100;e=max();m=2;p=2;t=1;k=0;busy=false
 document.querySelector('header i').textContent='◆ 0'+(stage+1)
 arena.style.filter='hue-rotate('+stage*16+'deg)'
 historyLines=['<strong>게이트 진입</strong>　'+enemy()+' 출현','행동을 고른 뒤 턴을 실행하세요.'];render()}
 function enemy(){return ['균열 늑대','서리 늑대','황혼의 송곳니'][stage]}
 function intent(){let a=[[0,1,2,0,1],[1,0,0,1,2],[0,1,1,2,1]][stage][(t-1)%5];return [['할퀴기',14+stage*3],['송곳니 돌진',34+stage*5],['숨 고르기',0]][a]}
+const battle=document.querySelector('main')
+function openBattle(){home.hidden=true;battle.hidden=false}
+function titleScreen(){
+ modal.close();battle.hidden=true;home.hidden=false
+ const save=JSON.parse(localStorage.riftBattle||'null')
+ slot.textContent=save?'폐쇄된 옥상　·　'+(save.stage+1)+' / 3　·　'+save.t+'턴':''
+ enter.textContent=save?'이어하기　›':'전투 시작　›'
+}
+function enterGame(){
+ openBattle()
+ const save=JSON.parse(localStorage.riftBattle||'null')
+ if(!save)return start()
+ ;({h,e,m,p,t,k,stage,w,historyLines}=save)
+ busy=false;go.onclick=play
+ document.querySelector('header i').textContent='◆ 0'+(stage+1)
+ arena.style.filter='hue-rotate('+stage*16+'deg)'
+ render()
+}
+function guide(){show('<h3>전투 안내</h3>세 마리의 늑대를 차례로 쓰러뜨리세요.<p>① 적의 공격과 예상 피해를 확인하세요.<br>② 행동을 고르고 턴 실행을 누르세요.<br>③ 강한 공격은 방어로 막고 기력을 모아 기술을 쓰세요.</p>무기 교체는 턴을 쓰지 않습니다. 전투와 숙련도는 이 브라우저에 저장됩니다.')}
+function records(){show('<h3>무기 숙련도</h3>'+arms.map(([a,z],i)=>{
+ const lv=Math.floor(Math.sqrt(xp[i]/4))
+ return '<p><strong>'+a+' Lv.'+(lv+1)+'</strong>　'+z+'<br>사용 '+xp[i]+'회 · 다음 레벨까지 '+(4*(lv+1)**2-xp[i])+'회</p>'
+}).join(''))}
 function render(){
+if(!busy)localStorage.riftBattle=JSON.stringify({h,e,m,p,t,k,stage,w,historyLines:historyLines.slice(-80)})
 let [name,skill,d,s,c,fx]=arms[w],b=level()*2,[move,hit]=intent()
 bars.innerHTML=[['헌터',h,100],[enemy(),e,max()]].map(([a,v,u],i)=>'<div>'+a+'<span>'+v+' / '+u+'</span><progress style="--c:'+(i?'#ff668d':'#54fadd')+'" value="'+v+'" max="'+u+'"></progress></div>').join('')
 let net=k===2?Math.ceil(hit*.15):k===1&&w<2?(w?0:Math.max(0,hit-15)):hit
@@ -68,7 +110,7 @@ grid.innerHTML=options.map(([a,z],i)=>'<button onclick="k='+i+';render()" class=
 go.disabled=weapon.disabled=document.querySelector('header button').disabled=busy
 hint.textContent=['공격 시 장착한 무기의 숙련도가 오릅니다.',fx+' · 기력 '+c+' 소모','받는 피해를 줄이고 기력을 회복합니다.','적이 공격하기 전에 체력을 회복합니다.'][k];go.textContent=busy?'전투 중…':'턴 실행　 ›'}
 function show(html){modal.innerHTML=html+'<button onclick="modal.close()">닫기</button>';modal.showModal()}
-function menu(){show('<h3>균열의 밤</h3>세 전투를 차례로 돌파하세요. 무기 교체는 자유이며 숙련도는 이 브라우저에 저장됩니다. 방어와 회복약 사용 시에도 적은 행동합니다.<button onclick="start()">첫 전투부터 다시 시작</button>')}
+function menu(){show('<h3>균열의 밤</h3>세 전투를 차례로 돌파하세요. 무기 교체는 자유이며 숙련도는 이 브라우저에 저장됩니다. 방어와 회복약 사용 시에도 적은 행동합니다.<button onclick="start()">첫 전투부터 다시 시작</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')}
 function weapons(){show('<h3>무기 교체 · 턴 소모 없음</h3>'+arms.map(([a,z,d,s,c,f],i)=>'<button onclick="w='+i+';k=0;modal.close();render()">'+a+' Lv.'+(1+Math.floor(Math.sqrt(xp[i]/4)))+' · 사용 '+xp[i]+'회<small>'+z+' · '+f+' · 기력 '+c+'</small></button>').join(''))}
 async function strike(right,n){
 let fx=document.createElement('u'),num=document.createElement('b')
@@ -91,7 +133,7 @@ busy=true;render()
 let [a,z,d,s,c]=arms[w],[move,hit]=intent(),lv=level(),damage=(k?s:d)+lv*2
 if(k<2){
 await strike(true,damage)
-e=Math.max(0,e-damage);xp[w]++;localStorage.hunterXP=JSON.stringify(xp)
+e=Math.max(0,e-damage);xp[w]++
 historyLines.push('<strong>'+a+' '+(k?z:'공격')+'</strong>　'+damage+' 피해 · 숙련 +1')
 if(level()>lv)historyLines.push('◆ 숙련 상승! 공격력 +2')
 if(k&&w<2)hit=w?0:Math.max(0,hit-15)
@@ -101,9 +143,10 @@ else{historyLines.push('회복약 · 체력 +'+Math.min(45,100-h));h=Math.min(10
 render()
 if(e){if(intent()[1])await strike(false,hit)
 h=Math.max(0,h-hit);historyLines.push('<span style="color:#ff97af">'+move+'</span>　받은 피해 '+hit)}
+localStorage.hunterXP=JSON.stringify(xp)
 if(h&&e){t++;busy=false;k=0;render();return}
-render();go.disabled=false;go.textContent=h&&stage<2?'다음 전투':'다시 도전'
+localStorage.removeItem("riftBattle");render();go.disabled=false;go.textContent=h&&stage<2?'다음 전투':'다시 도전'
 go.onclick=()=>{go.onclick=play;start(h&&stage<2?stage+1:0)}
-show('<h2>'+(h?stage===2?'게이트 공략 완료':'전투 승리':'전투 패배')+'</h2>'+t+'턴 · '+arms[w][0]+' 숙련 Lv.'+(level()+1)+'<button onclick="go.click()">'+go.textContent+'</button>')}
-start()
+show('<h2>'+(h?stage===2?'게이트 공략 완료':'전투 승리':'전투 패배')+'</h2>'+t+'턴 · '+arms[w][0]+' 숙련 Lv.'+(level()+1)+'<button onclick="go.click()">'+go.textContent+'</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')}
+titleScreen()
 </script></html>
