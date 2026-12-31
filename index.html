@@ -61,7 +61,7 @@ dialog{line-height:1.7}
 <div class=row id=intent></div><div class=row><i id=turn></i><small id="condition"></small></div><div id=logs></div>
 <footer><button id=weapon onclick="weapons()"></button><strong id=mana></strong></footer>
 <div id=grid></div><small id=hint style="text-align:center"></small><button id=go onclick="play()"></button></main><dialog id=modal></dialog>
-<link rel="stylesheet" href="gear.css"><script src="gear.js"></script><script src="ranks.js"></script><script src="schedule.js"></script><script src="board.js"></script>
+<link rel="stylesheet" href="gear.css"><script src="gear.js"></script><script src="ranks.js"></script><script src="schedule.js"></script><script src="rest.js"></script><script src="board.js"></script>
 <script>
 const arms=[['장검','받아치기',17,24,2,'피해 15 감소'],['단검','그림자 스텝',13,15,2,'완전 회피'],['대검','파쇄격',21,58,3,'강타']]
 const icons=['M3 21L9 15M4 12L12 20M8 13L18 3H22V7L12 17','M14 2L4 14H11L9 22L21 9H14Z','M12 2L21 6Q21 18 12 22Q3 18 3 6Z','M8 3H16M10 3V9C0 16 6 22 12 22S24 16 14 9V3M6 15H18']
@@ -151,7 +151,7 @@ if(h&&e){t++;if(stage===2&&t===5&&report().chance)historyLines.push(enraged()?'�
 localStorage.removeItem("riftBattle")
 if(career.exam)return finishExam(h>0)
 if(!h)career.injured=true
-const reward=h?loot():'<p>부상을 입었습니다. 일정에서 취침 후 다시 도전하세요.</p>'
+const reward=h?loot():'<p>부상을 입었습니다. 호텔에서 쉬거나 취침 후 다시 도전하세요.</p>'
 if(state.page==='hub'){
  state.arm=w
  if(h&&stage===2){state.clears++;state.job=false;state.place=0}

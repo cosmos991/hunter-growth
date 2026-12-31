@@ -85,7 +85,7 @@ function scanGate(){
  <p>보스전 5턴부터 ${r.chance?'광폭화 확률 '+r.chance+'% · 발동 시 공격력 +'+surgePower():'광폭화 없음'}</p>
  <strong>몬스터 구성</strong>${info}
  <p>디버프　${penalties[r.penalty]}<br><small>${penaltyDetails[r.penalty]}</small></p>
- <strong>기본 보상 · 협회 공적 +${merit(r.rank)}</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>공략 보너스 · ${gear.drops<3?weaponsByTier[1][gear.drops]:'가루 3개'}${r.rank?' + 가루 '+r.rank+'개':''}</p>
+ <strong>기본 보상 · 협회 공적 +${merit(r.rank)}</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>의뢰 보수 · ${won(gatePay(r.rank))}<br>공략 보너스 · ${gear.drops<3?weaponsByTier[1][gear.drops]:'가루 3개'}${r.rank?' + 가루 '+r.rank+'개':''}</p>
  <strong>숨겨진 보상　?</strong><p>보스전에서 회복약을 쓰지 않고 승리하면 발견합니다.</p></section>
  ${!battle.hidden?'전투 중에는 임무를 변경할 수 없습니다.':state.job?'<button onclick="returnContract()">수주 취소 · 목록으로 반환</button>':'<button class="on" onclick="acceptMission()">임무 수주</button><button onclick="listMissions()">목록으로</button>'}`)
  modal.scrollTop=0
@@ -108,6 +108,9 @@ function loot(){
  gear.gems[el]+=qty;gear.dust+=qty
  let extra=registerKill()
  if(stage===2){
+  const pay=gatePay(report().rank)
+  career.cash+=pay
+  extra+='<br>의뢰 보수 +'+won(pay)
   if(gear.drops<3){
    extra+='<br>장비 획득 · '+weaponsByTier[1][gear.drops]+' (자동 장착)'
    gear.drops++

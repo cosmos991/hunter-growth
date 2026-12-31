@@ -89,3 +89,19 @@
 #flow[data-page=hub]{gap:10px}
 .ladder small{font-size:clamp(8px,2.3vw,10px)}
 @media(max-height:740px){#flow[data-page=hub]{gap:7px}}
+#flow #pauseButton{padding:5px 12px;min-height:34px;font-size:13px;color:#9cedff;border-color:#2f5774}
+.restScene{background:url(rest.png) center top/100% auto;aspect-ratio:3.08;border-radius:8px;margin-bottom:12px}
+.scene1{background-position:center}
+.scene2{background-position:center bottom}
+.breaks h3{margin:0}
+.breaks>.row{margin-bottom:7px}
+.pause{position:relative;display:flex;align-items:center;justify-content:space-between;text-align:left;overflow:hidden;padding:14px 11px}
+.pause:has(.restScene){min-height:clamp(74px,12svh,108px)}
+.pause .restScene{position:absolute;inset:0;margin:0;aspect-ratio:auto;background-size:max(100%,34svh) auto}
+.pause .restScene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030a1ac0,#030a1a21),linear-gradient(transparent,#050a1c93)}
+.pause span,.pause em{z-index:1;text-shadow:0 1px 4px #000}
+.pause small{color:#d2e8ff}
+.pause em{font:600 12px system-ui;color:#8dffee}
+.pause:disabled{opacity:.67}
+.restStats{padding:10px 14px;background:#081426;border-radius:9px;line-height:2;margin-block:12px}
+#friendNotice{display:block;margin:8px 0;color:#b9ddfa}

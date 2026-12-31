@@ -8,16 +8,16 @@ function sleep(){
  page('hub')
 }
 function daily(){
- show(`<h3>${career.day}일차 · ${timeLabel()}</h3><strong>피로 ${career.fatigue} / 100　${career.injured?'부상 · 취침 필요':'정상'}</strong>
+ show(`<h3>${career.day}일차 · ${timeLabel()}</h3><strong>피로 ${career.fatigue} / 100　${career.injured?'부상 · 호텔 또는 취침':'정상'}</strong>
  <p>이동 30분 · 게이트 4시간 · 시험 2시간<br>23시 전에 마칠 수 있는 활동을 선택하세요.</p>
  <button onclick="train()" ${career.trained||career.injured?'disabled':''}>${career.trained?'오늘 훈련 완료':arms[state.arm][0]+' 훈련 · 숙련 +6'}<small>2시간 · 피로 +15 · 하루 한 번</small></button>
- <button onclick="rest()" ${!career.fatigue?'disabled':''}>휴식 · 1시간 · 피로 −25</button>
+ <button onclick="restMenu()">휴식 선택<small>집 · 호텔 · 함께 쉬기 · 잠깐 쉬기</small></button>
  <button class="on" onclick="sleep()">취침 · 다음 날 07:00<small>피로와 부상 회복 · 협회 복귀 · 의뢰 유지</small></button>`)
 }
 function spend(minutes,effort){
  const why=career.minute+minutes>1380?'23시를 넘기게 돼요.':effort&&career.injured?'부상을 회복해야 해요.':career.fatigue+effort>100?'피로가 너무 높아요.':''
  if(why){
-  show('<h3>휴식 필요</h3>'+why+'<button onclick="daily()">일정 보기</button><button class="on" onclick="sleep()">다음 날 아침까지 취침</button>')
+  show('<h3>휴식 필요</h3>'+why+'<button onclick="restMenu()">휴식 선택</button><button onclick="daily()">일정 보기</button><button class="on" onclick="sleep()">다음 날 아침까지 취침</button>')
   return false
  }
  career.minute+=minutes;career.fatigue+=effort
