@@ -40,10 +40,10 @@ function decorate(key){
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
 // Draw independent light trails, sparks and wards over the arena.
-async function effect(kind,value){
+async function effect(kind,value,tint){
  const heal=kind==='heal', guard=kind==='guard', attack=kind==='attack'
  const x=attack?309:96,y=121
- const color=heal?'#63ffab':guard?'#67baff':attack?['#36fcff','#be94ff','#ffd363'][w]:'#ff416e'
+ const color=tint|| (heal?'#63ffab':guard?'#67baff':attack?['#36fcff','#be94ff','#ffd363'][w]:'#ff416e')
  const canvas=document.createElement('canvas')
  canvas.width=920;canvas.height=400
  arena.append(canvas)
