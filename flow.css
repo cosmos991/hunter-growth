@@ -1,0 +1,17 @@
+#flow{max-width:480px;min-height:100svh;margin:auto;padding:18px;background:linear-gradient(#131e38,#090e1c);display:flex;flex-direction:column;gap:16px;overflow-wrap:anywhere}
+#flow figure{margin:0 -18px;height:clamp(125px,23svh,240px);background:center/cover;display:flex;align-items:end;padding:16px 20px}
+#flow h2{margin:0;font-size:25px;letter-spacing:-1px}
+#flow p,dialog p{white-space:pre-line;line-height:1.8;color:#c5d3eb;margin:8px 0;overflow-wrap:anywhere}
+#flow form,#flow article{display:grid;gap:13px}
+#flow article{padding:17px;background:#151f34;border:1px solid #30415e;border-radius:14px}
+#flow nav,.pair{display:flex;gap:8px}
+#flow nav{margin-top:auto}
+#flow nav button,.pair>*{flex:1;min-width:0}
+#flow button{min-height:45px}
+#flow .primary{background:#69efdc;color:#071f2a;border:none}
+input,textarea,select{width:100%;padding:12px;border-radius:9px;border:1px solid #394d71;background:#0a1223;color:white;font:16px system-ui;margin-top:6px}
+textarea{resize:vertical;line-height:1.65}
+#thread{height:40svh;overflow:auto;padding:6px}
+#thread p{background:#253149;border-radius:12px;padding:9px 13px;width:85%}
+#thread .mine{margin-left:auto;background:#13545a;color:white}
+#send{display:flex;gap:6px}#send button{width:70px}
