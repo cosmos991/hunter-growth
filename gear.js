@@ -24,6 +24,27 @@ const armorNames=['경량 전투복','중갑 조끼']
 // Each row is an independent grade. Columns are ore, hide and boss core.
 gear.stock??=Array.from({length:7},()=>[0,0,0])
 gear.tiers??=Array(5).fill(-1)
+// Best roll for each slot and gate grade. Pre-quality equipment retains its stats.
+gear.quality??=gear.tiers.map(active=>Array.from({length:7},(_,r)=>r===active?0:-1))
+const qualities=[
+ ['일반',50,'#c4cfe0',0,0],
+ ['고급',30,'#74f4aa',2,3],
+ ['희귀',15,'#6dcaff',4,6],
+ ['영웅',4,'#cf9fff',7,10],
+ ['전설',1,'#ffcf64',10,15]
+]
+function rollQuality(){
+ let ticket=Math.floor(Math.random()*100)
+ return qualities.findIndex(([,chance])=>(ticket-=chance)<0)
+}
+function qualityAt(i,r=gear.tiers[i]){return gear.quality[i][r]??-1}
+function qualityPower(i,q=qualityAt(i)){return qualities[q]?.[i<3?3:4]??0}
+function qualityName(q){return q<0?'':`<b style="color:${qualities[q][2]}">${qualities[q][0]}</b>`}
+function optionName(i){return i<3?'스킬 피해':'회복약 효과'}
+function qualityTable(i){
+ return '<div class="odds">'+qualities.map(([label,chance,color],q)=>
+ `<div style="--hue:${color}"><b>${label}</b><span>${chance}%</span><small>+${qualityPower(i,q)}</small></div>`).join('')+'</div>'
+}
 const materialNames=['균열 광석','마수 가죽','게이트 핵']
 const series=['강철','은빛','청월','흑요','서광','천뢰','성운']
 const tierColors=['#bfccdc','#79ebbc','#6adfff','#87a8ff','#d3a2ff','#ffa875','#ffdb69']
@@ -45,14 +66,18 @@ function craftedName(i,rank){
 }
 function craftStatus(i,rank){
  if(!Number.isInteger(i)||i<0||i>=5||!Number.isInteger(rank)||rank<0||rank>=7)return '잘못된 설계도'
- if(gear.tiers[i]>=rank)return gear.tiers[i]===rank?'제작 완료':'상위 등급 보유'
+ if(qualityAt(i,rank)===4)return '전설 보유'
  return requirements(i,rank).every((n,j)=>gear.stock[rank][j]>=n)?'제작 가능':'재료 부족'
 }
 function forgeItem(i,rank){
  if(craftStatus(i,rank)!=='제작 가능')return false
  const needed=requirements(i,rank)
  gear.stock[rank]=gear.stock[rank].map((n,j)=>n-needed[j])
- gear.tiers[i]=rank
+ const q=rollQuality(),prior=qualityAt(i,rank)
+ gear.quality[i][rank]=Math.max(q,prior)
+ // Switch only when neither the base nor the quality bonus is reduced.
+ if(rank>gear.tiers[i]&&qualityAt(i,rank)>=qualityAt(i))gear.tiers[i]=rank
+ gear.lastCraft={i,rank,q,prior}
  persist()
  return true
 }
@@ -69,29 +94,45 @@ function craftPanel(rank){
  <div class="tierPick">${Array.from(grades,(name,r)=>`<button aria-pressed="${r===rank}" style="--tone:${tierColors[r]}" onclick="smith(3,${r})">${name}</button>`).join('')}</div>
  ${materialStrip(rank)}
  <div class="row"><strong>${grades[rank]}급 · ${series[rank]} 설계도</strong><small>같은 등급 재료만 사용</small></div>
- <div class="items">${slots.map((_,i)=>row(i,craftedName(i,rank),(i<3?'공격 피해 +':'피해 감소 +')+gearBonus(i,rank),false,'inspectPlan('+i+','+rank+')',craftStatus(i,rank))).join('')}</div>
+ <div class="items">${slots.map((_,i)=>row(i,craftedName(i,rank)+' '+qualityName(qualityAt(i,rank)),(i<3?'공격 피해 +':'피해 감소 +')+gearBonus(i,rank),false,'inspectPlan('+i+','+rank+')',craftStatus(i,rank))).join('')}</div>
  </section>`
 }
 function inspectPlan(i,rank){
- const status=craftStatus(i,rank),diff=gearBonus(i,rank)-gearBonus(i)
- show(`<section id="plans" style="--tier:${tierColors[rank]}">
+ const status=craftStatus(i,rank),best=qualityAt(i,rank),selected=gear.tiers[i]===rank
+ const chance=qualities.slice(best+1).reduce((total,q)=>total+q[1],0)
+ show(`<section class="rollPlan" style="--tier:${tierColors[rank]}">
  <h3>${craftedName(i,rank)}</h3>
- <small>현재 보유 · ${item(i)}</small>
- <div class="row">${i<3?'공격 피해':'피해 감소'} 보너스<strong>+${gearBonus(i)} → +${gearBonus(i,rank)}${diff>0?' (+'+diff+')':''}</strong></div>
+ <small>사용 중인 등급 · ${item(i)} ${qualityName(qualityAt(i))}</small>
+ <div class="row">${i<3?'공격 피해':'피해 감소'} 보너스<strong>+${gearBonus(i)} → +${gearBonus(i,rank)}</strong></div>
+ ${best<0?'':`<div class="row">${qualityName(best)}<span>${optionName(i)} +${qualityPower(i,best)}</span></div>
+ <button ${selected?'disabled':''} onclick="useGrade(${i},${rank})">${selected?'현재 사용 중인 등급':'이 등급으로 변경'}</button>`}
+ <div class="row">품질 확률<small>${optionName(i)} 추가량</small></div>
+ ${qualityTable(i)}
  <div class="row">${grades[rank]}급 재료<small>보유 / 필요</small></div>${materialStrip(rank,requirements(i,rank))}
- <small>같은 종류의 장비를 교체합니다. 강화 수치와 숙련도는 유지되며, 다른 종류를 장착 중이면 장착 상태는 바뀌지 않습니다.</small>
- <button class="on" ${status==='제작 가능'?'':'disabled'} onclick="completeCraft(${i},${rank})">${status==='제작 가능'?'재료 소모 및 제작':status}</button></section>`)
+ <small>${best>=0?'품질 상승 확률 '+chance+'%. 같은 품질이나 낮은 품질이 나와도 재료는 소모되고 최고 품질이 유지돼요.':'제작할 때마다 품질을 뽑아요. 등급별 최고 품질을 보관하고 강화 수치와 숙련도를 공유해요.'}</small>
+ <button class="on" ${status==='제작 가능'?'':'disabled'} onclick="completeCraft(${i},${rank})">${status==='제작 가능'?(best<0?'재료 소모 및 제작':'재료 소모 및 재제작'):status}</button></section>`)
  modal.scrollTop=0
+}
+function useGrade(i,rank){
+ if(qualityAt(i,rank)<0)return
+ gear.tiers[i]=rank
+ persist();smith(3,rank);inspectItem(i)
 }
 function completeCraft(i,rank){
  if(!forgeItem(i,rank))return
  smith(3,rank)
+ const {q,prior}=gear.lastCraft
+ const selected=gear.tiers[i]===rank
  const equipped=i<3?state.arm===i:gear.armor===i-3
- show(`<h2>제작 완료</h2><strong style="color:${tierColors[rank]}">${item(i)}</strong>
- <p>${equipped?'현재 장착 중인 장비에 적용되었습니다.':'공방에 보관되었습니다.'}</p>
- ${equipped?'':'<button onclick="equip('+i+')">바로 장착</button>'}`)
+ const result=prior<0?'제작 완료':q>prior?'품질 상승':'기존 품질 유지'
+ show(`<h2>${result}</h2>
+ <div class="revealQuality" style="--hue:${qualities[q][2]}">${qualityName(q)}
+ <div>${craftedName(i,rank)}</div><small>${optionName(i)} +${qualityPower(i,q)}</small></div>
+ <p>${prior>=q?'재료 소모 · 보유 중인 '+qualityName(prior)+' 유지<br>':''}${!selected?'제작 탭에 보관했어요. 현재 사용 중인 등급은 유지됩니다.':equipped?'장착 중인 장비에 적용되었습니다.':'공방에 보관되었습니다.'}</p>
+ ${!selected?`<button onclick="inspectPlan(${i},${rank})">등급 비교</button>`:equipped?'':'<button onclick="equip('+i+')">바로 장착</button>'}
+ ${qualityAt(i,rank)<4?`<button onclick="inspectPlan(${i},${rank})">재제작 확인</button>`:''}`)
+ modal.scrollTop=0
 }
-
 const roll=()=>Math.random()
 function generateGate(){
  const r=state.report=makeReport(!!localStorage.riftBattle)
@@ -120,7 +161,7 @@ function preview(){
  return '<div class="scout">'+gate().map(({id,el},i)=>`<div>${sprite(id)}<span>${i===2?'보스 · ':''}${beasts[id][0]}<br>${stone(el)}</span></div>`).join('')+'</div>'
 }
 const penalties=['없음','회복 억제','기력 저하','마력 누출']
-const penaltyDetails=['불이익 없음','회복약 회복량 45 → 30','방어 시 기력 회복 2 → 1','각 구역 시작 기력 −1']
+const penaltyDetails=['불이익 없음','회복약 기본 회복량 45 → 30','방어 시 기력 회복 2 → 1','각 구역 시작 기력 −1']
 function makeReport(legacy=false){
  const rank=legacy?0:Math.floor(roll()*3)
  const risk=1+rank+Number(!legacy&&roll()<.45)
@@ -136,7 +177,7 @@ function report(){
 }
 const grade=()=>grades[report().rank]
 const penalty=()=>report().penalty
-const healValue=()=>penalty()===1?30:45
+const healValue=()=>(penalty()===1?30:45)+qualityPower(3+gear.armor)
 const guardGain=()=>penalty()===2?1:2
 const initialEnergy=()=>Math.max(0,stats(w).energy-Number(penalty()===3))
 const enraged=()=>stage===2&&t>=5&&report().surge
@@ -218,7 +259,7 @@ function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
  const rows=tab===3?'':tab<2?list.map(i=>{
  const equipped=i<3?state.arm===i:gear.armor===i-3
  const note=i<3?arms[i][1]+' · 일반 피해 '+stats(i).attack:'피해 감소 '+((i-3)*3+gear.up[i]+gearBonus(i))+' · 시작 기력 '+(5-i)
- return row(i,item(i),note,equipped,'inspectItem('+i+')')
+ return row(i,item(i)+' '+qualityName(qualityAt(i)),note,equipped,'inspectItem('+i+')')
  }).join(''):recipes.map(([name,a,b],i)=>row(5,name,stone(a)+' + '+stone(b),gear.relic===i,'inspectGem('+i+')',gear.owned.includes(i)?'보유':gear.gems[a]&&gear.gems[b]?'제작 가능':'미보유')).join('')
  flow.innerHTML=`<section id="smith">
  <header><button onclick="page('hub')" aria-label="돌아가기">‹</button>장비 공방<small>가루　<strong>${gear.dust}</strong></small></header>
@@ -239,7 +280,7 @@ function row(i,name,note,on,action,status='비교'){
 function inspectItem(i){
  const blade=i<3,cost=gear.up[i]+1,active=blade?state.arm===i:gear.armor===i-3
  const next=blade?stats(i):stats(state.arm,i-3)
- show(`<h3>${item(i)}</h3>${summary(next)}<p>${blade?arms[i][1]+' · 피해 '+(arms[i][3]+next.bonus)+' · 기력 '+arms[i][4]:'장비의 피해 감소는 방어 행동보다 먼저 적용됩니다.'}</p>
+ show(`<h3>${item(i)} ${qualityName(qualityAt(i))}</h3>${summary(next)}${gear.tiers[i]<0?'':'<p>'+optionName(i)+' +'+qualityPower(i)+'</p>'}<p>${blade?arms[i][1]+' · 피해 '+(arms[i][3]+next.bonus+qualityPower(i))+' · 기력 '+arms[i][4]:'장비의 피해 감소는 방어 행동보다 먼저 적용됩니다.'}</p>
  <button ${active?'disabled':''} onclick="equip(${i})">${active?'장착 중':'장착하기'}</button>
  <button ${cost>5||gear.dust<cost?'disabled':''} onclick="upgrade(${i})">${cost>5?'최대 강화':'강화 · '+(blade?'피해 +2':'피해 감소 +1')+'　가루 '+gear.dust+'/'+cost}</button>`)
 }

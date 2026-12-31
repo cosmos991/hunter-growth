@@ -120,3 +120,14 @@
 #plans .items button>small:last-child{margin-left:auto}
 #plans .items button>span{font-size:13px}
 @media(max-width:365px){#flow .tabs button{font-size:12px;padding:2px}#plans .items button>span{font-size:12px}}
+.rollPlan{display:grid;gap:10px}
+.rollPlan h3,.rollPlan strong{color:var(--tier);margin:0}
+.rollPlan button{margin:0}
+.odds{display:flex;gap:4px}
+.odds>div{flex:1;background:linear-gradient(color-mix(in srgb,var(--hue) 15%,transparent),#091329);border-top:2px solid var(--hue);padding:7px 0;display:grid;text-align:center;font-size:13px}
+.odds b{color:var(--hue)}
+.revealQuality{padding:18px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--hue) 24%,transparent),transparent 75%)}
+.revealQuality b{display:block;font-size:30px;letter-spacing:.16em;text-shadow:0 0 18px color-mix(in srgb,var(--hue) 60%,transparent)}
+.items span b{font-size:11px}
+@media(prefers-reduced-motion:no-preference){.revealQuality b{animation:shineIn .55s ease-out}}
+@keyframes shineIn{from{opacity:0;transform:scale(1.4);filter:blur(5px)}to{opacity:1;transform:scale(1);filter:blur(0)}}

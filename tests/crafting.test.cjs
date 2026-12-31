@@ -7,6 +7,7 @@ function check(script){
  vm.runInNewContext(src+script,{state:{arm:0},assert,persist(){},xp:[16,0,0],arms:[['','',17],['','',13],['','',21]]})
 }
 test('all 35 plans spend only matching materials, preserve upgrades and cannot downgrade',()=>check(`
+ Math.random=()=>0
  for(let i=0;i<5;i++){
   gear.up[i]=3
   for(let r=0;r<7;r++){
@@ -18,8 +19,7 @@ test('all 35 plans spend only matching materials, preserve upgrades and cannot d
    assert.ok(gear.stock[r].every(n=>n===0))
    assert.equal(gear.up[i],3)
    gear.stock[r]=need.slice()
-   assert.equal(forgeItem(i,r),false)
-   if(r>0)assert.equal(forgeItem(i,r-1),false)
+   assert.equal(craftStatus(i,r),'제작 가능')
    assert.deepEqual(gear.stock[r],need)
   }
  }
@@ -36,4 +36,36 @@ test('old weapons and grade isolation, core only drops for boss',()=>check(`
  assert.equal(forgeItem(0,0),true)
  assert.equal(gear.stock[1][2],1)
  assert.equal(stats().attack,26)
+`))
+test('quality probabilities cover all 100 tickets exactly',()=>check(`
+ const counts=[0,0,0,0,0]
+ for(let ticket=0;ticket<100;ticket++){
+  Math.random=()=> (ticket+0.5)/100
+  counts[rollQuality()]++
+ }
+ assert.deepEqual(counts,[50,30,15,4,1])
+`))
+test('same tier retries pay once, protect best and stop at legendary',()=>check(`
+ gear.stock[0]=[12,4,4]
+ const tickets=[.82,.14,.995]
+ Math.random=()=>tickets.shift()
+ assert.ok(forgeItem(0,0));assert.equal(qualityPower(0),4)
+ assert.ok(forgeItem(0,0));assert.equal(qualityAt(0),2)
+ assert.ok(forgeItem(0,0));assert.equal(qualityPower(0),10)
+ assert.equal(forgeItem(0,0),false)
+ assert.deepEqual(gear.stock[0],[3,1,1])
+ gear.stock[1]=[6,2,2]
+ Math.random=()=>0
+ assert.ok(forgeItem(0,1))
+ assert.equal(gear.tiers[0],0)
+ assert.equal(qualityAt(0,1),0)
+`))
+test('armor bonus stacks with healing reduction and persists by grade',()=>check(`
+ state.gate=[];state.report={penalty:1}
+ gear.stock[0]=[1,3,1]
+ Math.random=()=>.98
+ forgeItem(3,0)
+ assert.equal(healValue(),40)
+ state.report.penalty=0
+ assert.equal(healValue(),55)
 `))
