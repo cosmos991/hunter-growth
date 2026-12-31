@@ -14,3 +14,9 @@
  #crisisCard.breach{animation:alarmPulse 1.8s infinite alternate}
  @keyframes alarmPulse{to{box-shadow:0 0 17px #ed263553,inset 0 0 20px #db375853}}
 }
+.incidentScore{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px;background:#0a172e;border:1px solid #345272;border-radius:12px;padding:12px;margin-top:14px;font-weight:700}
+.incidentScore b{font:italic 900 42px/1 sans-serif;color:#ffda95;text-shadow:0 0 20px #ffc97355}
+.incidentScore>small,.incidentScore meter{grid-column:1/-1;width:100%}
+.incidentScore meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#499cff,#68f3dc)}
+.crisisReport .incidentBadge{color:#ffda95}
+.crisisReport summary{cursor:pointer;padding:12px 0;color:#89e9ff}
