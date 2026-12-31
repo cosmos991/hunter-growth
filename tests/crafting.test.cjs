@@ -69,3 +69,21 @@ test('armor bonus stacks with healing reduction and persists by grade',()=>check
  state.report.penalty=0
  assert.equal(healValue(),55)
 `))
+test('new weapons unlock independently at every grade, preserving armor ids',()=>check(`
+ Math.random=()=>.85
+ for(const i of [5,6,7,8]){
+  assert.equal(ownedWeapon(i),false)
+  for(let r=0;r<7;r++){
+   gear.stock[r]=requirements(i,r)
+   assert.ok(forgeItem(i,r))
+   assert.equal(ownedWeapon(i),true)
+   assert.equal(gearBonus(i),5+2*r)
+   assert.equal(qualityPower(i),4)
+   assert.equal(item(i),craftedName(i,r))
+  }
+ }
+ assert.equal(gear.tiers[3],-1)
+ assert.equal(gear.tiers[4],-1)
+ arms[7]=["전투 망치","지각 분쇄",20];xp[7]=0
+ assert.equal(incoming(31,1,7),16)
+`))

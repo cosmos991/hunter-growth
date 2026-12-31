@@ -1,5 +1,5 @@
 // The original story keeps its existing keys. Other stories use independent namespaces.
-const storyFields=['riftStory','riftBattle','hunterXP']
+const storyFields=['riftStory','riftBattle','hunterXP','riftLooks']
 const storyIndex=()=>JSON.parse(localStorage.riftLibrary||'null')||{active:'original',items:[{id:'original',title:'첫 번째 이야기'}]}
 const storyId=storyIndex().active
 const storyKey=(id,key)=>id==='original'?key:'story.'+id+'.'+key

@@ -22,7 +22,7 @@ function page(key){
  sheet:()=>banner('헌터 등록')+`<form><strong>F급　·　각성 능력 「성장」</strong>
  <div class="pair"><label>이름<input required name="name" maxlength="10" placeholder="헌터 이름" value="${name}"></label><label>나이<input required name="age" type="number" min="18" max="120" value="${s.age}"></label></div>
  <label>인물 설정<textarea name="bio" maxlength="600" rows="3" placeholder="외형, 성격, 각성 전 직업 등">${esc(s.bio)}</textarea></label>
- <label>시작 무기<select name="arm">${arms.map(([a,z],j)=>`<option value="${j}" ${j==s.arm?'selected':''}>${a} · ${z}</option>`).join('')}</select></label>
+ <label>시작 무기<select name="arm">${arms.slice(0,3).map(([a,z],j)=>`<option value="${j}" ${j==s.arm?'selected':''}>${a} · ${z}</option>`).join('')}</select></label>
  <div class="pair"><button type="button" onclick="page('world')">이전</button>${next('등록하기')}</div></form>`,
  intro:()=>banner(city+' · 각성의 밤','title.png','50% 45%')+`<i>PROLOGUE</i><p>${esc(s.world)}</p><article><strong>${name}　·　${s.age}세</strong><p>${esc(s.bio)}
 <span id="prose">${esc(s.prose||'단말이 짧게 진동했다. 판정표 맨 아래, 처음 보는 문장이 떠올랐다.')}</span></p>
@@ -52,7 +52,7 @@ function page(key){
  }
 }
 function travel(){show('<h3>장소 이동</h3>'+places.map((a,j)=>`<button onclick="moveTo(${j})" ${j===state.place?'disabled':''}>${a}${j===state.place?' · 현재 위치':''}</button>`).join(''))}
-function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><button onclick="hunterFile()">${grades[hunterRank()]}급 · 협회 공적 ${state.merit}점</button><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}
+function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><button onclick="appearance()">AI 외형 변경</button><button onclick="hunterFile()">${grades[hunterRank()]}급 · 협회 공적 ${state.merit}점</button><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}
 function mission(){
  if(!state.job)return
  if(state.place!==1)return moveTo(1)

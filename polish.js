@@ -43,7 +43,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)')
 async function effect(kind,value,tint){
  const heal=kind==='heal', guard=kind==='guard', attack=kind==='attack'
  const x=attack?309:96,y=121
- const color=tint|| (heal?'#63ffab':guard?'#67baff':attack?['#36fcff','#be94ff','#ffd363'][w]:'#ff416e')
+ const color=tint|| (heal?'#63ffab':guard?'#67baff':attack?['#36fcff','#be94ff','#ffd363',null,null,'#73efaf','#ff757e','#ffbc62','#bc7aff'][w]:'#ff416e')
  const canvas=document.createElement('canvas')
  canvas.width=920;canvas.height=400
  arena.append(canvas)
@@ -66,14 +66,14 @@ async function effect(kind,value,tint){
      for(let i=0;i<7;i++)c.lineTo(Math.sin(i*Math.PI/3)*(38+q*12),Math.cos(i*Math.PI/3)*(45+q*12))
      c.fill();c.stroke()
     }else if(!heal){
-     const count=attack?(w===1?3:k===1?2:1):3
+     const count=attack?(w===1||w===6?3:k===1?2:1):3
      for(let j=0;j<count;j++){
       const f=Math.min(1,Math.max(0,u*2.25-j*.32))
       c.save()
       c.rotate(attack?(j%2?.7:-.7):.88)
       c.translate(0,(j-(count-1)/2)*14)
       c.globalAlpha=f>0?1-f**4:0
-      const wide=attack&&w===2?30:12
+      const wide=attack&&(w===2||w===7)?30:12
       c.fillStyle=color;c.beginPath();c.moveTo(-110,24)
       c.quadraticCurveTo(-90+175*f,-wide,-110+240*f,10)
       c.quadraticCurveTo(-80+170*f,wide,-110,24)

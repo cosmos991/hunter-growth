@@ -7,18 +7,18 @@ const prefs=JSON.parse(localStorage.riftAI||'null')||{provider:'gemini',models:{
 prefs.use.companion??=0
 prefs.overrides??={}
 const roles={companion:'동료 생성',missions:'임무 생성',chat:'대화',world:'세계관',event:'인트로'}
-const aiErrors={missing:'API 키를 먼저 저장해 주세요.',invalid:'키 또는 모델 설정을 확인하세요.',denied:'API 사용 권한을 확인하세요.',key:'API 키를 확인하세요.',model:'모델 ID 또는 이용 권한을 확인하세요.',quota:'사용 한도나 요청 빈도를 확인하세요.',config:'서버 설정을 확인하세요.',generation:'응답을 받지 못했어요. 다시 시도하세요.'}
+const aiErrors={image:'이미지 응답이 없거나 너무 커요. 이미지 편집 모델을 확인해 주세요.',missing:'API 키를 먼저 저장해 주세요.',invalid:'키 또는 모델 설정을 확인하세요.',denied:'API 사용 권한을 확인하세요.',key:'API 키를 확인하세요.',model:'모델 ID 또는 이용 권한을 확인하세요.',quota:'사용 한도나 요청 빈도를 확인하세요.',config:'서버 설정을 확인하세요.',generation:'응답을 받지 못했어요. 다시 시도하세요.'}
 const modelPair=p=>prefs.models[p]||providers[p].slice(1,3)
 async function aiCall(action,provider,params={}){
  let result,ok=false
  try{
-  const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,provider,...params}),signal:AbortSignal.timeout(29000)})
+  const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,provider,...params}),signal:AbortSignal.timeout(action==='appearance'?120000:29000)})
   result=await response.json()
   ok=response.ok
   if(!response.ok)throw Error(aiErrors[result.error]||'AI 연결 실패')
   return result
  }finally{
-  if((Object.hasOwn(roles,action)||action==='test')&&(!result||Object.hasOwn(result,'usage')||ok)){
+  if((Object.hasOwn(roles,action)||action==='appearance'||action==='test')&&(!result||Object.hasOwn(result,'usage')||ok)){
    recordUsage(action,provider,params.model,ok,result?.usage)
   }
  }
@@ -183,7 +183,7 @@ async function draftAI(action,button){
  finally{button.disabled=false;button.textContent=original}
 }
 
-const usageLabels={...roles,test:'연결 테스트'}
+const usageLabels={...roles,appearance:"외형 변경",test:'연결 테스트'}
 let usageWriteFailed=false
 function usageHistory(){
  try{

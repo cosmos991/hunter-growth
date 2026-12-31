@@ -7,15 +7,16 @@ function initSupport(saved){
  battle.classList.toggle('duo',!!ally)
  if(!ally)return
  sidekick.className=isBlade(ally)?'blade':''
+ companionSkin(sidekick,ally)
  sidekick.setAttribute('aria-label',ally.name)
 }
 function isBlade(c){return c.style?c.style==='blade':/검|방패|기사|전사|탱커|수호/.test(c.role||'')}
 function forecast(){
  if(!support)return null
  const [, ,normal,skill]=arms[w]
- const damage=k<2?(k?skill+qualityPower(w):normal)+stats(w).bonus:0
+ const damage=k<2?(k?skillDamage():normal)+stats(w).bonus:0
  return planSupport({...support,blade:isBlade(partner()),turn:t,rank:hunterRank(),
-  enemyHp:e-damage,hit:incoming(intent()[1],k,w),hp:Math.min(100,h+(k===3?healValue():0)),weakHealing:penalty()===1})
+  enemyHp:e-damage,hit:incoming(intent()[1],k,w),hp:Math.min(100,h+turnHealing()),weakHealing:penalty()===1})
 }
 function drawSupport(plan){
  if(!plan)return

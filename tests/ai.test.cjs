@@ -108,3 +108,24 @@ test('OpenAI Responses models return assistant text and usage',async t=>{
  assert.equal(body.text,'안녕')
  assert.deepEqual(body.usage,{input:5,output:9,total:14})
 })
+test('appearance edit submits the current character and records image usage',async t=>{
+ const image='/9j/AAAA'
+ for(const provider of ['openai','gemini']){
+  t.mock.method(global,'fetch',async(url,init)=>{
+   if(provider==='openai'){
+    assert.equal(url,'https://api.openai.com/v1/images/edits')
+    assert.equal(init.body.get('image').type,'image/jpeg')
+    assert.match(init.body.get('prompt'),/companion/)
+    return Response.json({data:[{b64_json:image}],usage:{input_tokens:10,output_tokens:100,total_tokens:110}})
+   }
+   const parts=JSON.parse(init.body).contents[0].parts
+   assert.equal(parts[0].inlineData.data,image)
+   assert.match(parts[1].text,/companion/)
+   return Response.json({candidates:[{content:{parts:[{inlineData:{data:image}}]}}],usageMetadata:{promptTokenCount:10,totalTokenCount:110}})
+  })
+  const {body}=await call({action:'appearance',provider,model:'example-image',key,reference:image,companion:true})
+  assert.equal(body.image,image)
+  assert.equal(body.usage.total,110)
+  t.mock.restoreAll()
+ }
+})

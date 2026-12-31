@@ -162,3 +162,24 @@
  .forgeStar{transform-origin:42px -46px;animation:forgeSpark 2.4s .85s ease-in-out backwards infinite}
 }
 @keyframes forgeSpark{0%,55%,100%{transform:scale(0);opacity:0}23%{transform:scale(1.25) rotate(90deg);opacity:1}}
+#hunterLook,.lookScene div{position:absolute;inset:0 auto 0 0;aspect-ratio:1;background:center/cover;mask-image:linear-gradient(to right,black 94%,transparent)}
+.lookScene{position:relative;aspect-ratio:1902/827;background:url(skyline.png) center/cover;overflow:hidden;border-radius:10px}
+#smith .lookButton{color:#93fff1;border:1px solid #337480;background:linear-gradient(120deg,#12334a,#102136);padding:10px}
+.lookLab{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.lookLab h3,.lookLab button{margin:0}
+.lookLab label{font-size:13px;color:#bed6ef;min-width:0}
+.lookLab .row label:first-child{width:40%}
+.lookLab .row label:last-child{flex:1}
+.lookLab select,.lookLab input{padding:8px}
+.lookLab #originalLook{width:auto;padding:5px 8px;font-size:12px}
+.lookLab small{line-height:1.5}
+.lookLab output{color:#ffde9d;font-size:13px}
+.lookLab output:empty{display:none}
+.lookLab #whoLooks{margin:0;color:#94f7ff;font-weight:bold}
+.lookLab>.row:has(select){display:grid;grid-template-columns:minmax(0,1fr)}
+.lookLab>.row:has(select) label{flex:auto;width:100%}
+.lookScene.allyScene{background:linear-gradient(#0a12353b,#0714379e),url(lobby.png) center/cover}
+.lookScene.allyScene div,.chatScene .chatAlly{position:absolute;inset:4% auto 4% 50%;transform:translateX(-50%);background:url(party.png) left center/200% 100% no-repeat;aspect-ratio:1.02;mask:none}
+.allyScene div.blade,.chatScene .chatAlly.blade{background-position:right center}
+.chatScene:has(.chatAlly){position:relative;padding-right:40%}
+.chatScene .chatAlly{inset:10% 1% 4% auto;transform:none;max-width:42%}

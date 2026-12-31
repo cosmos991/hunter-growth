@@ -1,7 +1,7 @@
 // Artwork uses its own coordinate system so small screens keep the full silhouette.
 function forgeArt(slot,quality){
  const blade=[10,7,17][slot], tip=[-72,-50,-76][slot]
- const metal=slot<3?`
+ const metal=slot>=5?exoticArt(slot):slot<3?`
  <g transform="rotate(38)">
  <path fill="url(#steel)" d="M0 ${tip} L${blade} ${tip+22} V18 L0 27 L-${blade} 18 V${tip+22}Z"/>
  <path fill="#142647" d="M0 ${tip+13} L${blade*.58} ${tip+24} V19 H0Z"/>
@@ -61,4 +61,19 @@ function animateForge(stage,won,q){
   requestAnimationFrame(draw)
  }
  requestAnimationFrame(draw)
+}
+function exoticArt(slot){
+ const shapes=[
+  `<path d="M-21 -76Q34 -46 25 -12L32 0L25 12Q34 46 -21 76Q16 40 14 13L8 0L14 -13Q16 -40 -21 -76Z"/>
+  <path d="M-21 -76L-46 0L-21 76M-56 0H72" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path d="M49 -8L75 0L49 8L54 0Z"/>`,
+  `<path d="M-32 17L-51 -14L-40 -37L-32 -25L-33 -53L-17 -60L-11 -54L-7 -66L10 -66L13 -55L28 -58L31 -48L45 -44L43 -4L27 21L34 58L-30 59Z"/>
+  <path fill="#172543" d="M-30 -28L42 -25L24 13L-14 15Z"/>
+  <path d="M-29 25H28L34 54L0 64L-35 54Z M-13 -58V-28M12 -56V-28M30 -51V-28"/>`,
+  `<path d="M-6 -39H6V62L0 74L-6 62Z M-53 -60L-32 -54H32L53 -60V-9L32 -16H-32L-53 -9Z"/>
+  <path fill="#16253e" d="M-33 -52L-22 -35L-33 -17H33L22 -35L33 -52Z"/>`,
+  `<path d="M-6 -20H6L0 78Z M0 -10Q-44 -38 -23 -66L0 -30L23 -66Q44 -38 0 -10Z"/>
+  <path fill="currentColor" d="M0 -79L13 -53L0 -35L-13 -53Z"/>`
+ ]
+ return `<g transform="rotate(${slot===5?-30:30})" fill="url(#steel)">${shapes[slot-5]}<path transform="translate(0 ${[0,-6,-35,-15][slot-5]})" fill="currentColor" d="M0 -14L10 0L0 14L-10 0Z"/></g>`
 }

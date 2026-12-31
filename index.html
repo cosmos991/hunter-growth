@@ -40,7 +40,7 @@ button svg{width:21px}small{font-size:11px}
 [hidden]{display:none!important}
 dialog{line-height:1.7}
 </style>
-<link rel="stylesheet" href="title.css?v=stories1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=party1"></script><section hidden id="flow"></section><script src="stories.js?v=stories1"></script><script src="flow.js?v=stories1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=models2"></script><section id=home>
+<link rel="stylesheet" href="title.css?v=stories1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=arms1"></script><section hidden id="flow"></section><script src="stories.js?v=arms1"></script><script src="flow.js?v=arms1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=arms1"></script><section id=home>
 <button class="aiLaunch" onclick="aiSettings()">AI 설정</button>
 <button id="storyList" onclick="stories()">내 이야기</button>
 <div id=brand>
@@ -58,15 +58,22 @@ dialog{line-height:1.7}
 </div>
 </section>
 <main hidden><header><span><i>01</i>　<span id="gateName"></span></span><button aria-label="메뉴" onclick="menu()">☰</button></header>
-<div id=arena><div hidden id=sidekick role="img"></div><div id=foe></div></div><div id=bars></div>
+<div id=arena><div id="hunterLook"></div><div hidden id=sidekick role="img"></div><div id=foe></div></div><div id=bars></div>
 <div class=row id=intent></div><div class=row><i id=turn></i><small id="condition"></small></div><div id=logs></div>
 <fieldset hidden id=orders onclick="command(event)" aria-label="동료 행동"></fieldset><footer><button id=weapon onclick="weapons()"></button><strong id=mana></strong></footer>
 <div id=grid></div><small id=hint style="text-align:center"></small><button id=go onclick="play()"></button></main><dialog id=modal></dialog>
-<link rel="stylesheet" href="gear.css"><script src="forge-fx.js"></script><script src="gear.js?v=stories1"></script><script src="ranks.js"></script><script src="schedule.js?v=stories1"></script><link rel="stylesheet" href="memory.css?v=1"><script src="memory.js?v=1"></script><script src="rest.js?v=memory1"></script><script src="companions.js?v=party1"></script><script src="board.js"></script><link rel="stylesheet" href="party.css"><script src="party.js"></script>
+<link rel="stylesheet" href="gear.css?v=arms1"><script src="forge-fx.js?v=arms1"></script><script src="gear.js?v=arms1"></script><script src="ranks.js"></script><script src="schedule.js?v=stories1"></script><link rel="stylesheet" href="memory.css?v=1"><script src="memory.js?v=1"></script><script src="rest.js?v=memory1"></script><script src="companions.js?v=arms1"></script><script src="board.js"></script><link rel="stylesheet" href="party.css"><script src="appearance.js"></script><script src="party.js?v=arms1"></script>
 <script>
-const arms=[['장검','받아치기',17,24,2,'피해 15 감소'],['단검','그림자 스텝',13,15,2,'완전 회피'],['대검','파쇄격',21,58,3,'강타']]
+const arms=[['장검','받아치기',17,24,2,'피해 15 감소'],['단검','그림자 스텝',13,15,2,'완전 회피'],['대검','파쇄격',21,58,3,'강타'],null,null,
+ ['장궁','틈새 관통',16,32,2,'적이 숨 고르기 중이면 피해 +22'],
+ ['건틀릿','흡혈 연타',15,21,2,'체력 8 회복'],
+ ['전투 망치','지각 분쇄',20,43,3,'받는 피해 절반'],
+ ['마도 지팡이','마력 폭발',14,70,4,'일반 공격 시 기력 +2']]
+function skillDamage(){return arms[w][3]+qualityPower(w)+(w===5&&intent()[1]===0?22:0)}
+function turnHealing(){return k===3?healValue():k===1&&w===6?8:0}
 const icons=['M3 21L9 15M4 12L12 20M8 13L18 3H22V7L12 17','M14 2L4 14H11L9 22L21 9H14Z','M12 2L21 6Q21 18 12 22Q3 18 3 6Z','M8 3H16M10 3V9C0 16 6 22 12 22S24 16 14 9V3M6 15H18']
 let xp=JSON.parse(storyStorage.hunterXP||'[0,0,0]'),w=0,h,e,m,p,t,k,stage,busy,historyLines
+while(xp.length<slots.length)xp.push(0)
 const level=()=>Math.floor(Math.sqrt(xp[w]/4)),max=()=>gate()[stage].hp
 function start(n=0){go.onclick=play;
 openBattle();modal.close();stage=n;h=100;e=max();m=initialEnergy();p=career.exam?1:2;t=1;k=0;busy=false
@@ -98,11 +105,13 @@ function enterGame(){
  render()
 }
 function guide(){show('<h3>전투 안내</h3>세 구역의 몬스터를 차례로 쓰러뜨리세요.<p>① 적의 공격과 예상 피해를 확인하세요.<br>② 행동을 고르고 턴 실행을 누르세요.<br>③ 강한 공격은 방어로 막고 기력을 모아 기술을 쓰세요.</p>무기 교체는 턴을 쓰지 않습니다. 전투와 숙련도는 이 브라우저에 저장됩니다.')}
-function records(){show('<h3>무기 숙련도</h3>'+arms.map(([a,z],i)=>{
+function records(){show('<h3>무기 숙련도</h3>'+weaponIds.filter(ownedWeapon).map(i=>{
+ const [a,z]=arms[i]
  const lv=Math.floor(Math.sqrt(xp[i]/4))
  return '<p><strong>'+item(i)+' '+qualityName(qualityAt(i))+' Lv.'+(lv+1)+'</strong>　'+z+'<br>사용 '+xp[i]+'회 · 다음 레벨까지 '+(4*(lv+1)**2-xp[i])+'회</p>'
 }).join(''))}
 function render(){
+renderLook(w)
 const plan=busy?turnPlan:forecast()
 if(plan&&!busy&&!plan.manual)support.order='auto'
 drawSupport(plan)
@@ -119,14 +128,14 @@ if(!calm.matches) bars.querySelectorAll('progress').forEach((el,i)=>{
 })
 let net=incoming(hit,k,w)
 if(plan)net=plan.damage
-else if(k<2&&e<=(k?s+qualityPower(w):d)+b)net=0
+else if(k<2&&e<=(k?skillDamage():d)+b)net=0
 document.getElementById('intent').innerHTML='<b>⚠　'+move+'</b><span>예상 피해　'+hit+(hit===net?'':' → '+net)+'</span>'
 condition.textContent=(enraged()?'광폭화 · ':stage===2&&t<5&&report().chance?'5턴 광폭화 주의 · ':'')+penalties[penalty()]
 turn.textContent='TURN '+String(t).padStart(2,'0')
 logs.innerHTML=historyLines.map(line=>'<div>'+line+'</div>').join('');logs.scrollTop=logs.scrollHeight
 weapon.innerHTML=(gear.tiers[w]>=0?grades[gear.tiers[w]]+'급 '+name:item(w).replace('훈련 ',''))+'<small>숙련 Lv.'+(level()+1)+'</small> ⇄'
 mana.textContent='기력　'+'◆'.repeat(m)+'◇'.repeat(4-m)
-let options=[['일반 공격',(d+b)+' 피해 · 기력 +1'],[skill,(s+b+qualityPower(w))+' 피해 · 기력 −'+c],['방어','85% 경감 · 기력 +'+guardGain()],['회복약 ×'+p,'체력 +'+healValue()]]
+let options=[['일반 공격',(d+b)+' 피해 · 기력 +'+(w===8?2:1)],[skill,(skillDamage()+b)+' 피해 · 기력 −'+c],['방어','85% 경감 · 기력 +'+guardGain()],['회복약 ×'+p,'체력 +'+healValue()]]
 grid.innerHTML=options.map(([a,z],i)=>'<button onclick="k='+i+';render()" class="'+(i===k?'on':'')+'" '+((busy||i===1&&m<c||i===3&&(!p||h===100))?'disabled':'')+'><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" fill="none" d="'+icons[i]+'"/></svg><span>'+a+'<small>'+z+'</small></span></button>').join('')
 go.disabled=weapon.disabled=document.querySelector('main header button').disabled=busy
 hint.textContent=['공격 시 장착한 무기의 숙련도가 오릅니다.',fx+' · 기력 '+c+' 소모','받는 피해를 줄이고 기력을 회복합니다.','적이 공격하기 전에 체력을 회복합니다.'][k];go.textContent=busy?'전투 중…':'턴 실행　 ›'}
@@ -134,21 +143,22 @@ function show(html){modal.classList.toggle('result',html.startsWith('<h2>'));mod
 function menu(){
  if(career.exam)return show('<h3>승급 시험</h3>모의 보스를 쓰러뜨리세요. 5턴부터 광폭화합니다.<button onclick="finishExam(false)">시험 포기</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')
  show('<h3>균열의 밤</h3>세 전투를 차례로 돌파하세요. 무기 교체는 자유이며 숙련도는 이 브라우저에 저장됩니다. 방어와 회복약 사용 시에도 적은 행동합니다.<button onclick="aiSettings()">AI 설정</button><button onclick="scanGate()">게이트 정보</button><button onclick="chat(&quot;전투 중&quot;)">전투 중 대화</button>'+partyTalkButton(false)+'<button onclick="withdraw()">임무에서 철수</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')}
-function weapons(){show('<h3>무기 교체 · 턴 소모 없음</h3>'+arms.map(([a,z,d,s,c,f],i)=>'<button onclick="w='+i+';k=0;modal.close();render()">'+item(i)+' '+qualityName(qualityAt(i))+' Lv.'+(1+Math.floor(Math.sqrt(xp[i]/4)))+' · 피해 '+stats(i).attack+'<small>'+z+' · '+f+' · 기력 '+c+'</small></button>').join(''))}
+function weapons(){show('<h3>무기 교체 · 턴 소모 없음</h3>'+weaponIds.filter(ownedWeapon).map(i=>'<button onclick="w='+i+';k=0;modal.close();render()">'+item(i)+' '+qualityName(qualityAt(i))+' Lv.'+(1+Math.floor(Math.sqrt(xp[i]/4)))+' · 피해 '+stats(i).attack+'<small>'+arms[i][1]+' · '+arms[i][5]+' · 기력 '+arms[i][4]+'</small></button>').join(''))}
 function strike(right,n){
  if(!calm.matches)foe.animate(right?[{translate:'0'},{translate:'8px',filter:'brightness(1.8)'},{translate:'0'}]:[{translate:'0'},{translate:'-42%'},{translate:'0'}],340)
  return effect(right?'attack':'enemy',n)}
 async function play(){
 if(busy)return
 turnPlan=forecast();busy=true;render()
-let [a,z,d,s,c]=arms[w],[move,hit]=intent(),lv=level(),damage=(k?s+qualityPower(w):d)+stats(w).bonus
+let [a,z,d,s,c]=arms[w],[move,hit]=intent(),lv=level(),damage=(k?skillDamage():d)+stats(w).bonus
 if(k<2){
 await strike(true,damage)
 e=Math.max(0,e-damage);xp[w]++
 historyLines.push('<strong>'+a+' '+(k?z:'공격')+'</strong>　'+damage+' 피해 · 숙련 +1')
 if(level()>lv)historyLines.push('◆ 숙련 상승! 공격력 +2')
 
-m=k?m-c:Math.min(4,m+1)
+if(k&&w===6){const healed=Math.min(turnHealing(),100-h);h+=healed;historyLines.push('흡혈 · 체력 +'+healed)}
+m=k?m-c:Math.min(4,m+(w===8?2:1))
 }else if(k===2){await effect("guard");m=Math.min(4,m+guardGain());historyLines.push('방어 · 기력 회복')}
 else{await effect('heal',Math.min(healValue(),100-h));historyLines.push('회복약 · 체력 +'+Math.min(healValue(),100-h));h=Math.min(100,h+healValue());p--}
 render()
@@ -188,4 +198,4 @@ import {planSupport} from './tactics.mjs?v=party1'
 window.planSupport=planSupport
 titleScreen()
 if(sessionStorage.enterStory===storyId){delete sessionStorage.enterStory;enterGame()}
-</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=party1"></script></html>
+</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=arms1"></script></html>

@@ -58,6 +58,10 @@ function chat(context,ally){
  const get=s=>panel.querySelector(s)
  const thread=get('#thread'),form=get('form'),input=get('textarea'),toggle=get('input')
  if(ally){
+  const portrait=document.createElement('div')
+  portrait.className='chatAlly'+(isBlade(ally)?' blade':'')
+  companionSkin(portrait,ally)
+  get('.chatScene').append(portrait)
   get('#bookLink').onclick=()=>showJournal(ally)
   refreshRelations()
  }

@@ -14,8 +14,9 @@ function social(context='동료 관리'){
  ${team.map((c,i)=>`<article><div class="partyIcon ${isBlade(c)?'blade':''}" aria-hidden="true"></div><small>${c===partner()?'◆ 동행 중 · ':''}${esc(c.role||'지인')} · <span data-relation="${i}">${relation(c)} · 친밀도 ${c.bond} · 신뢰 ${journal(c).trust}</span></small><h3>${esc(c.name)}</h3>
  <div class="classNote">${isBlade(c)?'결계 검사 · 보호 특화':'빙결 사수 · 공격 특화'}</div><p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
  <div class="row"><button class="on" onclick="chat('${context==='데이트'?'데이트':'만남'}',career.contacts[${i}])">${context==='데이트'?'데이트':'대화'}</button><button onclick="chat('단말',career.contacts[${i}])">단말</button>
- <button onclick="joinParty(${i})">${c===partner()?'해제':'동행'}</button></div><button class="bookLink" onclick="showJournal(career.contacts[${i}])">관계와 기억　›</button></article>`).join('')}
+ <button onclick="joinParty(${i})">${c===partner()?'해제':'동행'}</button></div><button class="bookLink" onclick="appearance(career.contacts[${i}])">AI 외형 변경</button><button class="bookLink" onclick="showJournal(career.contacts[${i}])">관계와 기억　›</button></article>`).join('')}
  <button class="on" onclick="recruit()">＋ 동료 모집</button></section>`)
+ modal.querySelectorAll('.partyIcon').forEach((icon,i)=>companionSkin(icon,team[i]))
  modal.scrollTop=0
 }
 function joinParty(i){
