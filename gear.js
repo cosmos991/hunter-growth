@@ -124,13 +124,21 @@ function completeCraft(i,rank){
  const {q,prior}=gear.lastCraft
  const selected=gear.tiers[i]===rank
  const equipped=i<3?state.arm===i:gear.armor===i-3
- const result=prior<0?'제작 완료':q>prior?'품질 상승':'기존 품질 유지'
- show(`<h2>${result}</h2>
- <div class="revealQuality" style="--hue:${qualities[q][2]}">${qualityName(q)}
- <div>${craftedName(i,rank)}</div><small>${optionName(i)} +${qualityPower(i,q)}</small></div>
- <p>${prior>=q?'재료 소모 · 보유 중인 '+qualityName(prior)+' 유지<br>':''}${!selected?'제작 탭에 보관했어요. 현재 사용 중인 등급은 유지됩니다.':equipped?'장착 중인 장비에 적용되었습니다.':'공방에 보관되었습니다.'}</p>
+ const improved=q>prior
+ const best=Math.max(q,prior)
+ const result=prior<0?'제작 성공':improved?'품질 상승':'품질 상승 실패'
+ const note=!selected?'제작 탭에 보관했어요.':equipped?'장착 중인 장비에 적용했어요.':'공방에 보관했어요.'
+ show(`<section class="forgeResult ${improved?'won':'miss'}" style="--hue:${qualities[best][2]};--flare:${improved?qualities[q][2]:'#ff8262'}">
+ <div class="forgeStage" aria-hidden="true">${forgeArt(i,improved?q:0)}<canvas></canvas></div>
+ <div class="forgeInfo" role="status">
+ <h2>${result}</h2>
+ <div class="forgeItem">${qualityName(best)} ${craftedName(i,rank)}</div>
+ <strong>${optionName(i)} ${prior>=0&&improved?'+'+qualityPower(i,prior)+' → ':''}+${qualityPower(i,best)}</strong>
+ <p>${improved?note:'이번 결과 · '+qualityName(q)+'<br>재료를 소모하고 기존 '+qualityName(best)+' 장비를 유지했어요.'}</p>
+ </div></section>
  ${!selected?`<button onclick="inspectPlan(${i},${rank})">등급 비교</button>`:equipped?'':'<button onclick="equip('+i+')">바로 장착</button>'}
  ${qualityAt(i,rank)<4?`<button onclick="inspectPlan(${i},${rank})">재제작 확인</button>`:''}`)
+ animateForge(modal.querySelector('.forgeStage'),improved,q)
  modal.scrollTop=0
 }
 const roll=()=>Math.random()

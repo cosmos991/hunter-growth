@@ -126,8 +126,39 @@
 .odds{display:flex;gap:4px}
 .odds>div{flex:1;background:linear-gradient(color-mix(in srgb,var(--hue) 15%,transparent),#091329);border-top:2px solid var(--hue);padding:7px 0;display:grid;text-align:center;font-size:13px}
 .odds b{color:var(--hue)}
-.revealQuality{padding:18px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--hue) 24%,transparent),transparent 75%)}
-.revealQuality b{display:block;font-size:30px;letter-spacing:.16em;text-shadow:0 0 18px color-mix(in srgb,var(--hue) 60%,transparent)}
 .items span b{font-size:11px}
-@media(prefers-reduced-motion:no-preference){.revealQuality b{animation:shineIn .55s ease-out}}
-@keyframes shineIn{from{opacity:0;transform:scale(1.4);filter:blur(5px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+#modal:has(.forgeResult){text-align:center;background:#091224;padding:0 18px 12px;overflow-x:hidden}
+.forgeStage{position:relative;height:clamp(145px,27dvh,245px);margin:0 -18px;color:var(--flare);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--flare) 25%,transparent),transparent 70%),linear-gradient(transparent 50%,#091224),url(forge.png) center/cover}
+.forgeStage:before,.forgeStage:after,.forgeStage canvas{content:"";position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.forgeStage:before{background:#050d20a8;z-index:-1}
+.forgeStage:after{opacity:0;background:radial-gradient(ellipse at center,white 2%,var(--flare) 12%,transparent 65%);mix-blend-mode:screen}
+.forgeStage svg{height:96%;width:auto;margin-top:1%;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--flare) 65%,transparent))}
+.forgeStage .sigil{opacity:.78}
+.miss .sigil{opacity:.25;stroke-dasharray:9 12}
+.miss .forgedMetal{color:var(--hue)}
+.forgeInfo h2{font-size:14px;color:var(--flare);letter-spacing:.22em;margin:4px 0}
+.forgeItem{font-size:21px;font-weight:750;line-height:1.45}
+.forgeItem b{text-shadow:0 0 16px color-mix(in srgb,var(--hue) 60%,transparent)}
+.forgeInfo strong{color:var(--hue);font-size:14px}
+.forgeInfo p{font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ .forgeStage:after{animation:forgeFlash .44s .53s ease-out}
+ .forgeStage .sigil{animation:forgeWind .55s ease-in backwards,forgeOrbit 34s .55s linear infinite}
+ .miss .sigil{animation:forgeWind .55s ease-in backwards,forgeBreak .6s .55s ease-out}
+ .miss .forgeStage{animation:forgeKick .34s .55s}
+ .forgedMetal{animation:forgeStrike .57s ease-in backwards,forgeGlow .64s .57s ease-out}
+ .forgeInfo{animation:forgeText .36s .72s backwards}
+ .forgeResult~button{animation:forgeText .26s .88s backwards}
+}
+@keyframes forgeWind{from{opacity:0;transform:rotate(-110deg) scale(1.4)}to{transform:scale(.48)}}
+@keyframes forgeOrbit{to{transform:rotate(360deg)}}
+@keyframes forgeBreak{from{opacity:1;transform:scale(.5)}65%{opacity:0;transform:scale(1.4)}}
+@keyframes forgeFlash{0%{opacity:0;transform:scale(.1)}15%{opacity:.94;transform:scale(1.2,.45)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes forgeStrike{0%,52%{opacity:0;transform:translateY(-105px) scale(1.6)}100%{filter:brightness(4)}}
+@keyframes forgeGlow{from{filter:brightness(4);transform:scale(.8)}35%{transform:scale(1.1)}}
+@keyframes forgeKick{15%,55%{transform:translate(-5px,3px)}35%,70%{transform:translate(4px,-2px)}}
+@keyframes forgeText{from{visibility:hidden;opacity:0;transform:translateY(9px)}}
+@media(prefers-reduced-motion:no-preference){
+ .forgeStar{transform-origin:42px -46px;animation:forgeSpark 2.4s .85s ease-in-out backwards infinite}
+}
+@keyframes forgeSpark{0%,55%,100%{transform:scale(0);opacity:0}23%{transform:scale(1.25) rotate(90deg);opacity:1}}
