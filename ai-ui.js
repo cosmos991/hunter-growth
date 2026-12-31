@@ -5,6 +5,7 @@ const providers={
 }
 const prefs=JSON.parse(localStorage.riftAI||'null')||{provider:'gemini',models:{},use:{missions:0,chat:0,world:1,event:1}}
 prefs.use.companion??=0
+prefs.overrides??={}
 const roles={companion:'동료 생성',missions:'임무 생성',chat:'대화',world:'세계관',event:'인트로'}
 const aiErrors={missing:'API 키를 먼저 저장해 주세요.',invalid:'키 또는 모델 설정을 확인하세요.',denied:'API 사용 권한을 확인하세요.',key:'API 키를 확인하세요.',model:'모델 ID 또는 이용 권한을 확인하세요.',quota:'사용 한도나 요청 빈도를 확인하세요.',config:'서버 설정을 확인하세요.',generation:'응답을 받지 못했어요. 다시 시도하세요.'}
 const modelPair=p=>prefs.models[p]||providers[p].slice(1,3)
@@ -24,68 +25,140 @@ async function aiCall(action,provider,params={}){
 }
 function askAI(action,params){
  const p=prefs.provider
- return aiCall(action,p,{...params,model:modelPair(p)[prefs.use[action]]})
+ return aiCall(action,p,{...params,model:prefs.overrides[p]?.[action]||modelPair(p)[prefs.use[action]]})
 }
 function aiSettings(){
  show(`<section class="ai"><div class="row"><h3>AI 설정</h3><button id="usageLink" onclick="usagePanel()">사용량 기록 〉</button></div>
  <label>제공자<select id="vendor">${Object.keys(providers).map(p=>`<option value="${p}" ${p===prefs.provider?'selected':''}>${providers[p][0]}</option>`).join('')}</select></label>
  <label>API 키<a id="issue" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
  <input id="credential" type="password" autocomplete="off" maxlength="768" placeholder="API 키 입력"></label>
- <button id="catalog">사용 가능한 모델 불러오기</button><datalist id="models"></datalist><div class="modelrow">${['기본','고급'].map((title,i)=>`<label>${title} 모델 ID<input id="model${i}" list="models" spellcheck="false" maxlength="90"></label>`).join('')}</div>
- <div class="routes">${Object.entries(roles).map(([role,title])=>`<label>${title}<select data-role="${role}"><option value="0">기본</option><option value="1" ${prefs.use[role]?'selected':''}>고급</option></select></label>`).join('')}</div>
+ <button id="catalog">사용 가능한 모델 불러오기</button>
+ <output id="catalogInfo" role="status"></output><button id="refreshModels" hidden>목록 새로고침</button>
+ <div class="modelrow">${['기본','고급'].map((title,i)=>`<label>${title} 모델 ID<input id="model${i}" autocapitalize="none" spellcheck="false" maxlength="200"></label>`).join('')}</div>
+ <small>목록에서 선택하거나 모델 ID를 직접 입력하세요. 고급 모델은 요금이 더 높을 수 있어요.</small>
+ <div class="routes">${Object.entries(roles).map(([role,title])=>`<div><label>${title}<select data-role="${role}"><option value="0">기본</option><option value="1">고급</option><option value="2">직접 지정</option></select></label>
+ <input hidden id="custom-${role}" aria-label="${title} 모델 ID" placeholder="모델 ID" autocapitalize="none" spellcheck="false" maxlength="200"></div>`).join('')}</div>
  <label class="remember"><input id="keepAI" type="checkbox"> 이 기기에서 장기 보관</label>
- <small>모든 이야기가 이 브라우저의 암호화된 키를 공유해요. 기본 30일, 장기 보관은 1년이며 저장된 키 사용 시 갱신돼요. 공용 기기에서는 장기 보관을 피하세요. 연결 테스트는 기본·고급 모델을 각각 호출하며 API 요금이 발생할 수 있어요.</small>
+ <small>모든 이야기가 이 브라우저의 암호화된 키를 공유해요. 기본 30일, 장기 보관은 1년이며 저장된 키 사용 시 갱신돼요. 공용 기기에서는 장기 보관을 피하세요. 연결 테스트는 기본·고급·직접 지정한 모델을 중복 없이 각각 호출하며 API 요금이 발생할 수 있어요.</small>
  <output role="status" id="feedback"></output>
  <div class="pair"><button id="probe">연결 테스트</button><button class="on" id="applyAI">설정 저장</button></div>
  <button id="forget">이 제공자의 키 삭제</button></section>`)
  const root=modal.querySelector('.ai'),el=id=>root.querySelector('#'+id)
  const vendor=el('vendor'),key=el('credential'),status=el('feedback')
  const models=[el('model0'),el('model1')]
+ const routes=[...root.querySelectorAll('[data-role]')]
+ const custom=s=>el('custom-'+s.dataset.role)
+ const tier=s=>prefs.use[s.dataset.role]===1?1:0
+ let catalog
+ function updateRoute(s){
+  custom(s).hidden=s.value!=='2'
+  if(!custom(s).hidden&&!custom(s).value)custom(s).value=models[tier(s)].value
+ }
+ routes.forEach(s=>s.onchange=()=>updateRoute(s))
+ function showCatalog(){
+  const panel=document.createElement('dialog')
+  panel.id='modelPicker'
+  panel.setAttribute('aria-label','모델 선택')
+  panel.innerHTML=`<div class="row"><h3>${providers[vendor.value][0]} 모델</h3><button>닫기</button></div>
+   <label>적용할 곳<select id="targetModel">${['기본 모델','고급 모델',...Object.values(roles)].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')}</select></label>
+   <input type="search" aria-label="모델 검색" placeholder="모델 검색 · Pro, Opus, GPT…" autocapitalize="none">
+   <div class="pair"><button data-list="models">텍스트 후보</button><button data-list="all">전체 목록</button></div>
+   <small role="status"></small><div class="results"></div>
+   <small>목록에 있어도 모델별 권한과 API 지원 범위가 달라요. 이미지·음성 전용 모델은 게임에서 사용할 수 없어요.</small>`
+  const get=s=>panel.querySelector(s)
+  const search=get('input'),target=get('select'),results=get('.results')
+  target.value='1'
+  let mode=catalog.models.length?'models':'all'
+  function draw(){
+   const i=Number(target.value)
+   const current=i<2?models[i].value:routes[i-2].value==='2'?custom(routes[i-2]).value:models[Number(routes[i-2].value)].value
+   const list=(catalog[mode]||catalog.models).filter(id=>id.toLowerCase().includes(search.value.trim().toLowerCase()))
+   get('[role=status]').textContent=(catalog.partial?'일부만 조회됨 · ':'')+list.length+'개 · 선택 후 설정을 저장하세요.'
+   panel.querySelectorAll('[data-list]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.list===mode))
+   results.replaceChildren(...list.map(id=>{
+    const btn=document.createElement('button')
+    btn.textContent=id
+    btn.setAttribute('aria-pressed',id===current)
+    btn.onclick=()=>{
+     if(i<2)models[i].value=id
+     else{
+      const route=routes[i-2]
+      route.value='2';custom(route).value=id;updateRoute(route)
+     }
+     panel.close()
+     el('catalogInfo').textContent=target.selectedOptions[0].textContent+' · '+id+' 선택됨. 설정 저장을 눌러 주세요.'
+    }
+    return btn
+   }))
+   results.scrollTop=0
+  }
+  get('button').onclick=()=>panel.close()
+  panel.onclose=()=>panel.remove()
+  panel.querySelectorAll('[data-list]').forEach(btn=>btn.onclick=()=>{mode=btn.dataset.list;draw()})
+  search.oninput=target.onchange=draw
+  document.body.append(panel);draw();panel.showModal()
+ }
  const msg=s=>status.textContent=s
  function saved(ok){key.placeholder=ok?'저장됨 · 변경할 때만 입력':'API 키 입력';el('forget').disabled=!ok}
  async function load(){
   const p=vendor.value
-  el('keepAI').checked=false;key.value='';el('models').replaceChildren();saved(false);msg('')
+  el('keepAI').checked=false;key.value='';resetCatalog();saved(false);msg('')
   el('issue').href=providers[p][3]
   models.forEach((v,i)=>v.value=modelPair(p)[i])
+  for(const s of routes){
+   custom(s).value=prefs.overrides[p]?.[s.dataset.role]||''
+   s.value=custom(s).value?'2':String(tier(s));updateRoute(s)
+  }
   try{const r=await aiCall('status',p);if(vendor.value===p){saved(r.saved);el('keepAI').checked=!!r.keep}}
   catch{if(vendor.value===p)msg('서버 연결을 확인해 주세요.')}
  }
  vendor.onchange=load;load()
  async function run(action){
   const p=vendor.value,ids=models.map(v=>v.value.trim()),params=key.value.trim()?{key:key.value.trim()}:{}
-  if(['test','save'].includes(action)&&ids.some(id=>!/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,89}$/.test(id)))return msg('모델 ID를 확인해 주세요.')
+  const overrides=Object.fromEntries(routes.filter(s=>s.value==='2').map(s=>[s.dataset.role,custom(s).value.trim()]))
+  const selected=[...new Set([...ids,...Object.values(overrides)])]
+  if(['test','save'].includes(action)&&selected.some(id=>!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{1,199}$/.test(id)))return msg('모델 ID를 확인해 주세요.')
   const fields=root.querySelectorAll('button,input,select')
   fields.forEach(v=>v.disabled=true)
   let connected=key.placeholder.startsWith('저장됨')
   try{
    if(action==='models'){
-    msg('모델 조회 중…')
-    const result=await aiCall(action,p,params)
-    el('models').replaceChildren(...result.models.map(id=>new Option(id,id)))
-    msg(result.models.length?'모델 ID 입력란을 비우면 목록에서 선택할 수 있어요.':'모델 목록이 비어 있어요.')
+    el('catalogInfo').textContent='모델 조회 중…'
+    catalog=await aiCall(action,p,params)
+    if(!root.isConnected||!modal.open)return
+    el('catalogInfo').textContent=(catalog.partial?'일부만 조회됨 · ':'')+(catalog.all||catalog.models).length+'개 조회'
+    el('catalog').textContent='모델 목록 열기';el('refreshModels').hidden=false
+    showCatalog()
    }else if(action==='test'){
-    for(const [i,model] of [...new Set(ids)].entries()){
-     msg((i?'고급':'기본')+' 모델 테스트 중…')
-     try{await aiCall(action,p,{...params,model})}
-     catch(err){return msg((i?'고급':'기본')+' 모델 · '+(Object.values(aiErrors).includes(err.message)?err.message:'연결 실패'))}
+    const checks=[]
+    for(const model of selected){
+     if(!root.isConnected||!modal.open)return
+     msg(model+' 테스트 중…')
+     try{await aiCall(action,p,{...params,model});checks.push(model+' · 연결 성공')}
+     catch(err){checks.push(model+' · '+(Object.values(aiErrors).includes(err.message)?err.message:'연결 실패'))}
     }
-    msg('연결 성공 · 적용하려면 설정을 저장하세요.')
+    msg(checks.join('\n')+'\n적용하려면 설정을 저장하세요.')
    }else{
     msg('처리 중…')
     connected=(await aiCall(action,p,action==='save'?{...params,keep:el('keepAI').checked}:{})).saved
     key.value=''
     if(action==='save'){
      prefs.provider=p;prefs.models[p]=ids
-     root.querySelectorAll('[data-role]').forEach(s=>prefs.use[s.dataset.role]=Number(s.value))
+     prefs.overrides[p]=overrides
+     routes.forEach(s=>{if(s.value!=='2')prefs.use[s.dataset.role]=Number(s.value)})
      localStorage.riftAI=JSON.stringify(prefs)
      msg(providers[p][0]+' 설정 저장 완료')
-    }else msg('키를 삭제했어요.')
+    }else{resetCatalog();msg('키를 삭제했어요.')}
    }
-  }catch(err){msg((Object.values(aiErrors).includes(err.message)?err.message:'')||'연결 실패 · 다시 시도하세요.')}
+  }catch(err){if(action==='models')el('catalogInfo').textContent=err.message;msg((Object.values(aiErrors).includes(err.message)?err.message:'')||'연결 실패 · 다시 시도하세요.')}
   finally{fields.forEach(v=>v.disabled=false);saved(connected)}
  }
- el('catalog').onclick=()=>run('models')
+ function resetCatalog(){
+  catalog=null;el('refreshModels').hidden=true;el('catalog').textContent='사용 가능한 모델 불러오기';el('catalogInfo').textContent=''
+ }
+ el('refreshModels').onclick=()=>run('models')
+ key.oninput=resetCatalog
+ el('catalog').onclick=()=>catalog?showCatalog():run('models')
  el('probe').onclick=()=>run('test')
  el('applyAI').onclick=()=>run('save')
  el('forget').onclick=()=>run('delete')

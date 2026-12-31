@@ -33,3 +33,25 @@
 #usagePanel>small{display:block;margin-top:14px;line-height:1.6}
 .ai .remember{display:flex;align-items:center;gap:8px}
 .ai #keepAI{width:18px;height:18px;margin:0;accent-color:#7df5da}
+/* Keep text controls large enough to avoid focus zoom without blocking pinch zoom. */
+body input:not([type=checkbox]),body select,body textarea,.ai input,.ai select{font-size:16px}
+.ai,.ai>* , .modelrow label,.routes>div{min-width:0}
+.ai .routes{grid-template-columns:1fr;gap:9px}
+.ai .routes select{width:55%;padding:5px 8px}
+.ai .routes label{font-size:14px}
+.ai output{overflow-wrap:anywhere}
+#modelPicker{padding:15px}
+#modelPicker[open]{display:flex;flex-direction:column;gap:10px;height:min(88dvh,730px)}
+#modelPicker h3,#modelPicker button,#modelPicker input{margin:0}
+#modelPicker .row button{width:auto;padding:8px 14px}
+#modelPicker [aria-pressed=true]{background:#114252;border-color:#5ce7dd;color:#a4fff3}
+#modelPicker small{line-height:1.5;color:#b7d4e8}
+#modelPicker .results{overflow:auto;overscroll-behavior:contain;min-height:65px;flex:1}
+#modelPicker .results button{display:block;overflow-wrap:anywhere;text-align:left;padding:12px;margin-bottom:5px}
+#modelPicker .pair{display:flex;gap:6px}
+#modelPicker .pair button{font-size:13px}
+@media(max-height:520px){
+ #modelPicker[open]{height:96dvh;max-height:96dvh;gap:4px;padding:8px}
+ #modelPicker small:last-child{display:none}
+}
+.ai #feedback{white-space:pre-line}.ai #refreshModels{font-size:13px;color:#9eefff;padding:7px}

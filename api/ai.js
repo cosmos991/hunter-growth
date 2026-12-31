@@ -32,8 +32,8 @@ function tokens(provider,result){
   total=u.totalTokenCount
   output=total!=null?total-input:u.candidatesTokenCount+(u.thoughtsTokenCount??0)
  }else if(provider==='openai'){
-  input=u.prompt_tokens
-  output=u.completion_tokens
+  input=u.prompt_tokens??u.input_tokens
+  output=u.completion_tokens??u.output_tokens
   total=u.total_tokens
  }else{
   input=u.input_tokens+(u.cache_creation_input_tokens??0)+(u.cache_read_input_tokens??0)
@@ -51,9 +51,14 @@ async function generate(provider,key,model,prompt,limit,json){
   headers['x-goog-api-key']=key
   body={contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:limit,...(json?{responseMimeType:'application/json'}:{})}}
  }else if(provider==='openai'){
-  url='https://api.openai.com/v1/chat/completions'
   headers.authorization='Bearer '+key
-  body={model,messages,max_completion_tokens:limit,...(json?{response_format:{type:'json_object'}}:{})}
+  if(/^(gpt-[5-9]|o[13]-pro|codex-)/.test(model)){
+   url='https://api.openai.com/v1/responses'
+   body={model,input:prompt,store:false,max_output_tokens:limit}
+  }else{
+   url='https://api.openai.com/v1/chat/completions'
+   body={model,messages,max_completion_tokens:limit,...(json?{response_format:{type:'json_object'}}:{})}
+  }
  }else{
   url='https://api.anthropic.com/v1/messages'
   headers['x-api-key']=key
@@ -64,7 +69,7 @@ async function generate(provider,key,model,prompt,limit,json){
  if(!response.ok)throw Object.assign(Error(),{status:response.status})
  const result=await response.json()
  const text=provider==='gemini'?result.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join(''):
- provider==='openai'?result.choices?.[0]?.message?.content:result.content?.find(p=>p.type==='text')?.text
+ provider==='openai'?(result.choices?.[0]?.message?.content??result.output?.flatMap(item=>item.content||[]).filter(part=>part.type==='output_text').map(part=>part.text).join('')):result.content?.find(p=>p.type==='text')?.text
  return {text:text?.trim(),usage:tokens(provider,result)}
 }
 const prompts={
@@ -102,17 +107,35 @@ module.exports=async(req,res)=>{
   const [url,headers]={
    gemini:['https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',{'x-goog-api-key':key}],
    openai:['https://api.openai.com/v1/models',{Authorization:'Bearer '+key}],
-   claude:['https://api.anthropic.com/v1/models',{'x-api-key':key,'anthropic-version':'2023-06-01'}]
+   claude:['https://api.anthropic.com/v1/models?limit=100',{'x-api-key':key,'anthropic-version':'2023-06-01'}]
   }[provider]
+  const all=new Set(),text=new Set(),seen=new Set()
+  const signal=AbortSignal.timeout(20000)
+  const catalog=partial=>res.json({models:[...text].sort(),all:[...all].sort(),partial})
   try{
-   const response=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(10000)})
-   if(!response.ok)return fail(502,response.status===429?'quota':'denied')
-   const result=await response.json()
-   const models=provider==='gemini'?result.models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/','')):result.data.map(m=>m.id)
-   return res.json({models:models.filter(m=>/^(gemini-|gpt-|claude-|o[134])/.test(m)&&!/audio|image|tts|transcri|realtime|embedding|live-|search/.test(m)).sort()})
-  }catch{return fail(502,'generation')}
+   const page=new URL(url)
+   while(true){
+    const response=await fetch(page.href,{headers,redirect:'error',signal})
+    if(!response.ok)return all.size?catalog(true):fail(502,({401:'key',429:'quota'})[response.status]||'denied')
+    const result=await response.json()
+    for(const item of (provider==='gemini'?result.models:result.data)||[]){
+     const id=provider==='gemini'?item.name.replace(/^models\//,''):item.id
+     if(!id)continue
+     all.add(id)
+     if(provider==='gemini'&&!item.supportedGenerationMethods?.includes('generateContent'))continue
+     if(!/audio|image|tts|transcri|realtime|embedding|live-|search|moderation|whisper|dall-e|sora|video|davinci|babbage/i.test(id))text.add(id)
+    }
+    if(provider!=='gemini'&&!result.has_more)break
+    const cursor=provider==='gemini'?result.nextPageToken:result.last_id
+    if(!cursor)return catalog(!!result.has_more)
+    if(seen.has(cursor))return catalog(true)
+    seen.add(cursor)
+    page.searchParams.set(provider==='gemini'?'pageToken':'after_id',cursor)
+   }
+   return catalog(false)
+  }catch{return all.size?catalog(true):fail(502,'generation')}
  }
- if(typeof model!=='string'||!(/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,89}$/).test(model))return fail(400,'model')
+ if(typeof model!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{1,199}$/.test(model))return fail(400,'model')
  const missions=action==='missions'
  if(!missions&&!Object.hasOwn(prompts,action))return fail(400,'action')
  if(!data.key&&record?.keep&&record.expires-Date.now()<364*86400000)remember(key,true)
