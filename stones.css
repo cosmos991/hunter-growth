@@ -19,3 +19,5 @@
  .spark .crystal{animation:facetShine .58s ease-out}
  @keyframes facetShine{from{transform:scale(.6) rotate(-30deg);filter:brightness(3)}55%{transform:scale(1.16) rotate(6deg);filter:drop-shadow(0 0 14px currentColor)}}
 }
+.facetOdds+.facetOdds{border-top:1px solid #203750;margin-top:6px;padding-top:6px}
+.facetOdds small{font-size:11px;overflow-wrap:anywhere}

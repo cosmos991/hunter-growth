@@ -30,14 +30,21 @@ function stoneStats(el=gear.socket){
  }
  return totals
 }
-function rollFacet(gem,index){
- const choices=facetMax(gem.rank).flatMap((max,type)=>{
+const highRollChance=rank=>18+rank*2
+function facetChoices(gem,index){
+ return facetMax(gem.rank).flatMap((max,type)=>{
   if(gem.facets.some((slot,j)=>j!==index&&slot.type===type))return []
   const values=Array.from({length:max},(_,n)=>n+1).filter(value=>gem.facets[index]?.type!==type||gem.facets[index].value!==value)
-  return values.length?[{type,values}]:[]
+  return values.length?[{type,values,high:values.length===1?100:highRollChance(gem.rank)}]:[]
  })
- const {type,values}=choices[Math.floor(Math.random()*choices.length)]
- return {type,value:values[Math.floor(Math.random()*values.length)]}
+}
+function rollFacet(gem,index){
+ const choices=facetChoices(gem,index)
+ const {type,values,high}=choices[Math.floor(Math.random()*choices.length)]
+ // Reserve the last interval for the highest eligible value. Split the remainder evenly.
+ const ticket=Math.random()*100
+ const position=ticket>=100-high?values.length-1:Math.floor(ticket*(values.length-1)/(100-high))
+ return {type,value:values[position]}
 }
 function fusionCost(rank){return rank===0?2:2**rank}
 function fuseStone(el,rank){

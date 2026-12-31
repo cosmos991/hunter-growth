@@ -66,3 +66,29 @@ test('socket stacks with relic, switching and removal reverse stat bonuses',()=>
  assert.deepEqual(stoneStats(),[0,0,0,0,0])
  assert.equal(gear.relic,0)
 `))
+test('preview excludes duplicate types and the exact line being replaced at every rank',()=>run(`
+ for(let rank=0;rank<=6;rank++){
+  const gem={rank,facets:[{type:0,value:1},{type:3,value:1}]}
+  const options=facetChoices(gem,0)
+  assert.ok(options.every(o=>o.type!==3))
+  assert.ok(!options.find(o=>o.type===0).values.includes(1))
+  assert.deepEqual(options.find(o=>o.type===4).values,[1])
+ }
+`))
+test('highest eligible value gets 18 to 30 percent, with fixed single choices',()=>run(`
+ for(let rank=0;rank<=6;rank++){
+  const gem={rank,facets:[]}
+  const maximum=facetMax(rank)[3]
+  let high=0
+  for(let tick=0;tick<100;tick++){
+   const rolls=[.65,(tick+.5)/100]
+   Math.random=()=>rolls.shift()
+   const result=rollFacet(gem,0)
+   assert.equal(result.type,3)
+   if(result.value===maximum)high++
+  }
+  assert.equal(high,18+rank*2)
+  Math.random=()=>.99
+  assert.equal(rollFacet(gem,0).value,1)
+ }
+`))
