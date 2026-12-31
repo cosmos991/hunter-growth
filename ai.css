@@ -16,3 +16,18 @@
 .ai #forget{color:#ffa8b5;background:none}
 #flow .draft{color:#7eeeff}
 @media(max-width:370px){.routes{grid-template-columns:1fr}.ai .pair button{font-size:13px;padding:8px}}
+#usageLink,#usagePanel .row button{width:auto;font-size:13px;color:#82f3ec;padding:7px 12px}
+#usagePanel{padding:16px;font-size:14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#usagePanel h3,#usagePanel button{margin:0}
+#usagePanel .ranges{display:flex;gap:5px;margin:15px 0 10px}
+#usagePanel .ranges button{font-size:13px;padding:9px 4px}
+#usagePanel [aria-pressed=true]{color:#93ffff;border-color:#53d9ed;background:#0f3949}
+#usagePanel section{border-radius:12px;padding:13px 16px;background:linear-gradient(120deg,#164457,#102340);border:1px solid #26637a}
+#usagePanel strong{display:block;color:#89fbe8;font-size:30px;line-height:1.25;margin:2px 0 6px}
+#usagePanel small{font-size:12px;color:#aec6dd}
+#usagePanel h4{margin:18px 0 8px;color:#a6e8ff}
+#usagePanel .meter>div+div{background:#253955;height:4px;border-radius:2px;margin:4px 0 11px}
+#usagePanel i{display:block;height:100%;background:linear-gradient(90deg,#58aaf3,#60edd5);border-radius:2px}
+#usagePanel article{border-top:1px solid #2a4159;padding:9px 0;font-size:13px}
+#usagePanel em{color:#ff9e9e;font-style:normal}
+#usagePanel>small{display:block;margin-top:14px;line-height:1.6}

@@ -38,3 +38,24 @@ test('separate encrypted credentials and route requests',async t=>{
  }
  assert.equal((await call({action:'status',provider:'gemini'},{},'https://other.example')).code,403)
 })
+test('provider token totals include reasoning and cache tokens once, even for invalid mission JSON',async t=>{
+ for(const [provider,values] of [
+  ['gemini',{usageMetadata:{promptTokenCount:100,candidatesTokenCount:20,thoughtsTokenCount:10,totalTokenCount:130},candidates:[{content:{parts:[{text:'ok'}]}}]}],
+  ['openai',{usage:{prompt_tokens:100,completion_tokens:30,total_tokens:130},choices:[{message:{content:'ok'}}]}],
+  ['claude',{usage:{input_tokens:70,cache_read_input_tokens:20,cache_creation_input_tokens:10,output_tokens:30},content:[{type:'text',text:'ok'}]}]
+ ]){
+  t.mock.method(global,'fetch',async()=>Response.json(values))
+  for(const action of ['chat','test','world','event','missions']){
+   const res=await call({provider,model:'test-model',key,action})
+   assert.deepEqual(res.body.usage,{input:100,output:30,total:130})
+   if(action==='missions')assert.equal(res.code,502)
+  }
+  t.mock.restoreAll()
+ }
+})
+test('generation attempts without token metadata stay unknown',async t=>{
+ t.mock.method(global,'fetch',async()=>Response.json({choices:[{message:{content:'ok'}}]}))
+ const body={provider:'openai',model:'test-model',key,action:'chat'}
+ assert.equal((await call(body)).body.usage,null)
+ assert.equal((await call({...body,key:undefined})).body.usage,undefined)
+})

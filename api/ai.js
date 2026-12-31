@@ -22,6 +22,26 @@ function missionPrompt(data){
  const clears=Math.min(999,Math.max(0,parseInt(data.clears)||0))
  return `한국 헌터 RPG의 게이트 임무 5개를 JSON으로 생성. 배경: ${context}, 공략 횟수: ${clears}. 헌터 등급 ${"FEDCBAS"[Number(data.hunter)]||"F"}. 전부 3구역 토벌. 각자 다른 장소와 특색 있는 한글 이름 12자 이내. 형식 {"missions":[{"name":"정적의 승강장","location":"지하철 3번 출구","rank":0,"risk":1,"potential":3,"monsters":[2,0,1],"elements":[1,3,0],"penalty":2,"secret":1}]}. 반드시 5개. rank는 순서대로 0,0,1,1,2. risk는 rank+1 또는 rank+2. potential은 risk보다 크고 최대 5. monsters는 늑대0 골렘1 박쥐2 전갈3 슬라임4 독거미5 고블린6 해골기사7 오크8 리치9 우두귀10 흑룡11 중 서로 다른 3개 번호(마지막 보스), elements도 화염0 서리1 암흑2 뇌전3 중 서로 다른 3개 번호. penalty는 회복억제1 기력저하2 마력누출3 중 하나, secret은 보상 속성 번호 0~3. 한국어 JSON만 출력.`
 }
+// Count cached and reasoning tokens once, following each provider's totals.
+function tokens(provider,result){
+ const u=result.usageMetadata||result.usage
+ if(!u)return null
+ let input,output,total
+ if(provider==='gemini'){
+  input=u.promptTokenCount
+  total=u.totalTokenCount
+  output=total!=null?total-input:u.candidatesTokenCount+(u.thoughtsTokenCount??0)
+ }else if(provider==='openai'){
+  input=u.prompt_tokens
+  output=u.completion_tokens
+  total=u.total_tokens
+ }else{
+  input=u.input_tokens+(u.cache_creation_input_tokens??0)+(u.cache_read_input_tokens??0)
+  output=u.output_tokens
+ }
+ total??=input+output
+ return [input,output,total].every(n=>Number.isSafeInteger(n)&&n>=0)?{input,output,total}:null
+}
 async function generate(provider,key,model,prompt,limit,json){
  let url,body
  const headers={'content-type':'application/json'}
@@ -45,8 +65,7 @@ async function generate(provider,key,model,prompt,limit,json){
  const result=await response.json()
  const text=provider==='gemini'?result.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join(''):
  provider==='openai'?result.choices?.[0]?.message?.content:result.content?.find(p=>p.type==='text')?.text
- if(!text?.trim())throw Error()
- return text.trim()
+ return {text:text?.trim(),usage:tokens(provider,result)}
 }
 const prompts={
  world:'현대 헌터 게임의 도시에 어울리는 세계관을 한국어 300자 이내로 써줘. 설정 초안을 존중하고 제목 없이 본문만.',
@@ -93,14 +112,18 @@ module.exports=async(req,res)=>{
  const missions=action==='missions'
  if(!missions&&!Object.hasOwn(prompts,action))return fail(400,'action')
  const prompt=missions?missionPrompt(data):prompts[action]+'\n'+String(data.input||'').slice(0,3500)
+ let usage=null
  try{
-  const text=await generate(provider,key,model,prompt,action==='test'?1024:missions?4096:2600,missions)
+  const generated=await generate(provider,key,model,prompt,action==='test'?1024:missions?4096:2600,missions)
+  usage=generated.usage
+  const text=generated.text
+  if(!text)throw Error()
   if(missions){
    const obj=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))
-   return res.json({missions:obj.missions})
+   return res.json({missions:obj.missions,usage})
   }
-  return res.json(action==='test'?{ok:true}:{text:text.slice(0,1500)})
+  return res.json(action==='test'?{ok:true,usage}:{text:text.slice(0,1500),usage})
  }catch(err){
-  return fail(502,({400:'invalid',401:'key',403:'denied',404:'model',429:'quota'})[err.status]||'generation')
+  return res.status(502).json({usage,error:({400:'invalid',401:'key',403:'denied',404:'model',429:'quota'})[err.status]||'generation'})
  }
 }

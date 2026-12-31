@@ -8,17 +8,25 @@ const roles={missions:'임무 생성',chat:'대화',world:'세계관',event:'인
 const aiErrors={missing:'API 키를 먼저 저장해 주세요.',invalid:'키 또는 모델 설정을 확인하세요.',denied:'API 사용 권한을 확인하세요.',key:'API 키를 확인하세요.',model:'모델 ID 또는 이용 권한을 확인하세요.',quota:'사용 한도나 요청 빈도를 확인하세요.',config:'서버 설정을 확인하세요.',generation:'응답을 받지 못했어요. 다시 시도하세요.'}
 const modelPair=p=>prefs.models[p]||providers[p].slice(1,3)
 async function aiCall(action,provider,params={}){
- const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,provider,...params}),signal:AbortSignal.timeout(29000)})
- const result=await response.json()
- if(!response.ok)throw Error(aiErrors[result.error]||'AI 연결 실패')
- return result
+ let result,ok=false
+ try{
+  const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,provider,...params}),signal:AbortSignal.timeout(29000)})
+  result=await response.json()
+  ok=response.ok
+  if(!response.ok)throw Error(aiErrors[result.error]||'AI 연결 실패')
+  return result
+ }finally{
+  if((Object.hasOwn(roles,action)||action==='test')&&(!result||Object.hasOwn(result,'usage')||ok)){
+   recordUsage(action,provider,params.model,ok,result?.usage)
+  }
+ }
 }
 function askAI(action,params){
  const p=prefs.provider
  return aiCall(action,p,{...params,model:modelPair(p)[prefs.use[action]]})
 }
 function aiSettings(){
- show(`<section class="ai"><h3>AI 설정</h3>
+ show(`<section class="ai"><div class="row"><h3>AI 설정</h3><button id="usageLink" onclick="usagePanel()">사용량 기록 〉</button></div>
  <label>제공자<select id="vendor">${Object.keys(providers).map(p=>`<option value="${p}" ${p===prefs.provider?'selected':''}>${providers[p][0]}</option>`).join('')}</select></label>
  <label>API 키<a id="issue" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
  <input id="credential" type="password" autocomplete="off" maxlength="768" placeholder="API 키 입력"></label>
@@ -98,4 +106,71 @@ async function draftAI(action,button){
   }
  }catch(err){if(button.isConnected)show('<p>'+esc(err.message)+'</p><button onclick="aiSettings()">AI 설정</button>')}
  finally{button.disabled=false;button.textContent=original}
+}
+
+const usageLabels={...roles,test:'연결 테스트'}
+let usageWriteFailed=false
+function usageHistory(){
+ try{
+  const rows=JSON.parse(localStorage.riftUsage||'[]')
+  return Array.isArray(rows)?rows:[]
+ }catch{return []}
+}
+function recordUsage(action,provider,model,ok,usage){
+ // Never persist credentials, prompts or generated content here.
+ const counts=usage?{input:usage.input,output:usage.output,total:usage.total}:null
+ const entry={at:Date.now(),action,provider,model,ok,counts}
+ try{
+  localStorage.riftUsage=JSON.stringify([entry,...usageHistory().slice(0,999)])
+ }catch{usageWriteFailed=true}
+ document.getElementById('usagePanel')?.dispatchEvent(new Event('refresh'))
+}
+function usagePanel(){
+ const panel=document.createElement('dialog')
+ panel.id='usagePanel'
+ panel.setAttribute('aria-label','AI 사용량 기록')
+ panel.innerHTML=`<div class="row"><h3>AI 사용량 기록</h3><button aria-label="사용량 닫기">닫기</button></div>
+ <div class="ranges"><button data-days="1">오늘</button><button data-days="7">최근 7일</button><button data-days="0">전체</button></div>
+ <div id="usageData"></div>
+ <small>이 브라우저의 최근 1,000건만 보관해요. 제공자가 알려 준 토큰 기준이며 실제 청구액은 제공자에서 확인해 주세요.</small>`
+ document.body.append(panel)
+ panel.onclose=()=>panel.remove()
+ panel.querySelector('button').onclick=()=>panel.close()
+ let days=1,limit=15
+ const fmt=n=>n.toLocaleString('ko-KR')
+ function draw(){
+  const start=new Date()
+  start.setHours(0,0,0,0)
+  start.setDate(start.getDate()-days+1)
+  panel.querySelectorAll('[data-days]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.days)===days))
+  const rows=usageHistory().filter(row=>!days||row.at>=+start)
+  const known=rows.filter(row=>row.counts)
+  const sum=(group,key='total')=>group.reduce((n,row)=>n+(row.counts?.[key]??0),0)
+  const failed=rows.filter(row=>!row.ok).length
+  const total=sum(rows)
+  const tokens=group=>group.some(r=>r.counts)?fmt(sum(group))+' 토큰':'미확인'
+  const stats=Object.entries(usageLabels).map(([id,title])=>{
+   const group=rows.filter(row=>row.action===id)
+   if(!group.length)return ''
+   return `<div class="meter"><div class="row"><span>${title} · ${group.length}회</span><b>${tokens(group)}</b></div><div><i style="width:${100*sum(group)/(total||1)}%"></i></div></div>`
+  }).join('')
+  const details=rows.slice(0,limit).map(row=>{
+   const date=new Date(row.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+   return `<article><div class="row"><b>${esc(usageLabels[row.action])} ${row.ok?'':'<em>실패</em>'}</b><small>${date}</small></div>
+   <small>${esc(providers[row.provider]?.[0])} · ${esc(row.model)}</small>
+   <div>${row.counts?'입력 '+fmt(row.counts.input)+' · 출력 '+fmt(row.counts.output):'토큰 미확인'}</div></article>`
+  }).join('')
+  panel.querySelector('#usageData').innerHTML=`
+   ${usageWriteFailed?'<p>일부 기록을 저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.</p>':''}
+   <section><small>확인된 토큰 합계</small><strong>${known.length||!rows.length?fmt(total):'—'}</strong>
+   ${known.length?'<div>입력 '+fmt(sum(rows,'input'))+'　출력 '+fmt(sum(rows,'output'))+'</div>':''}
+   <small>요청 ${rows.length}회 · 실패 ${failed}회 · 토큰 미확인 ${rows.length-known.length}회</small></section>
+   ${rows.length?'<h4>용도별 사용량</h4>'+stats+'<h4>요청 기록</h4>'+details:'<p>이 기간에 기록된 AI 요청이 없어요.</p>'}
+   ${rows.length>limit?'<button id="moreUsage">이전 기록 더 보기</button>':''}`
+  const more=panel.querySelector('#moreUsage')
+  if(more)more.onclick=()=>{limit+=15;draw()}
+ }
+ panel.querySelectorAll('[data-days]').forEach(btn=>btn.onclick=()=>{days=Number(btn.dataset.days);limit=15;draw()})
+ panel.addEventListener('refresh',draw)
+ draw();panel.showModal()
 }
