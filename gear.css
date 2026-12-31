@@ -52,3 +52,8 @@
 #flow[data-page=hub] article{gap:9px}
 #flow[data-page=hub] figure{height:21svh}
 @media(max-height:760px){#flow[data-page=hub]{gap:9px}#flow[data-page=hub] article{gap:6px}#flow[data-page=hub] figure{height:15svh}}
+.listing{display:flex;gap:10px;align-items:center;text-align:left;font-size:14px;padding:9px}
+.listing .beast{width:44px;flex:none}
+.listing>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.listing small{line-height:1.5}
+#gateName{display:inline-block;max-width:55vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;vertical-align:middle}

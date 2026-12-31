@@ -72,21 +72,18 @@ function gateSummary(){
 function scanGate(){
  const r=report()
  const info=gate().map(({id,el,hp},i)=>`<div class="target">${sprite(id)}<div>${i===2?'보스':(i+1)+'구역'}　${stone(el)} ${beasts[id][0]}<small>${beasts[id].slice(3).join(' / ')}</small></div><small>HP ${hp}</small></div>`).join('')
- show(`<section class="report"><h3>폐쇄된 옥상　·　${grade()}급</h3>
+ show(`<section class="report"><h3>${esc(titleOfGate())}　·　${grade()}급</h3>
  ${riskBars()}
  <p>보스전 5턴부터 ${r.chance?'광폭화 확률 '+r.chance+'% · 발동 시 공격력 +'+surgePower():'광폭화 없음'}</p>
  <strong>몬스터 구성</strong>${info}
  <p>디버프　${penalties[r.penalty]}<br><small>${penaltyDetails[r.penalty]}</small></p>
  <strong>기본 보상</strong><p>처치 시 해당 속성 마석과 가루 각 1개, 보스는 각 2개<br>공략 보너스 · ${gear.drops<3?weaponsByTier[1][gear.drops]:'가루 3개'}${r.rank?' + 가루 '+r.rank+'개':''}</p>
  <strong>숨겨진 보상　?</strong><p>보스전에서 회복약을 쓰지 않고 승리하면 발견합니다.</p></section>
- ${state.job||!battle.hidden?'수주한 게이트의 정보가 고정되었습니다.':'<button onclick="rescan()">다른 균열 탐색</button>'}`)
+ ${state.job||!battle.hidden?'수주한 게이트의 정보가 고정되었습니다.':'<button class="on" onclick="acceptMission()">임무 수주</button><button onclick="listMissions()">목록으로</button>'}`)
  modal.scrollTop=0
 }
-function rescan(){
- if(state.job||!battle.hidden)return
- state.gate=generateGate();persist();page('hub');scanGate()
-}
 function spawn(){
+ document.getElementById('gateName').textContent=titleOfGate()
  const {id,el}=gate()[stage]
  foe.innerHTML=sprite(id)
  foe.className=(stage===2?'boss ':'')+(id===2?'flying':'')

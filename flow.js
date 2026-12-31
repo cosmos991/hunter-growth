@@ -25,13 +25,13 @@ function page(key){
  <div class="pair"><button type="button" onclick="page('world')">이전</button>${next('등록하기')}</div></form>`,
  intro:()=>banner(city+' · 각성의 밤','title.png','50% 45%')+`<i>PROLOGUE</i><p>${esc(s.world)}</p><article><strong>${name}　·　${s.age}세</strong><p>${esc(s.bio)}
 단말이 짧게 진동했다. 판정표 맨 아래, 처음 보는 문장이 떠올랐다.</p>
-<strong>「성장」 사용한 무기의 숙련도가 상승합니다.</strong><p>곧이어 옥상 게이트의 경보가 울렸다. 나는 ${arms[s.arm][0]} 손잡이를 움켜쥐었다.</p></article>
+<strong>「성장」 사용한 무기의 숙련도가 상승합니다.</strong><p>곧이어 인근 게이트의 경보가 울렸다. 나는 ${arms[s.arm][0]} 손잡이를 움켜쥐었다.</p></article>
  <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`,
  hub:()=>banner(places[s.place],['lobby.png','title.png','lobby.png'][s.place],['center','center 34%','left'][s.place])+`
  <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
- <article><i>${s.job?'진행 중':'의뢰 게시판'}　 /　${grade()}급</i><div class="row"><h2>폐쇄된 옥상</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
+ ${s.job?`<article><i>진행 중　 /　${grade()}급</i><div class="row"><h2>${esc(titleOfGate())}</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
  ${gateSummary()}
- <button class="primary" onclick="mission()">${!s.job?(s.place?'협회로 이동':'임무 수주'):s.place===1?'게이트 입장':'게이트 앞으로 이동'}　›</button></article>
+ <button class="primary" onclick="mission()">${s.place===1?'게이트 입장':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="state.place=0;page(&quot;hub&quot;)">협회로 이동</button></article>':board()}
  <strong>자유 행동</strong>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
  <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
@@ -49,7 +49,7 @@ function page(key){
 function travel(){show('<h3>장소 이동</h3>'+places.map((a,j)=>`<button onclick="state.place=${j};page('hub')" ${j===state.place?'disabled':''}>${a}${j===state.place?' · 현재 위치':''}</button>`).join(''))}
 function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}
 function mission(){
- if(!state.job){if(state.place)state.place=0;else state.job=true}
+ if(!state.job)return
  else if(state.place!==1)state.place=1
  else {w=state.arm;return start()}
  page('hub')
@@ -69,9 +69,9 @@ function chat(context){
  if(!q)return
  const active=context==='전투 중'
  const answer=/체력|상태/.test(q)?active?'헌터 '+h+' HP · 적 '+e+' HP':'현재 전투 중이 아닙니다.':
- /위치|어디/.test(q)?state.city+' · '+(active?'폐쇄된 옥상':places[state.place]):
+ /위치|어디/.test(q)?state.city+' · '+(active?titleOfGate():places[state.place]):
  /무기|숙련/.test(q)?arms[active?w:state.arm][0]+' · 사용 '+xp[active?w:state.arm]+'회':
- /임무|게이트|의뢰/.test(q)?active?'옥상 구역 '+(stage+1)+'/3 · '+enemy():state.job?'폐쇄된 옥상 의뢰 진행 중입니다. 게이트 앞에서 입장하세요.':'협회에서 옥상 의뢰를 수주하세요.':
+ /임무|게이트|의뢰/.test(q)?active?titleOfGate()+' 구역 '+(stage+1)+'/3 · '+enemy():state.job?titleOfGate()+' 의뢰 진행 중입니다. 게이트 앞에서 입장하세요.':'협회에서 임무 리스트를 받아 수주하세요.':
  '자동 안내는 임무, 위치, 무기, 체력 질문에 답할 수 있어요.'
  log.push([q,answer]);if(log.length>50)log.shift();persist();input.value='';draw()
  }
