@@ -11,11 +11,14 @@ function initSupport(saved){
  sidekick.setAttribute('aria-label',ally.name)
 }
 function isBlade(c){return c.style?c.style==='blade':/검|방패|기사|전사|탱커|수호/.test(c.role||'')}
+function allyProfile(c){
+ return {blade:isBlade(c),rank:hunterRank(),trust:journal(c).trust}
+}
 function forecast(){
  if(!support)return null
  const [, ,normal,skill]=arms[w]
  const damage=k<2?(k?skillDamage():normal)+stats(w).bonus:0
- return planSupport({...support,blade:isBlade(partner()),turn:t,rank:hunterRank(),
+ return planSupport({...support,...allyProfile(partner()),turn:t,
   enemyHp:e-damage,hit:incoming(intent()[1],k,w),hp:Math.min(100,h+turnHealing()),weakHealing:penalty()===1})
 }
 function drawSupport(plan){
@@ -62,4 +65,12 @@ async function resolveSupport(action){
 function partyTalkButton(after){
  if(!support)return ''
  return `<button onclick="chat('${after?'전투 후':'전투 중'}',partner())">동료 대화 · ${esc(partner().name)}</button>`
+}
+function partyResult(location,won){
+ const ally=partner()
+ if(!ally)return ''
+ const before=supportStats(allyProfile(ally)).synergy
+ const result=rememberGate(ally,location,won)
+ const after=supportStats(allyProfile(ally)).synergy
+ return result+(after>before?'<p><strong>합동 Lv.'+after+' 상승!</strong> 공격 · 보호 · 회복 +1</p>':'')
 }

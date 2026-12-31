@@ -5,14 +5,19 @@ const recruits=[
 function partner(){
  return career.contacts.find(c=>c.id&&c.id===career.partner)
 }
+function allyStatsCard(c){
+ const {attack,burst,shield,heal,synergy,next}=supportStats(allyProfile(c))
+ return `<div class="classNote">${isBlade(c)?'결계 검사 · 보호 특화':'빙결 사수 · 공격 특화'}　합동 Lv.${synergy}${next?' · 다음 신뢰 '+next:' · 최대'}</div>
+ <small>공격 ${attack} → 강화 ${burst}　보호 ${shield}　회복 ${heal}</small>`
+}
 function social(context='동료 관리'){
  const team=career.contacts
  const badge=document.getElementById("teamButton")
  if(badge)badge.textContent="동료 관리 · "+team.length+"명"+(partner()?"　동행 "+partner().name:"")
  show(`<section class="roster"><h3>${context} · 동료 ${team.length}명</h3>
- <small>한 명과 동행하면 매 턴 자동으로 싸워요. 직접 지시는 한 턴만 적용됩니다. 3턴마다 공격 강화 · 보호는 한 턴 쉬고 재사용 · 회복은 구역당 2회. 승급 시험은 혼자 도전해요.</small>
+ <small>한 명과 동행하면 매 턴 자동으로 싸워요. 직접 지시는 한 턴만 적용됩니다. 헌터 등급과 신뢰가 오르면 동료도 강해져요. 3턴마다 공격 강화 · 보호는 한 턴 쉬고 재사용 · 회복은 구역당 2회. 승급 시험은 혼자 도전해요.</small>
  ${team.map((c,i)=>`<article><div class="partyIcon ${isBlade(c)?'blade':''}" aria-hidden="true"></div><small>${c===partner()?'◆ 동행 중 · ':''}${esc(c.role||'지인')} · <span data-relation="${i}">${relation(c)} · 친밀도 ${c.bond} · 신뢰 ${journal(c).trust}</span></small><h3>${esc(c.name)}</h3>
- <div class="classNote">${isBlade(c)?'결계 검사 · 보호 특화':'빙결 사수 · 공격 특화'}</div><p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
+ ${allyStatsCard(c)}<p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
  <div class="row"><button class="on" onclick="chat('${context==='데이트'?'데이트':'만남'}',career.contacts[${i}])">${context==='데이트'?'데이트':'대화'}</button><button onclick="chat('단말',career.contacts[${i}])">단말</button>
  <button onclick="joinParty(${i})">${c===partner()?'해제':'동행'}</button></div><button class="bookLink" onclick="appearance(career.contacts[${i}])">AI 외형 변경</button><button class="bookLink" onclick="showJournal(career.contacts[${i}])">관계와 기억　›</button></article>`).join('')}
  <button class="on" onclick="recruit()">＋ 동료 모집</button></section>`)
