@@ -40,7 +40,8 @@ button svg{width:21px}small{font-size:11px}
 [hidden]{display:none!important}
 dialog{line-height:1.7}
 </style>
-<link rel="stylesheet" href="title.css"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js"></script><section hidden id="flow"></section><script src="flow.js"></script><section id=home>
+<link rel="stylesheet" href="title.css"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js"></script><section hidden id="flow"></section><script src="flow.js"></script><link rel="stylesheet" href="ai.css"><script src="ai-ui.js"></script><section id=home>
+<button class="aiLaunch" onclick="aiSettings()">AI 설정</button>
 <div id=brand>
   <i>각성</i>
   <h1><img src="wordmark.svg" alt="균열의 밤"></h1>
@@ -121,7 +122,7 @@ grid.innerHTML=options.map(([a,z],i)=>'<button onclick="k='+i+';render()" class=
 go.disabled=weapon.disabled=document.querySelector('main header button').disabled=busy
 hint.textContent=['공격 시 장착한 무기의 숙련도가 오릅니다.',fx+' · 기력 '+c+' 소모','받는 피해를 줄이고 기력을 회복합니다.','적이 공격하기 전에 체력을 회복합니다.'][k];go.textContent=busy?'전투 중…':'턴 실행　 ›'}
 function show(html){modal.classList.toggle('result',html.startsWith('<h2>'));modal.innerHTML=html+'<button onclick="modal.close()">닫기</button>';modal.showModal()}
-function menu(){show('<h3>균열의 밤</h3>세 전투를 차례로 돌파하세요. 무기 교체는 자유이며 숙련도는 이 브라우저에 저장됩니다. 방어와 회복약 사용 시에도 적은 행동합니다.<button onclick="scanGate()">게이트 정보</button><button onclick="start()">첫 전투부터 다시 시작</button><button onclick="chat(&quot;전투 중&quot;)">전투 중 대화</button><button onclick="withdraw()">임무에서 철수</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')}
+function menu(){show('<h3>균열의 밤</h3>세 전투를 차례로 돌파하세요. 무기 교체는 자유이며 숙련도는 이 브라우저에 저장됩니다. 방어와 회복약 사용 시에도 적은 행동합니다.<button onclick="aiSettings()">AI 설정</button><button onclick="scanGate()">게이트 정보</button><button onclick="start()">첫 전투부터 다시 시작</button><button onclick="chat(&quot;전투 중&quot;)">전투 중 대화</button><button onclick="withdraw()">임무에서 철수</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')}
 function weapons(){show('<h3>무기 교체 · 턴 소모 없음</h3>'+arms.map(([a,z,d,s,c,f],i)=>'<button onclick="w='+i+';k=0;modal.close();render()">'+item(i)+' Lv.'+(1+Math.floor(Math.sqrt(xp[i]/4)))+' · 피해 '+stats(i).attack+'<small>'+z+' · '+f+' · 기력 '+c+'</small></button>').join(''))}
 function strike(right,n){
  if(!calm.matches)foe.animate(right?[{translate:'0'},{translate:'8px',filter:'brightness(1.8)'},{translate:'0'}]:[{translate:'0'},{translate:'-42%'},{translate:'0'}],340)

@@ -34,9 +34,8 @@ async function requestMissions(){
  const tags=['현대','폐허','마법','학교','바다','숲','도시','사막','지하','미래','설원','중세','좀비','탑','우주','던전','균열'].filter(tag=>state.world.includes(tag))
  let list,source
  try{
- const response=await fetch('/api/missions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tags,clears:state.clears}),signal:AbortSignal.timeout(28000)})
- if(!response.ok)throw Error()
- list=buildList((await response.json()).missions);source='AI 생성'
+ const result=await askAI('missions',{tags,clears:state.clears})
+ list=buildList(result.missions);source=providers[prefs.provider][0]+' 생성'
   }catch{
  let session
  try{

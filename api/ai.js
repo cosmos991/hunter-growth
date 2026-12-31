@@ -1,0 +1,106 @@
+const {randomBytes,createCipheriv,createDecipheriv}=require('node:crypto')
+const providers=['gemini','openai','claude']
+const lifetime=30*86400
+function seal(secret,provider,key){
+ const iv=randomBytes(12)
+ const cipher=createCipheriv('aes-256-gcm',secret,iv)
+ cipher.setAAD(Buffer.from(provider))
+ return Buffer.concat([iv,cipher.update(JSON.stringify({key,expires:Date.now()+lifetime*1000})),cipher.final(),cipher.getAuthTag()]).toString('base64url')
+}
+function read(secret,provider,cookie){
+ try{
+ const data=Buffer.from(cookie,'base64url')
+ const decipher=createDecipheriv('aes-256-gcm',secret,data.subarray(0,12))
+ decipher.setAAD(Buffer.from(provider))
+ decipher.setAuthTag(data.subarray(-16))
+ const record=JSON.parse(Buffer.concat([decipher.update(data.subarray(12,-16)),decipher.final()]))
+ if(record.expires>Date.now())return record.key
+ }catch{}
+}
+function missionPrompt(data){
+ const context=String(data.tags||'현대 도시').slice(0,90)
+ const clears=Math.min(999,Math.max(0,parseInt(data.clears)||0))
+ return `한국 헌터 RPG의 게이트 임무 5개를 JSON으로 생성. 배경: ${context}, 공략 횟수: ${clears}. 전부 3구역 토벌. 각자 다른 장소와 특색 있는 한글 이름 12자 이내. 형식 {"missions":[{"name":"정적의 승강장","location":"지하철 3번 출구","rank":0,"risk":1,"potential":3,"monsters":[2,0,1],"elements":[1,3,0],"penalty":2,"secret":1}]}. 반드시 5개. rank는 순서대로 0,0,1,1,2. risk는 rank+1 또는 rank+2. potential은 risk보다 크고 최대 5. monsters는 늑대0 골렘1 박쥐2 전갈3 중 서로 다른 3개 번호(마지막 보스), elements도 화염0 서리1 암흑2 뇌전3 중 서로 다른 3개 번호. penalty는 회복억제1 기력저하2 마력누출3 중 하나, secret은 보상 속성 번호 0~3. 한국어 JSON만 출력.`
+}
+async function generate(provider,key,model,prompt,limit,json){
+ let url,body
+ const headers={'content-type':'application/json'}
+ const messages=[{role:'user',content:prompt}]
+ if(provider==='gemini'){
+  url='https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent'
+  headers['x-goog-api-key']=key
+  body={contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:limit,...(json?{responseMimeType:'application/json'}:{})}}
+ }else if(provider==='openai'){
+  url='https://api.openai.com/v1/chat/completions'
+  headers.authorization='Bearer '+key
+  body={model,messages,max_completion_tokens:limit,...(json?{response_format:{type:'json_object'}}:{})}
+ }else{
+  url='https://api.anthropic.com/v1/messages'
+  headers['x-api-key']=key
+  headers['anthropic-version']='2023-06-01'
+  body={model,messages,max_tokens:limit}
+ }
+ const response=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(25000),redirect:'error'})
+ if(!response.ok)throw Object.assign(Error(),{status:response.status})
+ const result=await response.json()
+ const text=provider==='gemini'?result.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join(''):
+ provider==='openai'?result.choices?.[0]?.message?.content:result.content?.find(p=>p.type==='text')?.text
+ if(!text?.trim())throw Error()
+ return text.trim()
+}
+const prompts={
+ world:'현대 헌터 게임의 도시에 어울리는 세계관을 한국어 300자 이내로 써줘. 설정 초안을 존중하고 제목 없이 본문만.',
+ event:'F급 헌터가 성장 능력을 각성해 첫 게이트 경보를 받는 순간을 1인칭 한국어 250자 이내로 써줘. 사용한 무기 숙련도가 오르는 설정. 본문만.',
+ chat:'헌터 협회 단말 안내원으로 현재 게임 상태와 최근 대화를 참고해서 마지막 질문에 한국어로 3문장 이내 응답해. 게임 상태를 변경하거나 없는 사실을 만들지 마.',
+ test:'Reply with just OK.'
+}
+module.exports=async(req,res)=>{
+ res.setHeader('Cache-Control','private, no-store')
+ const fail=(status,error)=>res.status(status).json({error})
+ if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||req.headers.origin!=='https://'+req.headers.host)return fail(403,'origin')
+ const data=req.body||{}
+ const {action,provider,model}=data
+ if(!providers.includes(provider))return fail(400,'provider')
+ const name='__Host-hunter-'+provider
+ const cookie=(value,age)=>res.setHeader('Set-Cookie',name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age)
+ if(action==='delete'){cookie('',0);return res.json({saved:false})}
+ const secret=Buffer.from(process.env.RIFT_COOKIE_KEY||'','hex')
+ if(secret.length!==32)return fail(503,'config')
+ const stored=read(secret,provider,req.cookies?.[name])
+ if(action==='status')return res.json({saved:!!stored})
+ if(data.key!==undefined&&(typeof data.key!=='string'||!/^[-a-zA-Z0-9_.+=/]{12,768}$/.test(data.key)))return fail(400,'key')
+ const key=data.key||stored
+ if(!key)return fail(401,'missing')
+ if(action==='save'){
+  if(data.key)cookie(seal(secret,provider,key),lifetime)
+  return res.json({saved:true})
+ }
+ if(action==='models'){
+  const [url,headers]={
+   gemini:['https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',{'x-goog-api-key':key}],
+   openai:['https://api.openai.com/v1/models',{Authorization:'Bearer '+key}],
+   claude:['https://api.anthropic.com/v1/models',{'x-api-key':key,'anthropic-version':'2023-06-01'}]
+  }[provider]
+  try{
+   const response=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(10000)})
+   if(!response.ok)return fail(502,response.status===429?'quota':'denied')
+   const result=await response.json()
+   const models=provider==='gemini'?result.models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/','')):result.data.map(m=>m.id)
+   return res.json({models:models.filter(m=>/^(gemini-|gpt-|claude-|o[134])/.test(m)&&!/audio|image|tts|transcri|realtime|embedding|live-|search/.test(m)).sort()})
+  }catch{return fail(502,'generation')}
+ }
+ if(typeof model!=='string'||!(/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,89}$/).test(model))return fail(400,'model')
+ const missions=action==='missions'
+ if(!missions&&!Object.hasOwn(prompts,action))return fail(400,'action')
+ const prompt=missions?missionPrompt(data):prompts[action]+'\n'+String(data.input||'').slice(0,3500)
+ try{
+  const text=await generate(provider,key,model,prompt,action==='test'?1024:missions?4096:2600,missions)
+  if(missions){
+   const obj=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))
+   return res.json({missions:obj.missions})
+  }
+  return res.json(action==='test'?{ok:true}:{text:text.slice(0,1500)})
+ }catch(err){
+  return fail(502,({400:'invalid',401:'key',403:'denied',404:'model',429:'quota'})[err.status]||'generation')
+ }
+}
