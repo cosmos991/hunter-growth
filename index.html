@@ -1,0 +1,94 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>각성 | 균열의 밤</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070912;color:#f2f4ff;font:14px system-ui}main{margin:auto;max-width:480px;background:#101321;min-height:100svh;display:flex;flex-direction:column;gap:12px;padding:16px;box-shadow:0 0 90px #22234655}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-size:17px;font-weight:800}em,small{color:#a9b2cf;font:12px system-ui;font-style:normal}strong{color:#60f5df}i{font: bold 12px monospace;letter-spacing:1px;color:#78f6df}button{cursor:pointer;color:inherit;background:#1b2034;border:1px solid #323954;border-radius:11px;font:bold 14px system-ui;padding:10px}button:disabled{opacity:.45;cursor:default}button:active{transform:scale(.98)}#arena{margin:0 -16px;background:linear-gradient(#101130,#5448a1 65%,#ff88b6);height:clamp(185px,27svh,310px);position:relative;overflow:hidden}svg{width:100%;height:100%}#bars{position:absolute;inset:10px 16px auto;display:flex;justify-content:space-between;font-size:13px;text-shadow:0 1px 3px black}#bars div{width:42%}progress{display:block;width:100%;height:7px;border:0;margin:6px 0;background:#292c46}progress::-webkit-progress-bar{background:#292c46}progress::-webkit-progress-value{background:var(--c,#60eed7)}#intent{color:#ffa6ba;background:#321d32;border:1px solid #573047;padding:10px;border-radius:8px;font-size:13px}#logs{flex:1;height:105px;min-height:86px;max-height:24svh;overflow:auto;color:#cad0e7;font-size:13px;line-height:1.85}#grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#grid button{text-align:left;display:flex;gap:10px;align-items:center}button svg{width:27px;height:27px;color:#9ba9ff}button small{display:block;margin-top:3px}.on{background:#17383e;border-color:#57efda;color:#74ffe7}.on svg{color:inherit}#go{background:#62efd7;color:#062425;font-size:16px;padding:14px}dialog{background:#15192a;color:white;border:1px solid #434b69;border-radius:16px;width:min(92%,420px)}dialog button{width:100%;margin:5px 0}dialog::backdrop{background:#040616cc}#hero,#wolf{animation:breathe 2s infinite alternate;transform-box:fill-box;transform-origin:center bottom}#wolf{animation-delay:-1s}@keyframes breathe{to{scale:1 1.04}}@media(max-height:760px){main{gap:7px;padding-block:8px}button{padding:7px}#logs{height:69px;min-height:55px}#arena{height:25svh}}
+</style>
+<main><header><span><i>◆ 01</i>　폐쇄된 옥상</span><button onclick="menu()">☰　메뉴</button></header>
+<div id=arena><svg viewBox="0 0 420 230" preserveAspectRatio="none">
+<defs><radialGradient id=glow><stop stop-color="#faebff"/><stop offset="1" stop-color="#cfadff" stop-opacity="0"/></radialGradient><filter id=shine x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="209" cy="79" r="79" fill="url(#glow)"/><circle cx="209" cy="79" r="29" fill="#fff2ff"/>
+<g id=city></g>
+<path fill="#131630" d="M0 177H420V230H0Z"/><path stroke="#635b97" d="M0 177H420M0 186H420M0 211H420M160 177L60 230M260 177L360 230M210 177V230"/>
+<ellipse cx="89" cy="194" rx="49" ry="6" fill="#090920"/><ellipse cx="332" cy="194" rx="68" ry="7" fill="#090920"/>
+<g id=hero stroke-linejoin="round" stroke="#090d22" stroke-width="3" fill="#202945">
+<path fill="#13baa9" d="M86 132Q49 116 10 146L36 141 22 152 79 144Z"/>
+<path d="M72 155L60 193H80L85 172 100 193H120L105 181 99 153Z"/>
+<path d="M75 128L53 172 81 161 105 168 97 129Z" fill="#364567"/>
+<path d="M64 124L70 103 88 93 105 101 113 116 103 134 77 134Z" fill="#455278"/>
+<path d="M73 123L94 107 111 116 103 131 84 132Z" fill="#080c21"/>
+<path stroke="#62ffec" stroke-width="4" d="M94 119L101 121M106 121L109 119M71 131L99 136" filter="url(#shine)"/>
+<path d="M76 140L81 155 108 160 112 149 92 146 88 138Z"/>
+<path id=blade fill="#cdffff" stroke="#42ffea" stroke-width="2" filter="url(#shine)" d="M113 150L165 112 155 129 119 156Z"/>
+<path stroke="#efbe73" stroke-width="5" d="M106 143L124 164"/></g>
+<g id=wolf stroke="#190e2e" stroke-width="3" fill="#372048" stroke-linejoin="round">
+<path d="M366 145Q400 138 390 96L410 119 403 153 376 169Z" fill="#82366d"/>
+<path d="M300 135L336 103 333 120 364 111 355 128 385 145 390 193H368L366 173 350 158 325 173 321 194H298L310 161 290 192H268L288 152Z"/>
+<path fill="#763664" d="M280 136L277 98 300 120 324 88 320 121 341 113 329 146 338 160 301 153 283 170 251 151Z"/>
+<path fill="#20152f" d="M252 150L283 130 311 121 303 145 314 150 281 164Z"/>
+<path fill="#fff" stroke="none" d="M258 152L266 163 268 154 276 164 282 153Z"/>
+<path fill="#ff427e" stroke="#ff427e" filter="url(#shine)" d="M275 142L292 134 286 143Z M306 116L319 99 311 116Z M340 134L359 124 346 137Z M351 141L370 132 358 143Z"/></g></svg><div id=bars></div></div>
+<div class=row id=intent></div><div class=row><i id=turn></i><small>전투 기록</small></div><div id=logs></div>
+<footer><button id=weapon onclick="weapons()"></button><strong id=mana></strong></footer>
+<div id=grid></div><button id=go onclick="play()"></button></main><dialog id=modal></dialog>
+<script>
+let seed=18,r=()=> (seed=seed*16807%2147483647)/2147483647
+let art=''
+for(let i=0;i<100;i++)art+='<circle fill="white" opacity=".6" cx="'+420*r()+'" cy="'+130*r()+'" r="'+r()+'"/>'
+for(let j=0;j<3;j++)for(let x=0;x<420;){
+let w=13+r()*32,y=67+34*j+r()*37+32*Math.sin(x/134)
+art+='<path fill="'+['#514780','#302d5d','#191c40'][j]+'" d="M'+x+' 177V'+y+'h'+w+'V177Z"/>'
+for(let a=x+4;a<x+w-3;a+=6)for(let b=y+6;b<175;b+=9)if(r()<.34)art+='<rect width="3" height="4" x="'+a+'" y="'+b+'" fill="'+(r()<.6?'#89bdff':'#ffafb9')+'" opacity=".6"/>'
+x+=w}
+city.innerHTML=art
+</script>
+<script>
+const arms=[['장검','받아치기',17,24,2,'피해 15 감소'],['단검','그림자 스텝',13,15,2,'완전 회피'],['대검','파쇄격',21,58,3,'강타']]
+const icons=['M3 21L9 15M4 12L12 20M8 13L18 3H22V7L12 17','M14 2L4 14H11L9 22L21 9H14Z','M12 2L21 6Q21 18 12 22Q3 18 3 6Z','M8 3H16M10 3V9C0 16 6 22 12 22S24 16 14 9V3M6 15H18']
+let xp=JSON.parse(localStorage.hunterXP||'[0,0,0]'),w=0,h,e,m,p,t,k,stage,busy,historyLines
+const level=()=>Math.floor(Math.sqrt(xp[w]/4)),max=()=>145+stage*55
+function start(n=0){go.onclick=play;
+modal.close();stage=n;h=100;e=max();m=2;p=2;t=1;k=0;busy=false
+document.querySelector('header i').textContent='◆ 0'+(stage+1)
+wolf.style.filter='hue-rotate('+stage*65+'deg)'
+historyLines=['<strong>게이트 진입</strong>　'+enemy()+' 출현','행동을 고른 뒤 턴을 실행하세요.'];render()}
+function enemy(){return ['균열 늑대','서리 늑대','황혼의 송곳니'][stage]}
+function intent(){let a=[[0,1,2,0,1],[1,0,0,1,2],[0,1,1,2,1]][stage][(t-1)%5];return [['할퀴기',14+stage*3],['송곳니 돌진',34+stage*5],['숨 고르기',0]][a]}
+function render(){
+let [name,skill,d,s,c,fx]=arms[w],b=level()*2,[move,hit]=intent()
+bars.innerHTML=[['헌터',h,100],[enemy(),e,max()]].map(([a,v,u],i)=>'<div>'+a+'　'+v+' / '+u+'<progress style="--c:'+(i?'#ff668d':'#54fadd')+'" value="'+v+'" max="'+u+'"></progress></div>').join('')
+document.getElementById('intent').innerHTML='<b>◇　'+move+'</b><span>예상 피해　'+hit+'</span>'
+turn.textContent='TURN '+String(t).padStart(2,'0')
+logs.innerHTML=historyLines.join('<br>');logs.scrollTop=logs.scrollHeight
+weapon.innerHTML=name+'　<small>숙련 Lv.'+(level()+1)+'</small>　⇄'
+mana.textContent='기력　'+'◆'.repeat(m)+'◇'.repeat(4-m)
+let options=[['일반 공격',(d+b)+' 피해 · 기력 +1'],[skill,(s+b)+' 피해 · 기력 −'+c],['방어','85% 경감 · 기력 +2'],['회복약 ×'+p,'체력 +45']]
+grid.innerHTML=options.map(([a,z],i)=>'<button onclick="k='+i+';render()" class="'+(i===k?'on':'')+'" '+((busy||i===1&&m<c||i===3&&(!p||h===100))?'disabled':'')+'><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" fill="none" d="'+icons[i]+'"/></svg><span>'+a+'<small>'+z+'</small></span></button>').join('')
+go.disabled=weapon.disabled=document.querySelector('header button').disabled=busy
+go.textContent=busy?'전투 중…':options[k][0]+'　·　턴 실행  〉'}
+function show(html){modal.innerHTML=html+'<button onclick="modal.close()">닫기</button>';modal.showModal()}
+function menu(){show('<h3>균열의 밤</h3>세 전투를 차례로 돌파하세요. 무기 교체는 자유이며 숙련도는 이 브라우저에 저장됩니다. 방어와 회복약 사용 시에도 적은 행동합니다.<button onclick="start()">첫 전투부터 다시 시작</button>')}
+function weapons(){show('<h3>무기 교체 · 턴 소모 없음</h3>'+arms.map(([a,z,d,s,c,f],i)=>'<button onclick="w='+i+';k=0;modal.close();render()">'+a+' Lv.'+(1+Math.floor(Math.sqrt(xp[i]/4)))+' · 사용 '+xp[i]+'회<small>'+z+' · '+f+' · 기력 '+c+'</small></button>').join(''))}
+async function strike(a,b,x,n){
+await a.animate([{translate:'0px'},{translate:x+'px'},{translate:'0px'}],340).finished
+await b.animate([{filter:'brightness(4)',translate:x/6+'px'},{translate:'0px'}],220).finished}
+async function play(){
+if(busy)return
+busy=true;render()
+let [a,z,d,s,c]=arms[w],[move,hit]=intent(),lv=level(),damage=(k?s:d)+lv*2
+if(k<2){
+await strike(hero,wolf,86,damage)
+e=Math.max(0,e-damage);xp[w]++;localStorage.hunterXP=JSON.stringify(xp)
+historyLines.push('<strong>'+a+' '+(k?z:'공격')+'</strong>　'+damage+' 피해 · 숙련 +1')
+if(level()>lv)historyLines.push('◆ 숙련 상승! 공격력 +2')
+if(k&&w<2)hit=w?0:Math.max(0,hit-15)
+m=k?m-c:Math.min(4,m+1)
+}else if(k===2){hit=Math.ceil(hit*.15);m=Math.min(4,m+2);historyLines.push('방어 · 기력 회복')}
+else{historyLines.push('회복약 · 체력 +'+Math.min(45,100-h));h=Math.min(100,h+45);p--}
+render()
+if(e){if(intent()[1])await strike(wolf,hero,-95,hit)
+h=Math.max(0,h-hit);historyLines.push('<span style="color:#ff97af">'+move+'</span>　받은 피해 '+hit)}
+if(h&&e){t++;busy=false;k=0;render();return}
+render();go.disabled=false;go.textContent=h&&stage<2?'다음 전투':'다시 도전'
+go.onclick=()=>{go.onclick=play;start(h&&stage<2?stage+1:0)}
+show('<h2>'+(h?stage===2?'게이트 공략 완료':'전투 승리':'전투 패배')+'</h2>'+t+'턴 · '+arms[w][0]+' 숙련 Lv.'+(level()+1)+'<button onclick="go.click()">'+go.textContent+'</button>')}
+start()
+</script></html>
