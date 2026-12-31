@@ -40,7 +40,7 @@ button svg{width:21px}small{font-size:11px}
 [hidden]{display:none!important}
 dialog{line-height:1.7}
 </style>
-<link rel="stylesheet" href="title.css"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js"></script><section hidden id="flow"></section><script src="stories.js"></script><script src="flow.js"></script><link rel="stylesheet" href="ai.css"><script src="ai-ui.js"></script><section id=home>
+<link rel="stylesheet" href="title.css?v=stories1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js"></script><section hidden id="flow"></section><script src="stories.js?v=stories1"></script><script src="flow.js?v=stories1"></script><link rel="stylesheet" href="ai.css?v=stories1"><script src="ai-ui.js?v=stories1"></script><section id=home>
 <button class="aiLaunch" onclick="aiSettings()">AI 설정</button>
 <button id="storyList" onclick="stories()">내 이야기</button>
 <div id=brand>
@@ -62,7 +62,7 @@ dialog{line-height:1.7}
 <div class=row id=intent></div><div class=row><i id=turn></i><small id="condition"></small></div><div id=logs></div>
 <footer><button id=weapon onclick="weapons()"></button><strong id=mana></strong></footer>
 <div id=grid></div><small id=hint style="text-align:center"></small><button id=go onclick="play()"></button></main><dialog id=modal></dialog>
-<link rel="stylesheet" href="gear.css"><script src="forge-fx.js"></script><script src="gear.js"></script><script src="ranks.js"></script><script src="schedule.js"></script><script src="rest.js"></script><script src="companions.js"></script><script src="board.js"></script>
+<link rel="stylesheet" href="gear.css"><script src="forge-fx.js"></script><script src="gear.js?v=stories1"></script><script src="ranks.js"></script><script src="schedule.js?v=stories1"></script><script src="rest.js"></script><script src="companions.js?v=stories1"></script><script src="board.js"></script>
 <script>
 const arms=[['장검','받아치기',17,24,2,'피해 15 감소'],['단검','그림자 스텝',13,15,2,'완전 회피'],['대검','파쇄격',21,58,3,'강타']]
 const icons=['M3 21L9 15M4 12L12 20M8 13L18 3H22V7L12 17','M14 2L4 14H11L9 22L21 9H14Z','M12 2L21 6Q21 18 12 22Q3 18 3 6Z','M8 3H16M10 3V9C0 16 6 22 12 22S24 16 14 9V3M6 15H18']
@@ -177,4 +177,4 @@ motes(home,32);motes(arena,15)
 document.querySelector('main header button').innerHTML=glyph('menu')
 titleScreen()
 if(sessionStorage.enterStory===storyId){delete sessionStorage.enterStory;enterGame()}
-</script><link rel="stylesheet" href="chat.css"><script src="chat.js"></script></html>
+</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=stories1"></script></html>
