@@ -74,8 +74,8 @@ function takeBreak(i,topic=0){
  let line=['잠에서 깨니 창밖의 빗소리가 한결 잦아들었다.','따뜻한 물에 몸을 담그고 나니 어깨가 한결 가벼워졌다.','','가만히 눈을 감고 천천히 호흡을 가다듬었다.'][i]
  if(contact){
   if(!career.contacts.includes(contact))career.contacts.push(contact)
-  contact.bond+=3
-  const familiar=contact.bond>3
+  const familiar=journal(contact).events.some(entry=>entry.kind==='휴식')
+  remember(contact,'휴식',topic?'루프톱 카페에서 나란히 야경을 바라봤다.':'루프톱 카페에서 하루 동안 있었던 일을 이야기했다.',3)
   const reply=topic?(familiar?'“저번에 우리가 앉았던 자리, 기억나?”':'“여기서 보니 저 멀리 게이트도 별처럼 보이네.”'):(familiar?'“지난번에 해 준 얘기, 그 뒤로 어떻게 됐어?”':'“오늘 하루는 어땠어? 천천히 얘기해 봐.”')
   line='<strong>'+esc(contact.name)+'</strong><br>'+reply+'<br>친밀도 +3 · 누적 '+contact.bond
  }

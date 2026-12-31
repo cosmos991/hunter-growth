@@ -1,0 +1,23 @@
+.journal{overflow-wrap:anywhere;font-size:14px}
+.journal h3,.journal p{margin:2px 0}
+.journal h4{margin:16px 0 4px;color:#baf4ff}
+.journal [data-close],.journal [data-remove]{width:auto;padding:6px 12px;font-size:12px}
+.journal section{background:linear-gradient(115deg,#103644ed,#18274bed),url(rooftop.png) center/cover;border-radius:12px;padding:14px;margin:10px 0;border:1px solid #39647b}
+.journal strong{display:block;font-size:21px;color:#92ffe2}
+.journal small,.journal summary{color:#aed3ed;font-size:13px}
+.journal summary{cursor:pointer;padding:6px 0}
+.journal section .row{gap:12px;margin-top:8px;font-size:13px}
+.journal section b{min-width:22px;text-align:right}
+.journal section progress{flex:1;min-width:0;height:6px;--c:#ffabc6;accent-color:var(--c)}
+.journal section .row:last-child progress{--c:#67eee0}
+.journal article,.journal .memo{padding:9px 12px;margin-top:8px;border-left:2px solid #60cdd8;background:#09192f}
+.journal .memo{border-color:#ffce87}
+.journal [data-remove]{float:right;margin:0 0 0 6px;color:#ffbaca}
+.roster [data-relation]{color:#a7eedf}
+.roster .bookLink{font-size:13px;color:#abe4ff;background:none;border-color:#395371}
+#comms #bookLink{font-size:12px;flex:none;padding:9px 10px;color:#ffdfb1}
+#comms .commsBar div{min-width:0;overflow-wrap:anywhere}
+#comms .commsBar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#comms .commsBar button{flex:none}
+#comms .suggest{overflow-x:auto}
+#comms .suggest button{flex:none}

@@ -14,10 +14,10 @@ function social(context='동료 관리'){
  if(badge)badge.textContent="동료 관리 · "+team.length+"명"+(partner()?"　동행 "+partner().name:"")
  show(`<section class="roster"><h3>${context} · 동료 ${team.length}명</h3>
  <small>한 명과 동행할 수 있어요. 승급 시험을 제외하고 3턴마다 지원 공격을 합니다. 현재 피해 +${6+hunterRank()*2}</small>
- ${team.map((c,i)=>`<article><small>${c===partner()?'◆ 동행 중 · ':''}${esc(c.role||'지인')} · 친밀도 ${c.bond}</small><h3>${esc(c.name)}</h3>
+ ${team.map((c,i)=>`<article><small>${c===partner()?'◆ 동행 중 · ':''}${esc(c.role||'지인')} · <span data-relation="${i}">${relation(c)} · 친밀도 ${c.bond} · 신뢰 ${journal(c).trust}</span></small><h3>${esc(c.name)}</h3>
  <p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
  <div class="row"><button class="on" onclick="chat('${context==='데이트'?'데이트':'만남'}',career.contacts[${i}])">${context==='데이트'?'데이트':'대화'}</button><button onclick="chat('단말',career.contacts[${i}])">단말</button>
- <button onclick="joinParty(${i})">${c===partner()?'해제':'동행'}</button></div></article>`).join('')}
+ <button onclick="joinParty(${i})">${c===partner()?'해제':'동행'}</button></div><button class="bookLink" onclick="showJournal(career.contacts[${i}])">관계와 기억　›</button></article>`).join('')}
  <button class="on" onclick="recruit()">＋ 동료 모집</button></section>`)
  modal.scrollTop=0
 }
