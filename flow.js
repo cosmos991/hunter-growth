@@ -31,7 +31,7 @@ function page(key){
  <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`,
  hub:()=>banner(places[s.place],['lobby.png','title.png','lobby.png'][s.place],['center','center 34%','left'][s.place])+`
  <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
- ${scheduleBar()}${rankCard()}
+ ${scheduleBar()}${crisisCard()}${rankCard()}
  ${s.job?`<article><i>진행 중　 /　${grade()}급</i><div class="row"><h2>${esc(titleOfGate())}</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
  ${gateSummary()}
  <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · 4시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}

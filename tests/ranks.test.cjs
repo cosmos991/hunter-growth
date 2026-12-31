@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const vm=require('node:vm')
 const fs=require('node:fs')
 function run(check){
- const source=['gear.js','ranks.js','board.js','schedule.js'].map(file=>fs.readFileSync(__dirname+'/../'+file,'utf8')).join('\n')
+ const source=['gear.js','ranks.js','crisis.js','board.js','schedule.js'].map(file=>fs.readFileSync(__dirname+'/../'+file,'utf8')).join('\n')
  vm.runInNewContext(source+'\n'+check,{state:{clears:8,city:'서울'},xp:[0,0,0],assert,show(){},page(){}})
 }
 test('existing clears, tier ranges, roster and all attack patterns',()=>run(`

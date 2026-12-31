@@ -231,6 +231,7 @@ function generateGate(){
  })
 }
 function gate(){
+ if(career.defending)return [null,null,crisis().boss]
  if(!state.gate){
   state.gate=generateGate()
   if(storyStorage.riftBattle){
@@ -258,6 +259,7 @@ function makeReport(legacy=false){
   penalty:legacy?0:1+Math.floor(roll()*3),secret:Math.floor(roll()*4)}
 }
 function report(){
+ if(career.defending)return crisis().report
  gate()
  if(!state.report){state.report=makeReport(true);persist()}
  return state.report
@@ -270,7 +272,7 @@ const initialEnergy=()=>Math.max(0,stats(w).energy-Number(penalty()===3))
 const enraged=()=>stage===2&&t>=5&&report().surge
 const surgePower=()=>3*(report().potential-report().risk)
 function riskBars(){
- const {risk,potential}=report()
+ const r=report(),risk=ratedRisk(r),potential=Math.min(5,r.potential+hazard())
  return '<div class="risks">'+[risk,potential].map((v,j)=>`<div>${j?'잠재 위험도':'위험도'} <b>${v}/5</b><div>${[1,2,3,4,5].map(n=>'<span class="'+(n<=v?'filled':'')+'"></span>').join('')}</div></div>`).join('')+'</div>'
 }
 function gateSummary(){
@@ -281,6 +283,7 @@ function scanGate(){
  const info=gate().map(({id,el,hp},i)=>`<div class="target">${sprite(id)}<div>${i===2?'보스':(i+1)+'구역'}　${stone(el)} ${beasts[id][0]}<small>${beasts[id].slice(3).join(' / ')}</small></div><small>HP ${hp}</small></div>`).join('')
  show(`<section class="report"><h3>${esc(titleOfGate())}　·　${grade()}급</h3>
  ${riskBars()}
+ ${hazard()?'<small>도시 경보 · 위험도 +'+hazard()+' (최대 5) · 적 공격력 +'+2*hazard()+'</small>':''}
  <p>보스전 5턴부터 ${r.chance?'광폭화 확률 '+r.chance+'% · 발동 시 공격력 +'+surgePower():'광폭화 없음'}</p>
  <strong>몬스터 구성</strong>${info}
  <p>디버프　${penalties[r.penalty]}<br><small>${penaltyDetails[r.penalty]}</small></p>
@@ -300,7 +303,7 @@ function intent(){
  const {id,power,el}=gate()[stage],species=beasts[id]
  const action=species[2][(t-1)%species[2].length]
  if(action===2)return ['숨 고르기',0]
- return [species[3+action],(action?34+stage*5:14+stage*3)+power+(el===0?2:0)+(enraged()?surgePower():0)]
+ return [species[3+action],(action?34+stage*5:14+stage*3)+power+hazard()*2+(el===0?2:0)+(enraged()?surgePower():0)]
 }
 function loot(){
  const {el}=gate()[stage],qty=stage===2?2:1
@@ -311,6 +314,7 @@ function loot(){
   career.cash+=pay
   extra+='<br>의뢰 보수 +'+won(pay)
   const r=report()
+  extra+=crisisClear()
   gear.dust+=3+r.rank
   extra+='<br>추가 마석 가루 ×'+(3+r.rank)
   if(p===2){

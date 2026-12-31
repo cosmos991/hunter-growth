@@ -59,6 +59,7 @@ function stoneBook(el,flash=false,result=''){
   const title=success?grades[next]+'급 '+(gem?'승급':'합성')+' 성공':'승급 실패 · '+grades[rank]+'급 유지'
   smith(2)
   stoneBook(el,success,spent?`<div role="status" class="fusionResult ${success?'won':'lost'}">${title}<small>원석 −${spent}개</small></div>`:'')
+  if(spent)fusionShow(el,success,title)
  }
  bind('keep',()=>resolveFacet(el,false))
  bind('take',()=>resolveFacet(el,true))
@@ -78,4 +79,35 @@ function confirmCut(el,index){
  <button onclick="stoneBook(${el})">마석으로 돌아가기</button></section>`)
  modal.querySelector('#payCut').onclick=()=>{if(cutFacet(el,index)){smith(2);stoneBook(el,true)}}
  modal.scrollTop=0
+}
+
+// Resolve and persist before the reveal. Visual effects never use loot RNG.
+function fusionShow(el,success,title){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const scene=document.createElement('dialog')
+ scene.className='fusionScene '+(success?'win':'fail')
+ scene.style.setProperty('--tone',colors[el])
+ scene.style.setProperty('--burst',success?colors[el]:'#ff7656')
+ scene.innerHTML=`<div class="fusionSpace" aria-hidden="true">
+ <div class="fusionRing"></div><div class="fusionRing inner"></div>
+ <div class="twin left">${crystal(el)}</div><div class="twin right">${crystal(el)}</div>
+ <div class="shock"></div><div class="core">${crystal(el)}</div>
+ <div class="flare"></div></div><strong>${title}</strong><small>터치하여 계속</small>`
+ scene.setAttribute('aria-label',title)
+ document.body.append(scene)
+ const space=scene.querySelector('.fusionSpace')
+ for(let n=0;n<38;n++){
+  const spark=document.createElement('i')
+  space.append(spark)
+  const theta=n*2.4,radius=64+(n*37)%110
+  const dx=radius*Math.cos(theta),dy=radius*Math.sin(theta)
+  spark.animate([0,.25,.5,.75,1].map(u=>({
+   opacity:1-u*u,
+   transform:'translate('+dx*u+'px,'+(dy*u+(success?-30:150)*u*u)+'px) rotate('+(theta+(success?0:u*5))+'rad) scale('+(1-u*.65)+')'
+  })),{delay:590+n%5*12,duration:560+n%8*66,fill:'both',easing:'ease-out'})
+ }
+ const timer=setTimeout(()=>scene.close(),1950)
+ scene.onclick=()=>scene.close()
+ scene.onclose=()=>{clearTimeout(timer);scene.remove()}
+ scene.showModal()
 }

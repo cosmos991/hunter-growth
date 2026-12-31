@@ -1,5 +1,5 @@
 let requesting=false
-const titleOfGate=()=>state.activeTitle||'폐쇄된 옥상'
+const titleOfGate=()=>career.defending?district()+' 방어전':state.activeTitle||'폐쇄된 옥상'
 function buildList(data){
  if(!Array.isArray(data)||data.length!==5)throw Error()
  const valid=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b
@@ -76,7 +76,7 @@ async function requestMissions(){
 }
 function listMissions(){
  if(state.job||requesting)return
- show('<h3>임무 목록　<small>'+esc(state.source)+'</small></h3>'+state.board.map(({name,location,report:r,gate:g},i)=>`<button class="listing" onclick="selectMission(${i})">${sprite(g[2].id)}<span><strong>${grades[r.rank]}급</strong>　${esc(name)}<small>${esc(location)} · 위험 ${r.risk}/5 · ${penalties[r.penalty]}</small></span>〉</button>`).join(''))
+ show('<h3>임무 목록　<small>'+esc(state.source)+'</small></h3>'+state.board.map(({name,location,report:r,gate:g},i)=>`<button class="listing" onclick="selectMission(${i})">${sprite(g[2].id)}<span><strong>${grades[r.rank]}급</strong>　${esc(name)}<small>${esc(location)} · 위험 ${ratedRisk(r)}/5 · ${penalties[r.penalty]}</small></span>〉</button>`).join(''))
  modal.scrollTop=0
 }
 function selectMission(i){

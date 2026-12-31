@@ -3,6 +3,7 @@ function scheduleBar(){
  return `<button id="schedule" onclick="daily()"><strong>DAY ${career.day}　${timeLabel()}</strong><span>${career.injured?'부상 · ':''}피로 ${career.fatigue}/100</span><small>일정 〉</small></button>`
 }
 function sleep(){
+ advanceCrisis()
  Object.assign(career,{day:career.day+1,minute:420,fatigue:0,injured:false,trained:false})
  state.place=0
  page('hub')
@@ -12,6 +13,7 @@ function daily(){
  <p>이동 30분 · 게이트 4시간 · 시험 2시간<br>23시 전에 마칠 수 있는 활동을 선택하세요.</p>
  <button onclick="train()" ${career.trained||career.injured?'disabled':''}>${career.trained?'오늘 훈련 완료':arms[state.arm][0]+' 훈련 · 숙련 +6'}<small>2시간 · 피로 +15 · 하루 한 번</small></button>
  <button onclick="restMenu()">휴식 선택<small>집 · 호텔 · 함께 쉬기 · 잠깐 쉬기</small></button>
+ <small>도시 경보 · ${crisisInfo()}</small>
  <button class="on" onclick="sleep()">취침 · 다음 날 07:00<small>피로와 부상 회복 · 협회 복귀 · 의뢰 유지</small></button>`)
 }
 function spend(minutes,effort){
