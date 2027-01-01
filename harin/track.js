@@ -1,6 +1,6 @@
 // Evaluate the 24x24 anime LBP cascade on a grayscale image pyramid.
 function locate(image){
- const w=image.width,h=image.height,buf=document.createElement('canvas'),ctx=buf.getContext('2d',{willReadFrequently:true})
+ const w=image.width,h=image.height,buf=trackingCanvas(),ctx=buf.getContext('2d',{willReadFrequently:true})
  const hits=[]
  for(let size=Math.max(36,Math.min(w,h)*.185);size<Math.min(w,h)*1.01;size*=1.095){
   const s=size/24,W=buf.width=Math.round(w/s),H=buf.height=Math.round(h/s),stride=W+1
@@ -95,7 +95,7 @@ function findEyes(image){
  const detected=locate(image)
  if(detected)return landmarks(image,detected)
  const w=image.width,h=image.height,scale=Math.min(1,420/w,700/h)
- const tmp=document.createElement('canvas')
+ const tmp=trackingCanvas()
  tmp.width=Math.round(w*scale);tmp.height=Math.round(h*scale)
  const ctx=tmp.getContext('2d')
  for(const angle of [.27,-.27]){
@@ -109,3 +109,5 @@ function findEyes(image){
   ctx.clearRect(0,0,tmp.width,tmp.height)
  }
 }
+
+function trackingCanvas(){return typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas')}

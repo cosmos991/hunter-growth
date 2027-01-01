@@ -1,41 +1,11 @@
 // Handle locations are image pixels. Angles and region sizes stay independent when an eye is moved.
 const labels=['왼눈','오른눈','머리 A','어깨','머리 B','얼굴','효과','흉부']
 let previewRate=1,selected=0,zoom=1,testing=false,closed=false,backup,historyStack=[],origin,offset,refresh
-const eyelidDefaults={weight:100,lashes:100,shadow:100,fold:65}
 const chestPresets=[
  {label:'기본',strength:85,expand:75,delay:140},
  {label:'강하게',strength:300,expand:260,delay:220},
  {label:'과장',strength:520,expand:460,delay:300}
 ]
-function chestDefaults(r){
- const [x,y]=r.points[3]
- return {on:false,center:[x,Math.min(canvas.height-1,y+r.unit*1.38)],angle:0,width:163,height:125,strength:300,expand:260,sync:true,speed:100,delay:220,soft:32}
-}
-function anchor(i){
- return i===7?rig.parts[7].center:rig.points[i]
-}
-function upgrade(r){
- if(r.parts){
-  r.parts[7]??=chestDefaults(r)
-  for(let i=0;i<2;i++)r.parts[i]={...eyelidDefaults,...r.parts[i]}
-  return r
- }
- const [l,q,h]=r.points,dx=q[0]-l[0],dy=q[1]-l[1],d=Math.max(4,Math.hypot(dx,dy))
- const x=(l[0]+q[0])/2,y=(l[1]+q[1])/2,a=Math.round(Math.atan2(dy,dx)*180/PI)
- const limit=(v,n)=>clamp(v/n)*(n-1)
- r.points.push([limit(2*x-h[0],canvas.width),h[1]],[limit(x+sin(a*PI/180)*d*.42,canvas.width),limit(y-d*.4,canvas.height)])
- const eye=on=>({...eyelidDefaults,on,width:r.width,height:100,angle:a,ink:'#421923',tint:'',curve:100})
- const motion=(width,height,angle,speed=100)=>({on:true,width,height,angle,strength:100,speed,soft:11})
- const direction=Math.round(-Math.atan2(h[0]-x,h[1]-y)*180/PI)
- r.parts=[eye(r.blink||r.manual),eye((r.blink||r.manual)&&!r.wink),motion(72,118,direction),motion(215,83,0),{...motion(72,118,-direction,88),on:false},motion(133,159,a),{interval:3.4,duration:270,particles:24,magic:true,follow:100}]
- r.unit=d
- r.parts[7]=chestDefaults(r)
- return r
-}
-function region(i){
- const {width,height,angle}=rig.parts[i],d=rig.unit
- return [...anchor(i),d*width/(i<2?200:100),i<2?d*width*height/44000:d*height/100,angle*PI/180]
-}
 function edit(on){
  cancelAnimationFrame(refresh);previewRate=1;editing=on;testing=closed=false;zoom=1;drag=-1
  main.classList.toggle('editing',on)
@@ -53,7 +23,7 @@ function checkpoint(){
 }
 function view(){
  if(!editing)return
- const point=anchor(selected)||[canvas.width/2,canvas.height/2]
+ const point=anchor(selected,rig)||[canvas.width/2,canvas.height/2]
  const dx=(.5-point[0]/canvas.width)*100,dy=(.5-point[1]/canvas.height)*100
  canvas.style.transform=zoom===1?'':('scale('+zoom+') translate('+dx+'%,'+dy+'%)')
  $('#zoom').textContent=zoom+'×'
@@ -148,7 +118,7 @@ function renderPanel(){
    Object.assign(input,{min,max,step,value:p[id]})
    output=document.createElement('output');output.textContent=p[id]+unit;wrap.append(output)
   }else if(input.type==='checkbox')input.checked=p[id]
-  else input.value=p[id]||sampleSkin(i)
+  else input.value=p[id]||sampleSkin(i,art,rig)
   if(i===7&&id==='speed')input.disabled=p.sync
   let pending=false
   input.oninput=()=>{
@@ -190,7 +160,7 @@ $('#checkEye').onclick=()=>{
 $('#undo').onclick=()=>{if(historyStack.length){rig=historyStack.pop();renderPanel()}}
 $('#reset').onclick=()=>{
  checkpoint()
- const base=upgrade(structuredClone(initial))
+ const base=upgradeRig(structuredClone(initial),canvas)
  rig.parts[selected]=base.parts[selected]
  if(selected<6)rig.points[selected]=base.points[selected]
  renderPanel()
@@ -209,7 +179,7 @@ function guides(){
  const s=canvas.width/canvas.clientWidth/zoom
  for(const i of [0,1,2,3,4,5,7]){
   if(i!==selected&&!rig.parts[i].on)continue
-  const [x,y,w,h,a]=region(i)
+  const [x,y,w,h,a]=region(i,rig)
   g.save();g.strokeStyle=i===selected?'#79ffe7':'#ffffff9c';g.lineWidth=s*1.5
   if(i===selected){
    g.beginPath();g.ellipse(x,y,w,h,a,0,TAU);g.fillStyle='#7affed22';g.fill();g.stroke()
@@ -224,7 +194,7 @@ function coords(e){
  return [clamp((e.clientX-rect.left)/rect.width)*canvas.width,clamp((e.clientY-rect.top)/rect.height)*canvas.height]
 }
 function move(x,y){
- const point=anchor(selected)
+ const point=anchor(selected,rig)
  point[0]=Math.min(canvas.width-1,Math.max(0,x))
  point[1]=Math.min(canvas.height-1,Math.max(0,y))
  if(rig.manual&&selected<2)rig.unit=metrics().d
@@ -232,12 +202,12 @@ function move(x,y){
 $('#nudge').onclick=e=>{
  if(!e.target.dataset.step)return
  checkpoint()
- const [dx,dy]=e.target.dataset.step.split(',').map(Number),[x,y]=anchor(selected)
+ const [dx,dy]=e.target.dataset.step.split(',').map(Number),[x,y]=anchor(selected,rig)
  move(x+dx,y+dy);view();preview()
 }
 canvas.onpointerdown=e=>{
  if(!editing||testing||selected===6)return
- const [x,y]=coords(e),[u,v]=anchor(selected)
+ const [x,y]=coords(e),[u,v]=anchor(selected,rig)
  origin=[x,y];offset=[u-x,v-y];drag=selected;canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointermove=e=>{

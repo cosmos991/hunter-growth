@@ -1,8 +1,6 @@
 const customArt=JSON.parse(storyStorage.riftPortraits||'{}')
 function poolPortrait(i){
- const card=candidates[i],owner=cardOwner(i)
- const image=looks[owner?.id]
- if(image)return `<span class="cardPortrait userPortrait" style="background-image:url('${esc(image)}')"></span>`
+ const card=candidates[i]
  return `<span class="cardPortrait defaultPortrait"><span class="${card.style}"></span></span>`
 }
 async function portraitData(file){
@@ -13,8 +11,16 @@ async function portraitData(file){
  canvas.width=Math.max(1,Math.round(image.width*scale))
  canvas.height=Math.max(1,Math.round(image.height*scale))
  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+ const sourceScale=Math.min(1,1024/image.width,1536/image.height)
+ const original={width:Math.round(image.width*sourceScale),height:Math.round(image.height*sourceScale)}
  image.close()
- return canvas.toDataURL('image/webp',.87)
+ const data=canvas.toDataURL('image/webp',.87)
+ if(!devMode)try{
+  original.id=await portraitDigest(file)
+  const id=await portraitDigest(await(await fetch(data)).blob())
+  localStorage.setItem('liveOriginal.'+storyId+'.'+id,JSON.stringify(original))
+ }catch{}
+ return data
 }
 function poolToggle(index){
  const c=candidates[index]

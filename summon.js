@@ -104,7 +104,7 @@ function cardPortrait(i){
  if(art)return portraitMarkup(art)
  if(candidates[i].custom)return poolPortrait(i)
  const src=cardArt(i)
- return `<span class="cardPortrait" style="background-image:url(${src}.png);background-position:${i%3*50}% 0"></span>`
+ return `<span class="cardPortrait" data-preset="${i}" style="background-image:url(${src}.png);background-position:${i%3*50}% 0"></span>`
 }
 function spotlight(i,headline=''){
  const c=candidates[i]

@@ -40,8 +40,12 @@ function portraitMarkup(art){
  return `<span class="cardPortrait ${art.sprite?'avatarArt':'userPortrait'}" style="background-image:url('${esc(art.sprite||art)}')"></span>`
 }
 function saveCompanionArt(c,data){
+ const previous=companionArt(c)?.sprite
+ if(previous&&c.id&&!Object.hasOwn(looks,c.id)){
+  storyStorage.riftLooks=JSON.stringify({...looks,[c.id]:previous})
+  looks[c.id]=previous
+ }
  savePortraitKey(portraitKey(c),data)
- if(partner()===c)companionSkin(sidekick,c)
 }
 function savePortraitKey(key,data){
  const updated={...customArt}
@@ -56,8 +60,7 @@ function teamPortrait(c){
  if(picked)return portraitMarkup(picked)
  if(c.card!=null)return cardPortrait(c.card)
  const original=founderIndex(c)
- if(original>=0)return `<span class="cardPortrait founder" style="background-position:${original*100}% 0"></span>`
- if(c.id&&looks[c.id])return `<span class="cardPortrait avatarArt" style="background-image:url('${esc(looks[c.id])}')"></span>`
+ if(original>=0)return `<span class="cardPortrait founder" data-preset="${9+original}" style="background-position:${original*100}% 0"></span>`
  return `<span class="cardPortrait defaultPortrait"><span class="${isBlade(c)?'blade':'bow'}"></span></span>`
 }
 function galleryIds(){
@@ -180,9 +183,9 @@ function manageAlly(i){
  ${c.card!=null?`<button class="profileLink" onclick="inspectCard(${c.card})">${talent(c.card)}　›</button>`:''}
  <p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
  <details><summary>외형과 초상화</summary>
- <small>세로 이미지 한 장으로 모집, 동료 관리, 성장, 대화, 전투에 모두 적용돼요.</small>
+ <small>초상화는 모집, 동료 관리, 성장, 대화에 적용돼요. 전투 외형은 별도로 유지돼요.</small>
  ${portraitInput('owned:'+i,portraitKey(c))}
- <button onclick="appearance(career.contacts[${i}])">AI로 동료 외형 변경</button></details>
+ <button onclick="appearance(career.contacts[${i}])">AI로 전투 외형 변경</button></details>
  <details><summary>동행 전투 안내</summary><small>한 명이 매 턴 자동으로 싸워요. 직접 지시는 한 턴만 적용돼요. 3턴마다 공격 강화 · 보호는 한 턴 쉬고 재사용 · 회복은 구역당 2회. 승급 시험은 혼자 도전해요.</small></details>
  </div></section>`)
  bindPortrait('owned:'+i)
@@ -194,7 +197,7 @@ function portraitInput(key,storageKey=key){
 }
 function bindPortrait(key){
  const live=document.createElement("button")
- live.textContent="✦ 라이브 미리보기"
+ live.textContent="✦ 라이브 정밀 조정"
  live.className="profileLink livePreview"
  live.onclick=()=>previewCompanion(key)
  modal.querySelector(".teamBody details").before(live)
@@ -289,6 +292,6 @@ function previewCompanion(key){
  frame.src='harin/?studio=1'
  back.textContent='‹ 동료 관리로 돌아가기'
  back.onclick=()=>dialog.close()
- dialog.onclose=()=>dialog.remove()
+ dialog.onclose=()=>{dialog.remove();portraitLive.refresh()}
  dialog.append(frame,back);document.body.append(dialog);dialog.showModal()
 }

@@ -6,7 +6,7 @@ function blinkPhase(phase){
  if(phase<.45)return 1
  return 1-ease((phase-.45)/.55)
 }
-function sampleSkin(i){
+function sampleSkin(i,art,rig){
  const [u,v]=rig.points[i],part=rig.parts[i],a=part.angle*PI/180
  const width=rig.unit*part.width/100,depth=width*part.height/100
  const ctx=art.getContext('2d'),rgb=[[],[],[]]
@@ -38,17 +38,6 @@ function lidMask(){
  return c
 }
 let lidBuffer
-function eyes(amount){
- if(amount<.005)return
- for(let i=0;i<2;i++){
-  const p=rig.parts[i]
-  if(!p.on)continue
-  const s=rig.unit*p.width/6200
-  g.save();g.imageSmoothingQuality="high";g.translate(...rig.points[i]);g.rotate(p.angle*PI/180);g.scale(i?-s:s,s*p.height/100)
-  g.drawImage(eyelid(amount,p,skinTone[i]),-42,-29,84,56)
-  g.restore()
- }
-}
 // Coordinates run from the outer corner (-31) to the tear duct (+31).
 function eyelid(t,p,tone){
  const g=lidBuffer??=document.createElement('canvas').getContext('2d')

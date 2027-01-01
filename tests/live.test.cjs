@@ -23,21 +23,21 @@ test('missing face requires manual placement before blinking',()=>check(`
  assert.equal(r.blink,false)
 `))
 test('precision controls keep old anchors, independent eyes and wink settings',()=>{
- const editor=fs.readFileSync(__dirname+'/../harin/editor.js','utf8')
+ const editor=fs.readFileSync(__dirname+'/../harin/rig.js','utf8')
  vm.runInNewContext(editor+`
- const rig=upgrade({points:[[80,90],[130,100],[40,110],[110,190]],width:61,blink:true,wink:true})
+ const rig=upgradeRig({points:[[80,90],[130,100],[40,110],[110,190]],width:61,blink:true,wink:true},canvas)
  assert.equal(rig.points.length,6)
  assert.equal(rig.parts[0].width,61)
  assert.equal(rig.parts[1].on,false)
  assert.equal(rig.parts[4].on,false)
- const before=region(1)
+ const before=region(1,rig)
  rig.parts[0].angle=42
  rig.parts[0].height=140
  rig.parts[0].width=74
- assert.deepEqual(region(1),before)
- assert.equal(upgrade(rig),rig)
+ assert.deepEqual(region(1,rig),before)
+ assert.equal(upgradeRig(rig,canvas),rig)
  assert.equal(rig.points.length,6)
- assert.equal(region(0)[4],42*PI/180)
+ assert.equal(region(0,rig)[4],42*PI/180)
  `,{assert,canvas:{width:300,height:500},$:()=>({}),startViewer(){},PI:Math.PI,sin:Math.sin,clamp:v=>Math.min(1,Math.max(0,v))})
 })
 test('blink has a quick closure, contact interval, slower rise and clean endpoints',()=>{
@@ -75,4 +75,38 @@ test('chest motion is opt-in, anchored at its edge and uses a delayed breath',()
  part.sync=false
  assert.notEqual(linked,chestPhase(.5,part,{speed:100}))
  `,{assert})
+})
+test('compressed portrait uses original motion coordinates and keeps its own edits',()=>{
+ const source=fs.readFileSync(__dirname+'/../harin/rig.js','utf8')
+ const data={'liveOriginal.one.small':{id:'original',width:800,height:1000},'liveRig.one.original':{points:[[100,200]],unit:60,parts:[null,null,null,null,null,null,null,{center:[300,360]}]}}
+ const localStorage={getItem:k=>JSON.stringify(data[k]??null)}
+ vm.runInNewContext(source+`
+ const copy=storedRig('one','small',400,500)
+ assert.equal(copy.points[0].join(),'50,100')
+ assert.equal(copy.parts[7].center.join(),'150,180')
+ assert.equal(copy.unit,30)
+ assert.equal(storedRig('two','small',400,500),null)
+ data['liveRig.one.small']={unit:35}
+ assert.equal(storedRig('one','small',400,500).unit,35)
+ `,{assert,data,localStorage})
+})
+test('battle selects only a combat sprite, regardless of illustration changes',()=>{
+ const source=fs.readFileSync(__dirname+'/../appearance.js','utf8')
+ vm.runInNewContext(source+`
+ const c={card:2,id:'a'},el={style:{}}
+ let art='portrait'
+ function companionArt(){return art}
+ combatSkin(el,c)
+ assert.equal(el.style.backgroundImage,'url(hunters.png)')
+ art={sprite:'old'}
+ combatSkin(el,c)
+ assert.match(el.style.backgroundImage,/old/)
+ looks.a='battle'
+ art='changed'
+ combatSkin(el,c)
+ assert.match(el.style.backgroundImage,/battle/)
+ c.custom=true;looks.a=null
+ combatSkin(el,c)
+ assert.equal(el.style.backgroundImage,'')
+ `,{assert,storyStorage:{}})
 })

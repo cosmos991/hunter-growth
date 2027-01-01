@@ -58,8 +58,6 @@
 @media(prefers-reduced-motion:no-preference){.teamHero .cardPortrait,.teamTile{animation:teamIn .24s ease-out}@keyframes teamIn{from{opacity:.3;transform:translateY(5px)}}}
 #modal:has(.teamGallery){scroll-padding:108px 0 70px}
 
-#sidekick.sharedPortrait{border:2px solid #b8f5ff;border-radius:50%;background-color:#13213b;box-shadow:0 0 0 2px #20486e,0 0 12px #70daff77;image-rendering:auto}
-#sidekick.sharedPortrait:after{display:none}
 .sharedPortrait{image-rendering:auto}
 .cardPortrait.avatarArt{background-size:contain;background-position:center;background-repeat:no-repeat}
 .teamControls.scopes{gap:0;border-bottom:1px solid #344960}

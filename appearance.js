@@ -18,12 +18,12 @@ async function hunterSquare(src,width){
  canvas.getContext('2d').drawImage(img,0,0,size,size,0,0,width,width)
  return canvas.toDataURL('image/jpeg',.91)
 }
-function companionSkin(el,c,preview){
- const art=preview?null:companionArt(c)
- const portrait=typeof art==='string'
- const src=preview||art?.sprite||art||looks[c.id]
- el.classList.toggle('sharedPortrait',portrait)
- if(el.classList.contains('chatAlly'))el.classList.toggle('illustrated',portrait)
+// A legacy AI sprite can still live in the old combined portrait slot.
+function battleSprite(c){
+ return Object.hasOwn(looks,c.id)?looks[c.id]:companionArt(c)?.sprite
+}
+function combatSkin(el,c,preview){
+ const src=preview||battleSprite(c)
  if(!src&&c.card!=null&&!c.custom){
   el.style.backgroundImage='url(hunters.png)'
   el.style.backgroundSize='300% 300%'
@@ -31,12 +31,30 @@ function companionSkin(el,c,preview){
   return
  }
  el.style.backgroundImage=src?'url("'+src+'")':''
- el.style.backgroundSize=portrait?'cover':src?'contain':''
- el.style.backgroundPosition=portrait?'center 15%':src?'center':''
+ el.style.backgroundSize=src?'contain':''
+ el.style.backgroundPosition=src?'center':''
+}
+function companionSkin(el,c){
+ const art=companionArt(c),founder=founderIndex(c)
+ const index=founder>=0?9+founder:c.card!=null&&!c.custom?c.card:-1
+ const illustrated=typeof art==='string'||!art&&index>=0
+ el.classList.toggle('sharedPortrait',typeof art==='string')
+ if(el.classList.contains('chatAlly'))el.classList.toggle('illustrated',illustrated)
+ delete el.dataset.preset
+ if(!art&&index>=0){
+  el.dataset.preset=index
+  el.style.backgroundImage='url('+(index>=9?'founders':cardArt(index))+'.png)'
+  el.style.backgroundSize=index>=9?'200% auto':'300% auto'
+  el.style.backgroundPosition=(index>=9?(index-9)*100:index%3*50)+'% top'
+  return
+ }
+ const src=art?.sprite||art
+ el.style.backgroundImage=src?'url("'+src+'")':''
+ el.style.backgroundSize=illustrated?'cover':src?'contain':''
+ el.style.backgroundPosition=illustrated?'center 15%':src?'center':''
 }
 async function companionSquare(c,output){
- const art=companionArt(c)
- const source=art?.sprite||art||looks[c.id]
+ const source=battleSprite(c)
  const image=new Image()
  image.src=output||source||(c.card!=null&&!c.custom?'hunters.png':'party.png')
  await image.decode()
@@ -88,7 +106,7 @@ function appearance(ally=null){
  <button id="makeLook" class="on">현재 모습으로 시안 생성</button>
  <output role="status"></output>
  <div id="compareLook" hidden><div class="row"><button id="compare">현재 모습 보기</button><button id="applyLook" class="on">시안 적용</button></div></div>
- <small>${ally?'시안을 적용하면 기존 초상화를 대체하고 모집부터 전투까지 모든 화면에 표시돼요. 배경 분리를 위해 선명한 초록색은 피하세요.':'이 이야기의 무기 종류별로 저장돼요. 장비 등급이나 방어구가 바뀌어도 다시 생성하기 전까지 유지됩니다.'}</small></section>`)
+ <small>${ally?'시안은 전투 외형에만 적용돼요. 동료 초상화와 라이브 설정은 유지돼요. 배경 분리를 위해 선명한 초록색은 피하세요.':'이 이야기의 무기 종류별로 저장돼요. 장비 등급이나 방어구가 바뀌어도 다시 생성하기 전까지 유지됩니다.'}</small></section>`)
  modal.scrollTop=0
  const root=modal.querySelector('.lookLab'),get=s=>root.querySelector(s)
  get('#whoLooks').onchange=ev=>appearance(career.contacts[ev.target.value])
@@ -100,31 +118,24 @@ function appearance(ally=null){
  function display(next){
   showingNew=next
   const src=next?preview:looks[i]
-  if(ally)companionSkin(get('.lookScene div'),ally,next?preview:null)
+  if(ally)combatSkin(get('.lookScene div'),ally,next?preview:null)
   else get('.lookScene div').style.backgroundImage=src?'url("'+src+'")':'none'
   get('#lookStage').textContent=next?'새 시안':'현재 외형'
   get('#compare').textContent=next?'현재 모습 보기':'시안 보기'
   get('#compareLook').hidden=!preview
   get('#applyLook').disabled=!next
-  get('#originalLook').disabled=!looks[i]&&!(ally&&customArt[portraitKey(ally)])
+  get('#originalLook').disabled=!(ally?battleSprite(ally):looks[i])
  }
  function save(src){
-  if(ally&&(src||customArt[portraitKey(ally)])){
-   try{saveCompanionArt(ally,src?{sprite:src}:null)}
-   catch{notice.textContent='저장 공간이 부족해요. 기존 외형은 유지됩니다.';return}
-   preview=null;display(false)
-   notice.textContent=src?'모든 화면에 적용했어요.':'기본 초상화로 복원했어요.'
-   return
-  }
   const updated={...looks}
-  if(src)updated[i]=src
+  if(src||ally)updated[i]=src
   else delete updated[i]
   try{storyStorage.riftLooks=JSON.stringify(updated)}
   catch{notice.textContent='저장 공간이 부족해요. 기존 외형은 유지됩니다.';return}
-  if(src)looks[i]=src
+  if(src||ally)looks[i]=src
   else delete looks[i]
   preview=null;display(false)
-  if(ally&&partner()===ally)companionSkin(sidekick,ally)
+  if(ally&&partner()===ally)combatSkin(sidekick,ally)
   notice.textContent=src?'전투에 적용했어요.':'기본 외형으로 복원했어요.'
  }
  get('#originalLook').onclick=()=>{if(confirm('저장된 외형을 지우고 기본 모습으로 돌아갈까요?'))save(null)}

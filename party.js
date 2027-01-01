@@ -7,7 +7,7 @@ function initSupport(saved){
  battle.classList.toggle('duo',!!ally)
  if(!ally)return
  sidekick.className=isBlade(ally)?'blade':''
- companionSkin(sidekick,ally)
+ combatSkin(sidekick,ally)
  sidekick.setAttribute('aria-label',ally.name)
 }
 function isBlade(c){return c.style?c.style==='blade':/검|방패|기사|전사|탱커|수호/.test(c.role||'')}
