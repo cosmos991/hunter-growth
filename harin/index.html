@@ -38,6 +38,9 @@ aside button{padding:8px 6px;font-size:12px;white-space:nowrap}
 #tip{position:absolute;bottom:6px;max-width:96%;padding:5px 10px;font-size:11px;color:white;border-radius:16px;background:#020919bf;pointer-events:none}
 @media(max-height:620px){#fields{max-height:135px}#tools{top:4px;right:4px}#tools button{padding:6px 8px}}
 @media(max-height:550px){aside{max-height:60dvh;padding:5px;gap:3px}aside button{padding:6px}}
+#scrub:not([hidden]){position:absolute;bottom:7px;display:flex;align-items:center;gap:10px;background:#081628e8;padding:6px 14px;border:1px solid #54728a;border-radius:20px;color:#ebfafa;font-size:12px}
+#scrub input{width:min(40vw,190px);height:24px;accent-color:#86efd9}
+#scrub output{color:#94f5e7;min-width:35px;text-align:right}
 </style>
 <main><header><b>✦ LIVE</b><button id="load">그림 선택</button><button id="play">원본 보기</button><button id="adjust" class="primary">정밀 조정</button></header>
 <section><canvas aria-label="동료 라이브 일러스트"></canvas>
@@ -46,7 +49,8 @@ aside button{padding:8px 6px;font-size:12px;white-space:nowrap}
 <button id="pick" class="primary">내 그림 선택</button> <button id="demo">기본 동료 체험</button>
 <div id="message" role="status">그림과 설정은 이 브라우저에만 저장돼요.</div></div>
 <div id="tools" hidden><button id="zoom" aria-label="확대">1×</button><button id="checkEye">눈 감기</button><button id="rate" hidden aria-label="미리보기 배속">1배속</button><button id="test">▶ 미리보기</button></div>
-<div id="tip" hidden></div></section>
+<label id="scrub" hidden>눈 감김<input type="range" min="0" max="100" value="100"><output>100%</output></label>
+<div id="tip"  hidden></div></section>
 <input type="file" accept="image/*" hidden>
 <footer><div><strong></strong><span id="source" role="status"></span></div><select aria-label="동료 선택"></select><button id="forget">삭제</button></footer>
 <aside hidden>
@@ -55,4 +59,4 @@ aside button{padding:8px 6px;font-size:12px;white-space:nowrap}
 <div id="fields"></div>
 <nav id="bar"><button id="cancel">취소</button><button id="undo">되돌리기</button><button id="reset">부위 초기화</button><button id="save" class="primary">저장 · 재생</button></nav>
 </aside></main>
-<script src="anime-lbp.js"></script><script src="track.js"></script><script src="live.js?v=fine1"></script><script src="editor.js?v=fine1"></script></html>
+<script src="anime-lbp.js"></script><script src="track.js"></script><script src="lids.js?v=lid1"></script><script src="live.js?v=lid1"></script><script src="editor.js?v=lid1"></script></html>

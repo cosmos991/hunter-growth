@@ -1,13 +1,17 @@
 // Handle locations are image pixels. Angles and region sizes stay independent when an eye is moved.
 const labels=['왼눈','오른눈','머리 A','어깨','머리 B','얼굴','효과']
 let previewRate=1,selected=0,zoom=1,testing=false,closed=false,backup,historyStack=[],origin,offset,refresh
+const eyelidDefaults={weight:100,lashes:100,shadow:100,fold:65}
 function upgrade(r){
- if(r.parts)return r
+ if(r.parts){
+  for(let i=0;i<2;i++)r.parts[i]={...eyelidDefaults,...r.parts[i]}
+  return r
+ }
  const [l,q,h]=r.points,dx=q[0]-l[0],dy=q[1]-l[1],d=Math.max(4,Math.hypot(dx,dy))
  const x=(l[0]+q[0])/2,y=(l[1]+q[1])/2,a=Math.round(Math.atan2(dy,dx)*180/PI)
  const limit=(v,n)=>clamp(v/n)*(n-1)
  r.points.push([limit(2*x-h[0],canvas.width),h[1]],[limit(x+sin(a*PI/180)*d*.42,canvas.width),limit(y-d*.4,canvas.height)])
- const eye=on=>({on,width:r.width,height:100,angle:a,ink:'#421923',tint:'',curve:100})
+ const eye=on=>({...eyelidDefaults,on,width:r.width,height:100,angle:a,ink:'#421923',tint:'',curve:100})
  const motion=(width,height,angle,speed=100)=>({on:true,width,height,angle,strength:100,speed,soft:11})
  const direction=Math.round(-Math.atan2(h[0]-x,h[1]-y)*180/PI)
  r.parts=[eye(r.blink||r.manual),eye((r.blink||r.manual)&&!r.wink),motion(72,118,direction),motion(215,83,0),{...motion(72,118,-direction,88),on:false},motion(133,159,a),{interval:3.4,duration:270,particles:24,magic:true,follow:100}]
@@ -48,6 +52,9 @@ function preview(){
  $('#test').setAttribute('aria-pressed',testing)
  $('#checkEye').hidden=selected>1||testing
  $('#checkEye').setAttribute('aria-pressed',closed)
+ $('#checkEye').textContent=closed?'눈 뜨기':'눈 감기'
+ $('#scrub').hidden=!closed
+ $('#tip').hidden=closed
  $('#tip').textContent=testing?'실시간 미리보기 · 화면을 눌러 반응 확인':selected===6?'깜빡임은 양쪽 눈에 함께 적용돼요':labels[selected]+' · 점을 끌거나 화살표로 이동'
  if(testing)rebuild()
  else if(closed)refreshSkin()
@@ -75,6 +82,10 @@ function renderPanel(){
   range('height','높이',10,270)
   if(i<2){
    range('curve','눈 감는 깊이',55,135)
+   range('fold','쌍꺼풀 선',0,150)
+   range('weight','속눈썹 두께',30,175)
+   range('lashes','속눈썹 길이',0,155)
+   range('shadow','눈꺼풀 음영',0,165)
    range('ink','속눈썹 색','color')
    range('tint','눈꺼풀 색','color')
   }else{
@@ -121,7 +132,15 @@ $('#rate').onclick=()=>{
  $('#rate').textContent=previewRate+'배속'
 }
 $('#test').onclick=()=>{testing=!testing;closed=false;preview()}
-$('#checkEye').onclick=()=>{closed=!closed;testing=false;preview()}
+$('#scrub input').oninput=e=>{
+ $('#scrub output').textContent=e.target.value+'%'
+ frame()
+}
+$('#checkEye').onclick=()=>{
+ closed=!closed;testing=false
+ $('#scrub input').value=100;$('#scrub output').textContent='100%'
+ preview()
+}
 $('#undo').onclick=()=>{if(historyStack.length){rig=historyStack.pop();renderPanel()}}
 $('#reset').onclick=()=>{
  checkpoint()
@@ -139,7 +158,7 @@ $('#save').onclick=()=>{
  paused=false;sync();rebuild();edit(false)
 }
 function guides(){
- if(closed){eyes(1);return}
+ if(closed){eyes(+$('#scrub input').value/100);return}
  if(selected===6)return
  const s=canvas.width/canvas.clientWidth/zoom
  for(const i of [0,1,2,3,4,5]){

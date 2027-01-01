@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d',{alpha:false})
 const {sin,cos,PI}=Math,TAU=PI*2,clamp=x=>Math.max(0,Math.min(1,x))
 let headLayer,shoulderLayer,hairLayer,art,t=0,hit=-10,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,side=0,target=0,raf,serial=0
-const main=$('main'),picker=$('input')
+const main=$('main'),picker=$('input[type=file]')
 let story='original'
 try{story=JSON.parse(localStorage.riftLibrary||'{}').active||story}catch{}
 function storeFile(mode,file){
@@ -76,11 +76,6 @@ function metrics(){
  return {x,y,d,h,b,angle:Math.atan2(r[1]-l[1],r[0]-l[0])}
 }
 let secondHair
-function sampleSkin(i){
- const [u,v]=rig.points[i]
- const px=art.getContext('2d').getImageData(Math.min(art.width-1,Math.floor(u)),Math.min(art.height-1,Math.floor(v+rig.unit*.23)),1,1).data
- return '#'+Array.from(px.slice(0,3),n=>n.toString(16).padStart(2,'0')).join('')
-}
 function rebuild(){
  function oval(i){
   if(!rig.parts[i].on)return null
@@ -132,35 +127,6 @@ function star(x,y,r,angle){
  }
  g.fill();g.restore()
 }
-function eyes(amount){
- if(amount<.015)return
- for(const right of [false,true]){
-  const i=Number(right),part=rig.parts[i]
-  if(!part.on)continue
-  const s=rig.unit*part.width/6200
-  g.save();g.translate(...rig.points[i]);g.rotate(part.angle*PI/180);g.scale(right?-s:s,s*part.height/100);g.translate(-31,-10)
-  // Draw the descending lid and curved lash separately, from the outer corner inward.
-  const h=amount*20*part.curve/100
-  const skin=g.createLinearGradient(0,-10,0,24)
-  const rgb=parseInt(skinTone[i].slice(1),16)
-  const shade=f=>'rgb('+[rgb>>16,rgb>>8&255,rgb&255].map(v=>Math.round(v*f)).join(',')+')'
-  skin.addColorStop(0,shade(.91));skin.addColorStop(.48,skinTone[i]);skin.addColorStop(1,shade(1.06))
-  g.strokeStyle='#b7787c';g.lineWidth=.85
-  g.beginPath();g.moveTo(5,-6);g.quadraticCurveTo(30,-14,58,3);g.stroke()
-  g.fillStyle=skin;g.beginPath()
-  g.moveTo(-2,-2);g.quadraticCurveTo(30,-19,62,6)
-  g.quadraticCurveTo(35,-9+h*2.35,2,1+h*.55);g.closePath();g.fill()
-  g.fillStyle=part.ink;g.beginPath()
-  g.moveTo(-8,-3+h*.49);g.quadraticCurveTo(33,-11+h*2.38,63,6+h*.4)
-  g.quadraticCurveTo(36,1+h*2.06,5,6+h*.48);g.closePath();g.fill()
-  g.strokeStyle=part.ink;g.lineWidth=1.65
-  for(let k=0;k<3;k++){
-   g.beginPath();g.moveTo(5+k*4,1+h*.58+k*1.7)
-   g.quadraticCurveTo(-2+k*4,1+h*.59,-7+k*3,-5+k*2+h*.53);g.stroke()
-  }
-  g.restore()
- }
-}
 function cut(shape,blur){
  const out=document.createElement('canvas')
  out.width=art.width;out.height=art.height
@@ -197,8 +163,8 @@ function draw(){
  side+=(target-side)*.09
  const breath=body.on?sin(t*1.72*body.speed/100)*body.strength/100:0
  const tilt=(.005*sin(t*1.12*head.speed/100)+.009*side*fx.follow/100+.017*react)*head.strength/100
- const blink=clamp(1.45-Math.abs((t%fx.interval)-fx.interval/2)*2900/fx.duration)
- const lid=Math.max(blink,clamp(1.7-Math.abs(age-.28)*7))
+ const blink=blinkPhase((t%fx.interval-fx.interval/2)*1000/fx.duration+.4)
+ const lid=Math.max(blink,blinkPhase((age-.1)/.46))
  for(const i of [2,4]){
   if(!p[i].on)continue
   const phase=t*p[i].speed/100+(i===4?1.65:0)

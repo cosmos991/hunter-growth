@@ -40,3 +40,18 @@ test('precision controls keep old anchors, independent eyes and wink settings',(
  assert.equal(region(0)[4],42*PI/180)
  `,{assert,canvas:{width:300,height:500},$:()=>({}),startViewer(){},PI:Math.PI,sin:Math.sin,clamp:v=>Math.min(1,Math.max(0,v))})
 })
+test('blink has a quick closure, contact interval, slower rise and clean endpoints',()=>{
+ const lids=fs.readFileSync(__dirname+'/../harin/lids.js','utf8')
+ vm.runInNewContext(lids+`
+ assert.equal(blinkPhase(-1),0)
+ assert.equal(blinkPhase(0),0)
+ assert.equal(blinkPhase(.34),1)
+ assert.equal(blinkPhase(.45),1)
+ assert.equal(blinkPhase(1),0)
+ assert.ok(blinkPhase(.2)>blinkPhase(.8))
+ for(let i=0;i<100;i++){
+  const value=blinkPhase(i/100)
+  assert.ok(value>=0&&value<=1)
+ }
+ `,{assert})
+})
