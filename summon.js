@@ -83,19 +83,22 @@ function drawBatch(count,force){
  career.drawLog=[...batch.slice().reverse(),...(career.drawLog||[])].slice(0,50)
  return batch
 }
-function starUp(i){
+function starUp(i,stay=false){
  const c=career.contacts[i],g=growth(c)
  if(!(career.shards>=3)||(g.stars||0)>=5)return
  career.shards-=3
  g.stars=(g.stars||0)+1
  persist()
- allySheet(i)
+ if(stay)manageAlly(i)
+ else allySheet(i)
 }
-function starPanel(i){
+function starPanel(i,stay=false){
  const stars=growth(career.contacts[i]).stars||0
- return `<div class="starPanel"><b>돌파　${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</b>
- <small>단계마다 공격 +2 · 보호와 회복 +1<br>공용 조각 ${career.shards||0}개 보유</small>
- <button onclick="starUp(${i})" ${stars>=5||!(career.shards>=3)?'disabled':''}>${stars>=5?'최대 돌파':'조각 3개로 돌파'}</button></div>`
+ const shards=career.shards||0
+ return `<div class="starPanel"><div><b>돌파　${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</b>
+ <small>공용 조각 ${shards}개 보유</small></div>
+ <button onclick="starUp(${i},${stay})" ${stars>=5||shards<3?'disabled':''}>${stars>=5?'최대 돌파':shards<3?'조각 '+(3-shards)+'개 부족':'조각 3개로 돌파'}</button>
+ <small>단계마다 공격 +2 · 보호와 회복 +1${stars<5&&shards<3?'<br>중복 모집으로 조각 3개를 모으면 돌파할 수 있어요.':''}</small></div>`
 }
 function cardArt(i){return ['radiant','ember','dawn'][Math.floor(i/3)]
 }
@@ -113,7 +116,9 @@ function spotlight(i,headline=''){
 function inspectCard(i){
  const c=candidates[i],owner=cardOwner(i)
  const ids=activeCards(),pos=ids.indexOf(i)
- show(`<section class="scoutDesk profileArt">${spotlight(i)}
+ show(`<section class="scoutDesk profileArt">
+ ${owner?`<button class="manageOwned" onclick="manageAlly(${career.contacts.indexOf(owner)})">동료 관리 · 돌파　★${growth(owner).stars||0}　›</button>`:''}
+ ${spotlight(i)}
  <p><strong>${c.ownerId?'보유 동료 · 중복 시 돌파':talent(i)}</strong></p><p>${esc(c.bio)}</p>
  ${owner?`<div class="row"><button onclick="allySheet(${career.contacts.indexOf(owner)})">성장 · ★${growth(owner).stars||0}</button><button class="on" onclick="joinParty(${career.contacts.indexOf(owner)})" ${growth(owner).injury===career.day?'disabled':''}>${owner===partner()?'동행 해제':'동행'}</button></div>`:''}
  <div class="row"><button onclick="inspectCard(${ids[(Math.max(0,pos)+ids.length-1)%ids.length]})">‹ 이전</button><button onclick="recruitDesk()">모집소</button><button onclick="inspectCard(${ids[(pos+1)%ids.length]})">다음 ›</button></div></section>`)
@@ -139,6 +144,7 @@ function summon(n,force){
 function showRecruitResults(batch){
  const best=batch.reduce((a,b)=>recruitRates[candidates[b.index].rarity]<recruitRates[candidates[a.index].rarity]?b:a)
  show(`<section class="scoutDesk results"><h3>모집 완료　<small>남은 모집권 ${ticketLabel()}</small></h3>
+ <button class="manageOwned" onclick="manageAlly(${career.contacts.indexOf(cardOwner(best.index))})">${esc(candidateName(best.index))} 관리 · 돌파　›</button>
  <div onclick="inspectCard(${best.index})">${spotlight(best.index,best.fresh?'신규 영입':'돌파 ★'+best.stars)}</div>
  ${devMode?'<div class="row"><button onclick="replayTest()">연출 다시 보기</button><button onclick="devPanel()">개발자 모드</button></div>':''}
  ${batch.map(drawEntry).join('')}
@@ -148,6 +154,7 @@ function showRecruitResults(batch){
 function recruitDesk(){
  const left=30-(career.pity||0)
  show(`<section class="scoutDesk">
+ <button class="manageOwned" onclick="social()">동료 관리 · 돌파　›</button>
  <div class="recruitArt"><button onclick="inspectCard(0)">${cardPortrait(0)}</button><button onclick="inspectCard(1)">${cardPortrait(1)}</button><div><b>백야와 월식</b><small>SSR　백하린　✦　서은월</small></div></div>
  <div class="row"><strong>모집권 ${ticketLabel()}</strong><small>공용 조각 ${career.shards||0}개</small></div>
  <p>최대 ${left}회 안에 SSR 확정</p>
@@ -162,6 +169,6 @@ function recruitDesk(){
  <small>평소 확률 기준 · 확정 모집 시 SSR ${activeCards('SSR').length}명 각 ${cardOdds('SSR',true)}<br>R은 F급, SR은 E급, SSR은 D급으로 시작해요.</small>
  <div class="cardGrid">${activeCards().map(i=>{const {rarity,role}=candidates[i];return `<button class="${rarity}" onclick="inspectCard(${i})">${cardPortrait(i)}<b>${rarity} ${cardOdds(rarity)}</b><br>${esc(candidateName(i))}<small>${esc(role)}<br>${cardOwner(i)?'보유 ★'+(cardOwner(i).growth?.stars||0):'미보유'}</small></button>`}).join('')}</div></details>
  <details><summary>최근 모집 기록 · 최대 50회</summary>${career.drawLog?.length?career.drawLog.map(e=>drawEntry(e,0)).join(''):'아직 모집 기록이 없어요.'}</details>
- <button onclick="social()">동료 관리</button></section>`)
+ </section>`)
  modal.scrollTop=0
 }

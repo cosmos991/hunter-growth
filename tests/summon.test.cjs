@@ -93,3 +93,18 @@ test('test controls require developer mode and preserve the normal pity counter'
  assert.equal(career.pity,0)
  assert.equal(career.tickets,0)
 `))
+test('direct breakthrough stays in management and reflects available shards',()=>check(`
+ const c=drawCard(0)
+ let opened=-1
+ function manageAlly(i){opened=i}
+ career.shards=2
+ assert.match(starPanel(0,true),/조각 1개 부족/)
+ starUp(0,true)
+ assert.equal(career.shards,2)
+ career.shards=3
+ starUp(0,true)
+ assert.equal(opened,0)
+ assert.equal(career.shards,0)
+ assert.equal(career.contacts[0].growth.stars,1)
+ assert.match(starPanel(0,true),/★☆☆☆☆/)
+`))

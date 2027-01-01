@@ -11,11 +11,15 @@ function allyStatsCard(c){
  <small>공격 ${attack} → 강화 ${burst}　보호 ${shield}　회복 ${heal}</small>`
 }
 const gallery={scope:'all',context:'동료 관리',filter:'all',sort:'party',scroll:0}
+function teamCount(){
+ const active=partner()
+ return '보유 '+career.contacts.length+'명'+(active?' · 동행 '+active.name:'')
+}
 function updateTeamBadge(){
- const badge=document.getElementById('teamButton')
+ const badge=document.getElementById('teamCount')
  if(!badge)return
  document.getElementById('allyUpdates').hidden=!career.contacts.length
- badge.textContent='동료 관리 · '+career.contacts.length+'명'+(partner()?'　동행 '+partner().name:'')
+ badge.textContent=teamCount()
 }
 function founderIndex(c){
  return c?.founder??recruits.findIndex(a=>a.name===c?.name&&c?.card==null)
@@ -122,6 +126,7 @@ function openRoster(key){
  <div class="teamIdentity"><b>${c.rarity||''}　${esc(c.role)}</b>
  <h3>${esc(c.name)}</h3><small>미보유 · ${label}</small></div></div>
  <div class="teamBody">
+ <small class="lockedTeam">영입하면 돌파와 성장, 장비 관리가 열려요.</small>
  <details open><summary>외형과 초상화</summary>
  <small>미리 바꾼 일러스트는 영입한 뒤에도 유지돼요.</small>
  ${portraitInput(key)}</details>
@@ -178,6 +183,7 @@ function manageAlly(i){
  <div class="row"><span data-relation="${i}">${relation(c)} · 친밀도 ${c.bond} · 신뢰 ${j.trust}</span>
  <button class="on" onclick="joinParty(${i},true)" ${g.injury===career.day?'disabled':''}>${active?'동행 해제':g.injury===career.day?'치료 중':'동행하기'}</button></div>
  <div class="teamStats">${[['공격',stats.attack],['강화',stats.burst],['보호',stats.shield],['회복',stats.heal]].map(([label,n])=>`<span>${label}<b>${n}</b></span>`).join('')}</div>
+ ${starPanel(i,true)}
  <div class="teamActions"><button class="growthLink" onclick="allySheet(${i})">성장 · 장비 ›</button><button onclick="showJournal(career.contacts[${i}])">관계와 기억 ›</button></div>
  <div class="row">${[['만남','대화'],['단말','단말'],['데이트','데이트']].map(([key,label])=>`<button onclick="chat('${key}',career.contacts[${i}])">${label}</button>`).join('')}</div>
  ${c.card!=null?`<button class="profileLink" onclick="inspectCard(${c.card})">${talent(c.card)}　›</button>`:''}
