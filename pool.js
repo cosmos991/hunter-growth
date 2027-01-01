@@ -1,7 +1,7 @@
 const customArt=JSON.parse(storyStorage.riftPortraits||'{}')
 function poolPortrait(i){
  const card=candidates[i],owner=cardOwner(i)
- const image=customArt[i]||looks[owner?.id]
+ const image=looks[owner?.id]
  if(image)return `<span class="cardPortrait userPortrait" style="background-image:url('${esc(image)}')"></span>`
  return `<span class="cardPortrait defaultPortrait"><span class="${card.style}"></span></span>`
 }

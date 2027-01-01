@@ -17,12 +17,31 @@ function updateTeamBadge(){
  document.getElementById('allyUpdates').hidden=!career.contacts.length
  badge.textContent='동료 관리 · '+career.contacts.length+'명'+(partner()?'　동행 '+partner().name:'')
 }
+function companionArt(c,index=c?.card){
+ const personal=c?.id&&customArt['ally:'+c.id]
+ if(personal)return personal
+ if(index==null&&c?.id){
+  const linked=customPool.findIndex(a=>a.ownerId===c.id)
+  if(linked>=0)index=baseCount+linked
+ }
+ return index!=null?customArt[index]:null
+}
+function portraitMarkup(art){
+ return `<span class="cardPortrait ${art.sprite?'avatarArt':'userPortrait'}" style="background-image:url('${esc(art.sprite||art)}')"></span>`
+}
+function saveCompanionArt(c,data){
+ const key='ally:'+c.id,updated={...customArt}
+ if(data)updated[key]=data
+ else delete updated[key]
+ storyStorage.riftPortraits=JSON.stringify(updated)
+ if(data)customArt[key]=data
+ else delete customArt[key]
+ if(partner()===c)companionSkin(sidekick,c)
+}
 function teamPortrait(c){
- const picked=c.id&&customArt['ally:'+c.id]
- if(picked)return `<span class="cardPortrait userPortrait" style="background-image:url('${esc(picked)}')"></span>`
+ const picked=companionArt(c)
+ if(picked)return portraitMarkup(picked)
  if(c.card!=null)return cardPortrait(c.card)
- const linked=c.id?customPool.findIndex(a=>a.ownerId===c.id):-1
- if(linked>=0&&customArt[baseCount+linked])return cardPortrait(baseCount+linked)
  const original=recruits.findIndex(a=>a.name===c.name)
  if(original>=0)return `<span class="cardPortrait founder" style="background-position:${original*100}% 0"></span>`
  if(c.id&&looks[c.id])return `<span class="cardPortrait avatarArt" style="background-image:url('${esc(looks[c.id])}')"></span>`
@@ -94,11 +113,11 @@ function manageAlly(i){
  ${c.card!=null?`<button class="profileLink" onclick="inspectCard(${c.card})">${talent(c.card)}　›</button>`:''}
  <p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
  <details><summary>외형과 초상화</summary>
- <small>목록과 관리 화면에 쓸 세로 이미지를 선택하세요. 전투 외형은 그대로 유지돼요.</small>
+ <small>세로 이미지 한 장으로 모집, 동료 관리, 성장, 대화, 전투에 모두 적용돼요.</small>
  <input type="file" aria-label="초상화 선택" accept="image/png,image/jpeg,image/webp">
  <small role="status"></small>
  ${c.id&&customArt['ally:'+c.id]?`<button onclick="setTeamPortrait(${i},null)">기본 초상화로 복원</button>`:''}
- <button onclick="appearance(career.contacts[${i}])">AI 전투 외형 변경</button></details>
+ <button onclick="appearance(career.contacts[${i}])">AI로 동료 외형 변경</button></details>
  <details><summary>동행 전투 안내</summary><small>한 명이 매 턴 자동으로 싸워요. 직접 지시는 한 턴만 적용돼요. 3턴마다 공격 강화 · 보호는 한 턴 쉬고 재사용 · 회복은 구역당 2회. 승급 시험은 혼자 도전해요.</small></details>
  </div></section>`)
  const input=modal.querySelector('input')
@@ -111,12 +130,7 @@ async function setTeamPortrait(i,file){
   const data=file?await portraitData(file):null
   if(!notice.isConnected||!modal.open)return
   if(!c.id){c.id=crypto.randomUUID();persist()}
-  const key='ally:'+c.id,updated={...customArt}
-  if(data)updated[key]=data
-  else delete updated[key]
-  storyStorage.riftPortraits=JSON.stringify(updated)
-  if(data)customArt[key]=data
-  else delete customArt[key]
+  saveCompanionArt(c,data)
   manageAlly(i)
  }catch{notice.textContent='초상화를 저장하지 못했어요. 파일 형식과 저장 공간을 확인하세요.'}
 }

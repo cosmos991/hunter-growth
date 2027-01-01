@@ -100,6 +100,8 @@ function starPanel(i){
 function cardArt(i){return ['radiant','ember','dawn'][Math.floor(i/3)]
 }
 function cardPortrait(i){
+ const art=companionArt(cardOwner(i),i)
+ if(art)return portraitMarkup(art)
  if(candidates[i].custom)return poolPortrait(i)
  const src=cardArt(i)
  return `<span class="cardPortrait" style="background-image:url(${src}.png);background-position:${i%3*50}% 0"></span>`

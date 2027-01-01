@@ -18,7 +18,7 @@ test('gallery sorting and filtering keep the original contact indices',()=>check
  assert.equal(galleryIds().join(),'2,1,0')
  assert.equal(partner(),career.contacts[1])
 `))
-test('a portrait override takes priority without replacing the battle sprite',()=>check(`
+test('legacy uploads take priority and preserve the earlier sprite for reset',()=>check(`
  const c=career.contacts[0]
  c.name=recruits[0].name
  looks[c.id]='battle'
@@ -26,4 +26,23 @@ test('a portrait override takes priority without replacing the battle sprite',()
  customArt['ally:'+c.id]='portrait'
  assert.match(teamPortrait(c),/portrait/)
  assert.equal(looks[c.id],'battle')
+`))
+test('pool art follows linked and drawn companions across uploads and resets',()=>check(`
+ const baseCount=9,storyStorage={}
+ const [linked,,drawn]=career.contacts
+ customPool.push({ownerId:linked.id},{})
+ drawn.card=10
+ for(const [i,c] of [[9,linked],[10,drawn]]){
+  customArt[i]='original'+i
+  assert.equal(companionArt(c),customArt[i])
+  saveCompanionArt(c,'upload')
+  assert.equal(companionArt(c,i),'upload')
+  assert.match(teamPortrait(c),/upload/)
+  saveCompanionArt(c,{sprite:'ai'})
+  assert.equal(companionArt(c,i).sprite,'ai')
+  assert.match(teamPortrait(c),/avatarArt/)
+  saveCompanionArt(c,null)
+  assert.equal(companionArt(c),customArt[i])
+  assert.equal(storyStorage.riftPortraits,JSON.stringify(customArt))
+ }
 `))

@@ -18,7 +18,12 @@ async function hunterSquare(src,width){
  canvas.getContext('2d').drawImage(img,0,0,size,size,0,0,width,width)
  return canvas.toDataURL('image/jpeg',.91)
 }
-function companionSkin(el,c,src=looks[c.id]){
+function companionSkin(el,c,preview){
+ const art=preview?null:companionArt(c)
+ const portrait=typeof art==='string'
+ const src=preview||art?.sprite||art||looks[c.id]
+ el.classList.toggle('sharedPortrait',portrait)
+ if(el.classList.contains('chatAlly'))el.classList.toggle('illustrated',portrait)
  if(!src&&c.card!=null&&!c.custom){
   el.style.backgroundImage='url(hunters.png)'
   el.style.backgroundSize='300% 300%'
@@ -26,11 +31,12 @@ function companionSkin(el,c,src=looks[c.id]){
   return
  }
  el.style.backgroundImage=src?'url("'+src+'")':''
- el.style.backgroundSize=src?'contain':''
- el.style.backgroundPosition=src?'center':''
+ el.style.backgroundSize=portrait?'cover':src?'contain':''
+ el.style.backgroundPosition=portrait?'center 15%':src?'center':''
 }
 async function companionSquare(c,output){
- const source=looks[c.id]
+ const art=companionArt(c)
+ const source=art?.sprite||art||looks[c.id]
  const image=new Image()
  image.src=output||source||(c.card!=null&&!c.custom?'hunters.png':'party.png')
  await image.decode()
@@ -42,7 +48,11 @@ async function companionSquare(c,output){
   ctx.fillStyle='#00ff00'
   ctx.fillRect(0,0,size,size)
  }
- if(output||source)ctx.drawImage(image,0,0,size,size)
+ if(output||source){
+  const scale=size/Math.max(image.width,image.height)
+  const w=image.width*scale,h=image.height*scale
+  ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h)
+ }
  else if(c.card!=null&&!c.custom){
   const cell=image.naturalWidth/3
   ctx.drawImage(image,c.card%3*cell,Math.floor(c.card/3)*cell,cell,cell,0,0,size,size)
@@ -78,7 +88,7 @@ function appearance(ally=null){
  <button id="makeLook" class="on">현재 모습으로 시안 생성</button>
  <output role="status"></output>
  <div id="compareLook" hidden><div class="row"><button id="compare">현재 모습 보기</button><button id="applyLook" class="on">시안 적용</button></div></div>
- <small>${ally?'전투 외형에 적용돼요. 관리용 초상화는 별도로 설정할 수 있어요. 배경 분리를 위해 선명한 초록색은 피하세요.':'이 이야기의 무기 종류별로 저장돼요. 장비 등급이나 방어구가 바뀌어도 다시 생성하기 전까지 유지됩니다.'}</small></section>`)
+ <small>${ally?'시안을 적용하면 기존 초상화를 대체하고 모집부터 전투까지 모든 화면에 표시돼요. 배경 분리를 위해 선명한 초록색은 피하세요.':'이 이야기의 무기 종류별로 저장돼요. 장비 등급이나 방어구가 바뀌어도 다시 생성하기 전까지 유지됩니다.'}</small></section>`)
  modal.scrollTop=0
  const root=modal.querySelector('.lookLab'),get=s=>root.querySelector(s)
  get('#whoLooks').onchange=ev=>appearance(career.contacts[ev.target.value])
@@ -90,15 +100,22 @@ function appearance(ally=null){
  function display(next){
   showingNew=next
   const src=next?preview:looks[i]
-  if(ally)companionSkin(get('.lookScene div'),ally,src)
+  if(ally)companionSkin(get('.lookScene div'),ally,next?preview:null)
   else get('.lookScene div').style.backgroundImage=src?'url("'+src+'")':'none'
   get('#lookStage').textContent=next?'새 시안':'현재 외형'
   get('#compare').textContent=next?'현재 모습 보기':'시안 보기'
   get('#compareLook').hidden=!preview
   get('#applyLook').disabled=!next
-  get('#originalLook').disabled=!looks[i]
+  get('#originalLook').disabled=!looks[i]&&!(ally&&customArt['ally:'+i])
  }
  function save(src){
+  if(ally&&(src||customArt['ally:'+i])){
+   try{saveCompanionArt(ally,src?{sprite:src}:null)}
+   catch{notice.textContent='저장 공간이 부족해요. 기존 외형은 유지됩니다.';return}
+   preview=null;display(false)
+   notice.textContent=src?'모든 화면에 적용했어요.':'기본 초상화로 복원했어요.'
+   return
+  }
   const updated={...looks}
   if(src)updated[i]=src
   else delete updated[i]
