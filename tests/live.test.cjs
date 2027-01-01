@@ -55,3 +55,24 @@ test('blink has a quick closure, contact interval, slower rise and clean endpoin
  }
  `,{assert})
 })
+test('chest motion is opt-in, anchored at its edge and uses a delayed breath',()=>{
+ const chest=fs.readFileSync(__dirname+'/../harin/chest.js','utf8')
+ vm.runInNewContext(chest+`
+ const pixels=new Uint8ClampedArray(20*20*4)
+ for(let i=0;i<400;i++)pixels[i*4]=Math.floor(i/20)*10
+ const art={width:20,height:20,getContext:()=>({getImageData:()=>({data:pixels.slice()})})}
+ const part={on:false,soft:32,expand:75,strength:100,delay:100,sync:true,speed:150}
+ assert.equal(chestPatch(art,[10,10,10,10,0],part),null)
+ part.on=true
+ const motion=chestPatch(art,[10,10,10,10,0],part)
+ let result
+ motion({putImageData:img=>result=img.data},1)
+ assert.equal(result[0],pixels[0])
+ assert.equal(result[10*20*4],pixels[10*20*4])
+ assert.ok(result[210*4]>pixels[210*4])
+ assert.equal(chestPhase(.1,part,{speed:100}),0)
+ const linked=chestPhase(.5,part,{speed:100})
+ part.sync=false
+ assert.notEqual(linked,chestPhase(.5,part,{speed:100}))
+ `,{assert})
+})

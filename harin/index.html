@@ -23,10 +23,11 @@ aside{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:54
 aside nav{display:flex;gap:4px;align-items:center}
 aside button{padding:8px 6px;font-size:12px;white-space:nowrap}
 #tabs{overflow-x:auto;scrollbar-width:none}
-#tabs button{flex:1;border-radius:6px;background:transparent;border:0;color:#b5cae5}
+#tabs button{flex:1;white-space:nowrap;padding-inline:4px;border-radius:6px;background:transparent;border:0;color:#b5cae5}
 #tabs button[aria-pressed=true],button[aria-pressed=true]{background:#22465b;border-color:#77ede1;color:#8cf8df}
 #fields{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:4px 4px 9px;max-height:164px;scrollbar-width:thin}
 #fields label{display:grid;grid-template-columns:1fr auto;font-size:12px;gap:2px}
+#fields input:disabled{opacity:.4}
 #fields input[type=range]{width:100%;margin:0;grid-column:span 2;height:23px}
 #fields input[type=color]{width:35px;height:28px;background:none;border:0;padding:0}
 #fields output{color:#80e9dc;font-variant-numeric:tabular-nums}
@@ -59,4 +60,4 @@ aside button{padding:8px 6px;font-size:12px;white-space:nowrap}
 <div id="fields"></div>
 <nav id="bar"><button id="cancel">취소</button><button id="undo">되돌리기</button><button id="reset">부위 초기화</button><button id="save" class="primary">저장 · 재생</button></nav>
 </aside></main>
-<script src="anime-lbp.js"></script><script src="track.js"></script><script src="lids.js?v=lid1"></script><script src="live.js?v=lid1"></script><script src="editor.js?v=lid1"></script></html>
+<script src="anime-lbp.js"></script><script src="track.js"></script><script src="lids.js?v=lid1"></script><script src="chest.js?v=1"></script><script src="live.js?v=chest1"></script><script src="editor.js?v=chest1"></script></html>

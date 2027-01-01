@@ -1,9 +1,17 @@
 // Handle locations are image pixels. Angles and region sizes stay independent when an eye is moved.
-const labels=['왼눈','오른눈','머리 A','어깨','머리 B','얼굴','효과']
+const labels=['왼눈','오른눈','머리 A','어깨','머리 B','얼굴','효과','흉부']
 let previewRate=1,selected=0,zoom=1,testing=false,closed=false,backup,historyStack=[],origin,offset,refresh
 const eyelidDefaults={weight:100,lashes:100,shadow:100,fold:65}
+function chestDefaults(r){
+ const [x,y]=r.points[3]
+ return {on:false,center:[x,Math.min(canvas.height-1,y+r.unit*1.38)],angle:0,width:163,height:125,strength:85,expand:75,sync:true,speed:100,delay:140,soft:32}
+}
+function anchor(i){
+ return i===7?rig.parts[7].center:rig.points[i]
+}
 function upgrade(r){
  if(r.parts){
+  r.parts[7]??=chestDefaults(r)
   for(let i=0;i<2;i++)r.parts[i]={...eyelidDefaults,...r.parts[i]}
   return r
  }
@@ -16,11 +24,12 @@ function upgrade(r){
  const direction=Math.round(-Math.atan2(h[0]-x,h[1]-y)*180/PI)
  r.parts=[eye(r.blink||r.manual),eye((r.blink||r.manual)&&!r.wink),motion(72,118,direction),motion(215,83,0),{...motion(72,118,-direction,88),on:false},motion(133,159,a),{interval:3.4,duration:270,particles:24,magic:true,follow:100}]
  r.unit=d
+ r.parts[7]=chestDefaults(r)
  return r
 }
 function region(i){
  const {width,height,angle}=rig.parts[i],d=rig.unit
- return [...rig.points[i],d*width/(i<2?200:100),i<2?d*width*height/44000:d*height/100,angle*PI/180]
+ return [...anchor(i),d*width/(i<2?200:100),i<2?d*width*height/44000:d*height/100,angle*PI/180]
 }
 function edit(on){
  cancelAnimationFrame(refresh);previewRate=1;editing=on;testing=closed=false;zoom=1;drag=-1
@@ -39,7 +48,7 @@ function checkpoint(){
 }
 function view(){
  if(!editing)return
- const point=rig.points[selected]||[canvas.width/2,canvas.height/2]
+ const point=anchor(selected)||[canvas.width/2,canvas.height/2]
  const dx=(.5-point[0]/canvas.width)*100,dy=(.5-point[1]/canvas.height)*100
  canvas.style.transform=zoom===1?'':('scale('+zoom+') translate('+dx+'%,'+dy+'%)')
  $('#zoom').textContent=zoom+'×'
@@ -55,7 +64,7 @@ function preview(){
  $('#checkEye').textContent=closed?'눈 뜨기':'눈 감기'
  $('#scrub').hidden=!closed
  $('#tip').hidden=closed
- $('#tip').textContent=testing?'실시간 미리보기 · 화면을 눌러 반응 확인':selected===6?'깜빡임은 양쪽 눈에 함께 적용돼요':labels[selected]+' · 점을 끌거나 화살표로 이동'
+ $('#tip').textContent=selected===7&&!rig.parts[7].on?'흉부 모핑을 켜고 점을 흉부 중앙에 맞춰 주세요':testing?'실시간 미리보기 · 화면을 눌러 반응 확인':selected===6?'깜빡임은 양쪽 눈에 함께 적용돼요':labels[selected]+' · 점을 끌거나 화살표로 이동'
  if(testing)rebuild()
  else if(closed)refreshSkin()
  frame()
@@ -65,7 +74,7 @@ function renderPanel(){
  $('#undo').disabled=!historyStack.length
  $('#checkEye').hidden=i>1
  $('#nudge').hidden=i===6
- $('#tabs').innerHTML=[0,1,5,2,4,3,6].map(j=>`<button data-part="${j}" aria-pressed="${j===i}">${labels[j]}</button>`).join('')
+ $('#tabs').innerHTML=[0,1,5,3,7,2,4,6].map(j=>`<button data-part="${j}" aria-pressed="${j===i}">${labels[j]}</button>`).join('')
  $('#tabs').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
  let fields=[]
  const range=(id,label,min,max,unit='%',step=1)=>fields.push([id,label,min,max,unit,step])
@@ -76,7 +85,7 @@ function renderPanel(){
   range('follow','시선 방향 반응',0,200)
   range('magic','터치 마법진')
  }else{
-  range('on',i<2?'깜빡임':'움직임')
+  range('on',i===7?'흉부 모핑':i<2?'깜빡임':'움직임')
   range('angle','각도',-180,180,'°')
   range('width','너비',10,i<2?110:300)
   range('height','높이',10,270)
@@ -88,6 +97,13 @@ function renderPanel(){
    range('shadow','눈꺼풀 음영',0,165)
    range('ink','속눈썹 색','color')
    range('tint','눈꺼풀 색','color')
+  }else if(i===7){
+   range('strength','상하 움직임',0,200)
+   range('expand','좌우 확장',0,200)
+   range('sync','어깨 속도 연동')
+   range('delay','호흡 지연',0,800,' ms',10)
+   range('speed','독립 속도',10,250)
+   range('soft','경계 부드러움',0,100)
   }else{
    range('strength',i===3?'호흡 깊이':'움직임 크기',0,250)
    range('speed',i===3?'호흡 속도':'속도',10,250)
@@ -106,10 +122,12 @@ function renderPanel(){
    output=document.createElement('output');output.textContent=p[id]+unit;wrap.append(output)
   }else if(input.type==='checkbox')input.checked=p[id]
   else input.value=p[id]||sampleSkin(i)
+  if(i===7&&id==='speed')input.disabled=p.sync
   let pending=false
   input.oninput=()=>{
    if(!pending){checkpoint();pending=true}
    p[id]=input.type==='checkbox'?input.checked:input.type==='color'?input.value:+input.value
+   if(i===7&&id==='sync')$('#speed').disabled=p.sync
    if(i===0)rig.width=p.width
    if(output)output.textContent=p[id]+unit
    cancelAnimationFrame(refresh)
@@ -161,7 +179,7 @@ function guides(){
  if(closed){eyes(+$('#scrub input').value/100);return}
  if(selected===6)return
  const s=canvas.width/canvas.clientWidth/zoom
- for(const i of [0,1,2,3,4,5]){
+ for(const i of [0,1,2,3,4,5,7]){
   if(i!==selected&&!rig.parts[i].on)continue
   const [x,y,w,h,a]=region(i)
   g.save();g.strokeStyle=i===selected?'#79ffe7':'#ffffff9c';g.lineWidth=s*1.5
@@ -178,18 +196,20 @@ function coords(e){
  return [clamp((e.clientX-rect.left)/rect.width)*canvas.width,clamp((e.clientY-rect.top)/rect.height)*canvas.height]
 }
 function move(x,y){
- rig.points[selected]=[Math.min(canvas.width-1,Math.max(0,x)),Math.min(canvas.height-1,Math.max(0,y))]
+ const point=anchor(selected)
+ point[0]=Math.min(canvas.width-1,Math.max(0,x))
+ point[1]=Math.min(canvas.height-1,Math.max(0,y))
  if(rig.manual&&selected<2)rig.unit=metrics().d
 }
 $('#nudge').onclick=e=>{
  if(!e.target.dataset.step)return
  checkpoint()
- const [dx,dy]=e.target.dataset.step.split(',').map(Number),[x,y]=rig.points[selected]
+ const [dx,dy]=e.target.dataset.step.split(',').map(Number),[x,y]=anchor(selected)
  move(x+dx,y+dy);view();preview()
 }
 canvas.onpointerdown=e=>{
  if(!editing||testing||selected===6)return
- const [x,y]=coords(e),[u,v]=rig.points[selected]
+ const [x,y]=coords(e),[u,v]=anchor(selected)
  origin=[x,y];offset=[u-x,v-y];drag=selected;canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointermove=e=>{

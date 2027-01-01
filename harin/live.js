@@ -75,7 +75,7 @@ function metrics(){
  const [l,r,h,b]=rig.points,x=(l[0]+r[0])/2,y=(l[1]+r[1])/2,d=Math.max(4,Math.hypot(r[0]-l[0],r[1]-l[1]))
  return {x,y,d,h,b,angle:Math.atan2(r[1]-l[1],r[0]-l[0])}
 }
-let secondHair
+let secondHair,chestMotion
 function rebuild(){
  function oval(i){
   if(!rig.parts[i].on)return null
@@ -84,6 +84,7 @@ function rebuild(){
   if(i===2||i===4)isolateHair(out,rig.points[i],rig.unit)
   return out
  }
+ chestMotion=chestPatch(art,region(7),rig.parts[7])
  headLayer=oval(5);shoulderLayer=oval(3);hairLayer=oval(2);secondHair=oval(4)
  refreshSkin()
 }
@@ -162,6 +163,7 @@ function draw(){
  const p=rig.parts,fx=p[6],head=p[5],body=p[3]
  side+=(target-side)*.09
  const breath=body.on?sin(t*1.72*body.speed/100)*body.strength/100:0
+ if(chestMotion)chestMotion(g,chestPhase(t,p[7],body))
  const tilt=(.005*sin(t*1.12*head.speed/100)+.009*side*fx.follow/100+.017*react)*head.strength/100
  const blink=blinkPhase((t%fx.interval-fx.interval/2)*1000/fx.duration+.4)
  const lid=Math.max(blink,blinkPhase((age-.1)/.46))
