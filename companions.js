@@ -16,10 +16,11 @@ function teamCount(){
  return '보유 '+career.contacts.length+'명'+(active?' · 동행 '+active.name:'')
 }
 function updateTeamBadge(){
- const badge=document.getElementById('teamCount')
+ const badge=document.getElementById('teamButton')
  if(!badge)return
- document.getElementById('allyUpdates').hidden=!career.contacts.length
- badge.textContent=teamCount()
+ badge.title=teamCount()
+ badge.classList.toggle('hasNews',career.contacts.some(c=>c.growth?.unread))
+ document.getElementById('summonButton').title='모집권 '+ticketLabel()
 }
 function founderIndex(c){
  return c?.founder??recruits.findIndex(a=>a.name===c?.name&&c?.card==null)
@@ -148,9 +149,10 @@ function renderGallery(){
  ${management?`<div class="teamControls scopes">${[['all','모든 동료'],['owned','보유'],['missing','미보유']].map(([key,label])=>`<button data-scope="${key}" aria-pressed="${gallery.scope===key}">${label}</button>`).join('')}</div>`:''}
  <div class="teamControls">${[['all','전체'],['blade','검사'],['bow','사수']].map(([key,label])=>`<button data-filter="${key}" aria-pressed="${gallery.filter===key}">${label}</button>`).join('')}
  <select aria-label="동료 정렬"><option value="party">동행 우선</option><option value="rank">등급순</option><option value="bond">친밀도순</option></select></div></div>
+ ${management?`<div class="teamSummary">${esc(teamCount())} · 공용 조각 ${career.shards||0}개</div>`:''}
  <div class="teamGrid">${ids.map(rosterTile).join('')}</div>
  ${ids.length?'':`<p>${gallery.scope==='missing'&&!missing?'모든 동료를 영입했어요.':total?'이 스타일의 동료가 없어요.':'아직 동료가 없어요. 첫 동료를 모집해 보세요.'}</p>`}
- <div class="teamRecruit row"><button class="on" onclick="recruitDesk()">✦ 특별 모집 · ${ticketLabel()}</button><button onclick="recruit()">＋ 동료 모집</button></div>
+ <div class="teamRecruit row"><button id="allyUpdates" onclick="allyInbox()">${updatesLabel()}</button><button onclick="recruit()">＋ 동료 모집</button></div>
  </section>`)
  const sort=modal.querySelector('select')
  sort.disabled=gallery.scope==='missing'

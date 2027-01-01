@@ -117,7 +117,7 @@ function inspectCard(i){
  const c=candidates[i],owner=cardOwner(i)
  const ids=activeCards(),pos=ids.indexOf(i)
  show(`<section class="scoutDesk profileArt">
- ${owner?`<button class="manageOwned" onclick="manageAlly(${career.contacts.indexOf(owner)})">동료 관리 · 돌파　★${growth(owner).stars||0}　›</button>`:''}
+ ${owner?`<button class="manageOwned" onclick="manageAlly(${career.contacts.indexOf(owner)})">동료 관리　★${growth(owner).stars||0}　›</button>`:''}
  ${spotlight(i)}
  <p><strong>${c.ownerId?'보유 동료 · 중복 시 돌파':talent(i)}</strong></p><p>${esc(c.bio)}</p>
  ${owner?`<div class="row"><button onclick="allySheet(${career.contacts.indexOf(owner)})">성장 · ★${growth(owner).stars||0}</button><button class="on" onclick="joinParty(${career.contacts.indexOf(owner)})" ${growth(owner).injury===career.day?'disabled':''}>${owner===partner()?'동행 해제':'동행'}</button></div>`:''}
@@ -154,7 +154,7 @@ function showRecruitResults(batch){
 function recruitDesk(){
  const left=30-(career.pity||0)
  show(`<section class="scoutDesk">
- <button class="manageOwned" onclick="social()">동료 관리 · 돌파　›</button>
+ <button class="manageOwned" onclick="social()">동료 관리　›</button>
  <div class="recruitArt"><button onclick="inspectCard(0)">${cardPortrait(0)}</button><button onclick="inspectCard(1)">${cardPortrait(1)}</button><div><b>백야와 월식</b><small>SSR　백하린　✦　서은월</small></div></div>
  <div class="row"><strong>모집권 ${ticketLabel()}</strong><small>공용 조각 ${career.shards||0}개</small></div>
  <p>최대 ${left}회 안에 SSR 확정</p>

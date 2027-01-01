@@ -32,25 +32,26 @@ function page(key){
  hub:()=>banner(places[s.place],['lobby.png','title.png','lobby.png'][s.place],['center','center 34%','left'][s.place])+`
  <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
  ${scheduleBar()}
- <div class="teamHub">
- <button id="teamButton" onclick="social()">동료 관리 · 돌파<small id="teamCount">${esc(teamCount())}</small></button>
- <button id="summonButton" onclick="recruitDesk()">✦ 동료 모집<small>모집권 ${ticketLabel()}</small></button>
- </div>
  ${crisisCard()}${rankCard()}
  ${s.job?`<article><i>진행 중　 /　${grade()}급</i><div class="row"><h2>${esc(titleOfGate())}</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
  ${gateSummary()}
  <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · 4시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}
  <div class="row"><strong>자유 행동</strong><button id="pauseButton" onclick="restMenu()">☾　휴식</button></div>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
- <button id="allyUpdates" onclick="allyInbox()" ${career.contacts.length?'':'hidden'}>${updatesLabel()}</button>
  <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
- <nav><button onclick="smith()">장비 공방</button><button onclick="profile()">캐릭터 시트</button><button onclick="records()">무기 숙련도</button></nav>`
+ <nav class="hubMenu" aria-label="헌터 메뉴">
+ <button onclick="smith()">장비 공방</button>
+ <button onclick="profile()">캐릭터 시트</button>
+ <button id="teamButton" onclick="social()">동료 관리</button>
+ <button id="summonButton" onclick="recruitDesk()">가챠</button>
+ </nav>`
  }
  flow.innerHTML=top+views[key]()
  decorate(key)
  if(key==='hub'){
+  updateTeamBadge()
   const header=flow.querySelector('header')
-  ;(devMode?header:flow).insertAdjacentHTML(devMode?'afterend':'beforeend',devMode?
+  ;(devMode?header:flow.querySelector('.hubMenu')).insertAdjacentHTML(devMode?'afterend':'beforebegin',devMode?
    '<div class="devBar"><button onclick="devPanel()">⚙ 개발자 모드</button><button onclick="toggleDeveloper()">테스트 종료</button></div>':
    '<button id="devHub" onclick="toggleDeveloper()">⚙ 개발자 모드</button>')
  }
@@ -63,7 +64,7 @@ function page(key){
  }
 }
 function travel(){show('<h3>장소 이동</h3>'+places.map((a,j)=>`<button onclick="moveTo(${j})" ${j===state.place?'disabled':''}>${a}${j===state.place?' · 현재 위치':''}</button>`).join(''))}
-function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><button onclick="appearance()">AI 외형 변경</button><button onclick="hunterFile()">${grades[hunterRank()]}급 · 협회 공적 ${state.merit}점</button><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}
+function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><button class="on" onclick="records(true)">${glyph("sword")}　무기 숙련도　›</button><button onclick="appearance()">AI 외형 변경</button><button onclick="hunterFile()">${grades[hunterRank()]}급 · 협회 공적 ${state.merit}점</button><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}
 function mission(){
  if(!state.job)return
  if(state.place!==1)return moveTo(1)

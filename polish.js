@@ -6,6 +6,7 @@ const glyphs={
  meet:'M14 8A4 4 0 1 1 6 8A4 4 0 1 1 14 8ZM2 21Q2 15 10 15T18 21M17 5Q22 9 17 12M19 15Q22 16 22 20',
  heart:'M12 21L4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z',
  card:'M2 4H22V20H2ZM11 10A2.5 2.5 0 1 0 6 10A2.5 2.5 0 1 0 11 10ZM5 17Q8.5 11 12 17M15 9H19M15 14H18',
+ gacha:'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9ZM20 2V7M17.5 4.5H22.5',
  sword:'M3 21L8 16M4 12L12 20M7 15L17 3L22 2L21 7L10 18',
  pin:'M12 22Q4 14 4 10A8 8 0 0 1 20 10Q20 14 12 22ZM15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10',
  send:'M2 4L22 12L2 20L5 12ZM5 12H15',
@@ -31,7 +32,7 @@ function decorate(key){
  const banner=flow.querySelector('figure')
  motes(banner,17)
  if(key==='hub'){
-  const keys=['travel','chat','meet','heart','gear','card','sword']
+  const keys=['travel','chat','meet','heart','gear','card','meet','gacha']
   flow.querySelectorAll('.pair button,nav button').forEach((button,i)=>button.insertAdjacentHTML('afterbegin',glyph(keys[i])))
  }else{
   const n=['world','sheet','intro'].indexOf(key)

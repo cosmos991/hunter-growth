@@ -147,8 +147,8 @@ function allyInbox(){
  const entries=career.contacts.flatMap((c,i)=>growth(c).news.map(n=>({...n,c,i}))).sort((a,b)=>b.day-a.day)
  for(const c of career.contacts)growth(c).unread=false
  persist()
- document.getElementById('allyUpdates').textContent=updatesLabel()
- show(`<section class="growth"><h3>단말 · 동료 소식</h3>
+ updateTeamBadge()
+ show(`<section class="growth"><button onclick="social()">‹ 동료 관리</button><h3>단말 · 동료 소식</h3>
  ${entries.length?'':'<p>아직 소식이 없어요. 동행하지 않는 동료는 취침 시 각자 활동해요.</p>'}
  ${entries.map(({day,text,c,i})=>`<article><small>DAY ${day} · ${esc(c.name)}　${allyStatus(c)}</small><p>${esc(text)}</p>
  <div class="row"><button onclick="chat('단말',career.contacts[${i}])">답장</button><button onclick="allySheet(${i})">성장</button>
