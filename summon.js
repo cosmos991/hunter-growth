@@ -15,6 +15,29 @@ function talent(i){
  return a.skill+' · '+({shield:'보호',heal:'회복',attack:'공격',burst:'강화 공격'})[a.stat]+' +'+a.bonus
 }
 const recruitRates={R:72,SR:24,SSR:4}
+// Append-only indices keep disabled cards accessible in older recruitment logs.
+const baseCount=candidates.length
+const customPool=career.customPool??=[]
+candidates.push(...customPool)
+function activeCards(tier){
+ return candidates.flatMap((c,i)=>!c.disabled&&(!tier||c.rarity===tier)?[i]:[])
+}
+function cardOdds(tier,guaranteed=false){
+ const chance=guaranteed?(tier==='SSR'?100:0):recruitRates[tier]
+ return +(chance/activeCards(tier).length).toFixed(3)+'%'
+}
+function addCandidate(person,rarity,line,existing=false){
+ if(!Object.hasOwn(recruitRates,rarity))throw Error('희귀도를 확인해 주세요.')
+ if(candidates.some(c=>c.name===person.name||existing&&c.ownerId&&c.ownerId===person.id))throw Error('이미 등록된 후보예요.')
+ const blade=person.style==='blade'
+ if(existing)person.id??=crypto.randomUUID()
+ const card={name:person.name,role:person.role||'자유 헌터',style:person.style,bio:person.bio||'함께했던 시간을 소중히 여기는 헌터.',
+  rarity,line:line||'기다렸어. 이제 같이 가자.',custom:true,ownerId:existing?person.id:null,
+  skill:blade?'수호의 맹세':'별빛 사격',stat:blade?'shield':'burst',
+  bonus:(blade?{R:3,SR:5,SSR:7}:{R:5,SR:8,SSR:12})[rarity]}
+ customPool.push(card)
+ return candidates.push(card)-1
+}
 function candidateName(i){
  const name=candidates[i].name
  const owner=cardOwner(i)
@@ -24,13 +47,14 @@ function candidateName(i){
  return alias
 }
 function cardOwner(i){
- return career.contacts.find(c=>c.card===i)
+ const id=candidates[i].ownerId
+ return career.contacts.find(c=>id?c.id===id:c.card===i)
 }
 function drawCard(){
  const pity=career.pity||0
  const ticket=Math.random()*100
  const tier=pity>=29||ticket<recruitRates.SSR?'SSR':ticket<recruitRates.SSR+recruitRates.SR?'SR':'R'
- const group=candidates.flatMap((c,i)=>c.rarity===tier?[i]:[])
+ const group=activeCards(tier)
  const index=group[Math.floor(Math.random()*group.length)]
  career.pity=tier==='SSR'?0:pity+1
  let c=cardOwner(index)
@@ -73,25 +97,27 @@ function starPanel(i){
 function cardArt(i){return ['radiant','ember','dawn'][Math.floor(i/3)]
 }
 function cardPortrait(i){
+ if(candidates[i].custom)return poolPortrait(i)
  const src=cardArt(i)
  return `<span class="cardPortrait" style="background-image:url(${src}.png);background-position:${i%3*50}% 0"></span>`
 }
 function spotlight(i,headline=''){
  const c=candidates[i]
- return `<div class="spotlight ${c.rarity}">${cardPortrait(i)}<div><b>${c.rarity}　${headline||c.role}</b><h2>${esc(candidateName(i))}</h2><span>“${c.line}”</span></div></div>`
+ return `<div class="spotlight ${c.rarity}">${cardPortrait(i)}<div><b>${c.rarity}　${headline||esc(c.role)}</b><h2>${esc(candidateName(i))}</h2><span>“${esc(c.line)}”</span></div></div>`
 }
 function inspectCard(i){
  const c=candidates[i],owner=cardOwner(i)
+ const ids=activeCards(),pos=ids.indexOf(i)
  show(`<section class="scoutDesk profileArt">${spotlight(i)}
- <p><strong>${talent(i)}</strong></p><p>${c.bio}</p>
+ <p><strong>${c.ownerId?'보유 동료 · 중복 시 돌파':talent(i)}</strong></p><p>${esc(c.bio)}</p>
  ${owner?`<div class="row"><button onclick="allySheet(${career.contacts.indexOf(owner)})">성장 · ★${growth(owner).stars||0}</button><button class="on" onclick="joinParty(${career.contacts.indexOf(owner)})" ${growth(owner).injury===career.day?'disabled':''}>${owner===partner()?'동행 해제':'동행'}</button></div>`:''}
- <div class="row"><button onclick="inspectCard(${(i+8)%9})">‹ 이전</button><button onclick="recruitDesk()">모집소</button><button onclick="inspectCard(${(i+1)%9})">다음 ›</button></div></section>`)
+ <div class="row"><button onclick="inspectCard(${ids[(Math.max(0,pos)+ids.length-1)%ids.length]})">‹ 이전</button><button onclick="recruitDesk()">모집소</button><button onclick="inspectCard(${ids[(pos+1)%ids.length]})">다음 ›</button></div></section>`)
  modal.scrollTop=0
 }
 function drawEntry({index,fresh,stars,shards,day},j){
  const card=candidates[index]
  return `<button class="reveal ${card.rarity}" style="--delay:${j*85}ms" onclick="inspectCard(${index})">
- ${cardPortrait(index)}<span><b>${card.rarity}</b>　${esc(candidateName(index))}<small>${card.role} · DAY ${day}</small></span>
+ ${cardPortrait(index)}<span><b>${card.rarity}</b>　${esc(candidateName(index))}<small>${esc(card.role)} · DAY ${day}</small></span>
  <strong>${fresh?'신규':shards===3?'최대 ★5':'돌파 ★'+stars}${shards?'<small>조각 +'+shards+'</small>':''}</strong></button>`
 }
 function drawButtons(){
@@ -102,6 +128,9 @@ function summon(n){
  if(!batch)return
  persist()
  page('hub')
+ playRecruitment(batch,()=>showRecruitResults(batch))
+}
+function showRecruitResults(batch){
  const best=batch.reduce((a,b)=>recruitRates[candidates[b.index].rarity]<recruitRates[candidates[a.index].rarity]?b:a)
  show(`<section class="scoutDesk results"><h3>모집 완료　<small>남은 모집권 ${career.tickets}장</small></h3>
  <div onclick="inspectCard(${best.index})">${spotlight(best.index,best.fresh?'신규 영입':'돌파 ★'+best.stars)}</div>
@@ -120,9 +149,10 @@ function recruitDesk(){
  <p>중복 시 자동 돌파와 공용 조각 1개를 얻어요. 이미 ★5라면 조각 3개를 받아요.</p>
  <small>돌파마다 공격 +2 · 보호와 회복 +1<br>조각 3개로 원하는 동료를 한 단계 돌파할 수 있어요.</small>
  ${drawButtons()}
- <details open><summary>후보별 확률 · ${candidates.filter((_,i)=>cardOwner(i)).length} / 9명 보유</summary>
- <small>평소 확률 기준 · 확정 모집 시 SSR 두 명 각 50%<br>R은 F급, SR은 E급, SSR은 D급으로 시작해요.</small>
- <div class="cardGrid">${candidates.map(({rarity,role},i)=>`<button class="${rarity}" onclick="inspectCard(${i})">${cardPortrait(i)}<b>${rarity} ${recruitRates[rarity]/candidates.filter(c=>c.rarity===rarity).length}%</b><br>${esc(candidateName(i))}<small>${role}<br>${cardOwner(i)?'보유 ★'+(cardOwner(i).growth?.stars||0):'미보유'}</small></button>`).join('')}</div></details>
+ <button id="poolManage" onclick="poolMenu()">＋ 내 후보 추가 · 모집 명단 관리</button>
+ <details open><summary>후보별 확률 · ${activeCards().filter(i=>cardOwner(i)).length} / ${activeCards().length}명 보유</summary>
+ <small>평소 확률 기준 · 확정 모집 시 SSR ${activeCards('SSR').length}명 각 ${cardOdds('SSR',true)}<br>R은 F급, SR은 E급, SSR은 D급으로 시작해요.</small>
+ <div class="cardGrid">${activeCards().map(i=>{const {rarity,role}=candidates[i];return `<button class="${rarity}" onclick="inspectCard(${i})">${cardPortrait(i)}<b>${rarity} ${cardOdds(rarity)}</b><br>${esc(candidateName(i))}<small>${esc(role)}<br>${cardOwner(i)?'보유 ★'+(cardOwner(i).growth?.stars||0):'미보유'}</small></button>`}).join('')}</div></details>
  <details><summary>최근 모집 기록 · 최대 50회</summary>${career.drawLog?.length?career.drawLog.map(e=>drawEntry(e,0)).join(''):'아직 모집 기록이 없어요.'}</details>
  <button onclick="social()">동료 관리</button></section>`)
  modal.scrollTop=0

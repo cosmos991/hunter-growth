@@ -44,26 +44,27 @@ function recruit(){
  <small>AI 생성 시 도시·세계관·기존 동료 이름을 전송합니다. 생성 후 검토하고 영입할 수 있어요.</small>
  <p role="status"></p><button onclick="social()">동료 목록</button></section>`)
 }
-async function generateAlly(button){
+async function generateAlly(button,pool=false){
  button.disabled=true;button.textContent='후보를 찾고 있어요…'
  try{
   const {text}=await askAI('companion',{input:JSON.stringify({city:state.city,world:state.world,team:career.contacts.map(c=>c.name)})})
   const person=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))
   if(!['name','role','bio'].every(k=>typeof person[k]==='string'&&person[k].trim()))throw Error()
-  if(button.isConnected)companionSheet(person)
+  if(button.isConnected)companionSheet(person,pool)
  }catch(err){
   if(!button.isConnected)return
   button.disabled=false;button.textContent='AI 동료 생성'
-  button.parentNode.querySelector('p').textContent=Object.values(aiErrors).includes(err.message)?err.message:'후보 정보를 받지 못했어요. 다시 시도해 주세요.'
+  button.closest('section').querySelector('[role=status]').textContent=Object.values(aiErrors).includes(err.message)?err.message:'후보 정보를 받지 못했어요. 다시 시도해 주세요.'
  }
 }
-function companionSheet(c={}){
- show(`<form id="allyForm"><h3>동료 시트</h3>
+function companionSheet(c={},pool=false){
+ show(`<form id="allyForm"><h3>${pool?'모집 후보 등록':'동료 시트'}</h3>
  <label>이름<input required name="name" maxlength="16"></label>
  <label>전투 특기<input required name="role" maxlength="24"></label>
  <label>전투 스타일<select name="style"><option value="bow">빙결 사수 · 공격 특화</option><option value="blade">결계 검사 · 보호 특화</option></select></label>
  <label>성격 · 말투 · 배경<textarea required name="bio" maxlength="400" rows="5"></textarea></label>
- <p role="status"></p><button class="on">영입 확정</button></form><button onclick="recruit()">다른 후보 보기</button>`)
+ ${pool?poolFields():''}
+ <p role="status"></p><button class="on">${pool?'명단에 등록':'영입 확정'}</button></form><button onclick="${pool?'poolMenu()':'recruit()'}">돌아가기</button>`)
  const form=modal.querySelector('form')
  form.elements.style.value=isBlade(c)?'blade':'bow'
  for(const key of ['name','role','bio'])form.elements[key].value=(c[key]||'').slice(0,form.elements[key].maxLength)
@@ -74,6 +75,7 @@ function companionSheet(c={}){
    form.querySelector('p').textContent='모든 항목을 채우고 헌터와 동료 이름이 겹치지 않게 해 주세요.'
    return
   }
+  if(pool)return saveCandidate(form,{name,role,bio,style:form.elements.style.value})
   career.contacts.push({id:crypto.randomUUID(),name,role,bio,style:form.elements.style.value,bond:0})
   growth(career.contacts.at(-1),true)
   persist();social()

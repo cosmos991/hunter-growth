@@ -45,3 +45,35 @@ test('all hunters reachable, rarity boundaries, namesakes and custom upgrades',(
  assert.equal(custom.growth.stars,1)
  assert.equal(career.shards,0)
 `))
+test('custom cards stay unowned until pulled and disabled indices stay valid',()=>check(`
+ const id=addCandidate({name:'테스트',role:'검사',style:'blade'},'SSR','반가워')
+ assert.equal(career.contacts.length,0)
+ assert.equal(cardOdds('SSR',true),'33.333%')
+ assert.equal(cardOdds('SSR'),'1.333%')
+ career.pity=29;Math.random=()=>.98
+ assert.equal(drawBatch(1)[0].index,id)
+ assert.equal(cardOwner(id).name,'테스트')
+ assert.equal(cardOwner(id).growth.rank,2)
+ candidates[id].disabled=true
+ assert.equal(cardOdds('SSR',true),'50%')
+ assert.equal(activeCards().includes(id),false)
+ assert.equal(cardOwner(career.drawLog[0].index).name,'테스트')
+ candidates[id].disabled=false
+ career.pity=29
+ assert.equal(drawBatch(1)[0].stars,1)
+ assert.equal(career.contacts.length,1)
+`))
+test('owned companions draw directly as duplicates and keep their progression',()=>check(`
+ const ally={name:'파트너',role:'궁수',style:'bow',bond:20}
+ career.contacts.push(ally)
+ growth(ally).level=12
+ addCandidate(ally,'R','',true)
+ assert.throws(()=>addCandidate(ally,'SR','',true))
+ Math.random=()=>.99
+ const draw=drawBatch(1)[0]
+ assert.equal(draw.fresh,false)
+ assert.equal(ally.growth.stars,1)
+ assert.equal(ally.growth.level,12)
+ assert.equal(ally.bond,20)
+ assert.equal(career.contacts.length,1)
+`))

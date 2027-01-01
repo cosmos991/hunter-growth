@@ -40,7 +40,7 @@ button svg{width:21px}small{font-size:11px}
 [hidden]{display:none!important}
 dialog{line-height:1.7}
 </style>
-<link rel="stylesheet" href="title.css?v=stories1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=arms1"></script><section hidden id="flow"></section><script src="stories.js?v=arms1"></script><script src="flow.js?v=collect1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=arms1"></script><section id=home>
+<link rel="stylesheet" href="title.css?v=stories1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=arms1"></script><section hidden id="flow"></section><script src="stories.js?v=pool1"></script><script src="flow.js?v=pool1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=arms1"></script><section id=home>
 <button class="aiLaunch" onclick="aiSettings()">AI 설정</button>
 <button id="storyList" onclick="stories()">내 이야기</button>
 <div id=brand>
@@ -62,7 +62,7 @@ dialog{line-height:1.7}
 <div class=row id=intent></div><div class=row><i id=turn></i><small id="condition"></small></div><div id=logs></div>
 <fieldset hidden id=orders onclick="command(event)" aria-label="동료 행동"></fieldset><footer><button id=weapon onclick="weapons()"></button><strong id=mana></strong></footer>
 <div id=grid></div><small id=hint style="text-align:center"></small><button id=go onclick="play()"></button></main><dialog id=modal></dialog>
-<link rel="stylesheet" href="gear.css?v=depths1"><script src="forge-fx.js?v=arms1"></script><script src="gear.js?v=collect1"></script><script src="stones.js?v=rift7"></script><link rel="stylesheet" href="stones.css?v=rift7"><script src="ranks.js?v=collect1"></script><script src="crisis.js?v=depths1"></script><link rel="stylesheet" href="crisis.css?v=score1"><script src="schedule.js?v=growth1"></script><link rel="stylesheet" href="memory.css?v=1"><script src="memory.js?v=1"></script><script src="rest.js?v=memory1"></script><script src="companions.js?v=collect1"></script><script src="board.js?v=depths1"></script><link rel="stylesheet" href="party.css"><script src="appearance.js?v=collect1"></script><script src="party.js?v=collect1"></script><script src="growth.js?v=collect1"></script><link rel="stylesheet" href="growth.css"><link rel="stylesheet" href="summon.css"><script src="summon.js"></script>
+<link rel="stylesheet" href="gear.css?v=depths1"><script src="forge-fx.js?v=arms1"></script><script src="gear.js?v=pool1"></script><script src="stones.js?v=rift7"></script><link rel="stylesheet" href="stones.css?v=rift7"><script src="ranks.js?v=pool1"></script><script src="crisis.js?v=depths1"></script><link rel="stylesheet" href="crisis.css?v=score1"><script src="schedule.js?v=growth1"></script><link rel="stylesheet" href="memory.css?v=1"><script src="memory.js?v=1"></script><script src="rest.js?v=memory1"></script><script src="companions.js?v=pool1"></script><script src="board.js?v=depths1"></script><link rel="stylesheet" href="party.css"><script src="appearance.js?v=pool1"></script><script src="party.js?v=pool1"></script><script src="growth.js?v=pool1"></script><link rel="stylesheet" href="growth.css"><link rel="stylesheet" href="summon.css?v=pool1"><script src="summon.js?v=pool1"></script><script src="pool.js"></script><script src="summon-fx.js"></script>
 <script>
 const arms=[['장검','받아치기',17,24,2,'피해 15 감소'],['단검','그림자 스텝',13,15,2,'완전 회피'],['대검','파쇄격',21,58,3,'강타'],null,null,
  ['장궁','틈새 관통',16,32,2,'적이 숨 고르기 중이면 피해 +22'],
@@ -198,9 +198,9 @@ function withdraw(){
 motes(home,32);motes(arena,15)
 document.querySelector('main header button').innerHTML=glyph('menu')
 </script><script type="module">
-import {planSupport,supportStats} from './tactics.mjs?v=collect1'
+import {planSupport,supportStats} from './tactics.mjs?v=pool1'
 window.supportStats=supportStats
 window.planSupport=planSupport
 titleScreen()
 if(sessionStorage.enterStory===storyId){delete sessionStorage.enterStory;enterGame()}
-</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=collect1"></script></html>
+</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=pool1"></script></html>
