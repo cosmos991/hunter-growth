@@ -1,60 +1,74 @@
 'use strict'
 const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d',{alpha:false})
 const {sin,cos,PI}=Math,TAU=PI*2,clamp=x=>Math.max(0,Math.min(1,x))
-let headLayer,shoulderLayer,hairLayer,art,custom,t=0,hit=-10,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,side=0,target=0,raf,serial=0
-function saved(){
- try{
-  const id=JSON.parse(localStorage.riftLibrary||'{}').active
-  const read=k=>JSON.parse(localStorage.getItem(!id||id==='original'?k:'story.'+id+'.'+k)||'{}')
-  const portraits=read('riftPortraits'),owner=read('riftStory').career?.contacts?.find(c=>c.card===0)
-  const src=portraits['ally:'+owner?.id]||portraits['card:0']
-  if(typeof src==='string'&&src.startsWith('data:image/'))return src
- }catch{}
+let headLayer,shoulderLayer,hairLayer,art,t=0,hit=-10,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,side=0,target=0,raf,serial=0
+const main=$('main'),picker=$('input')
+let story='original'
+try{story=JSON.parse(localStorage.riftLibrary||'{}').active||story}catch{}
+function storeFile(mode,file){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('harin-original',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('files')
+  request.onerror=()=>reject(request.error)
+  request.onsuccess=()=>{
+   const db=request.result,tx=db.transaction('files',mode==='read'?'readonly':'readwrite')
+   const files=tx.objectStore('files')
+   const op=mode==='read'?files.get(story):mode==='delete'?files.delete(story):files.put(file,story)
+   tx.oncomplete=()=>{db.close();resolve(op.result)}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
 }
-async function use(src,label){
- const request=++serial,img=new Image()
- img.src=src
+function notice(text){$('#message').textContent=$('#source').textContent=text}
+async function use(file,remember=false){
+ const request=++serial,img=new Image(),url=URL.createObjectURL(file)
+ img.src=url
  try{await img.decode()}catch{
-  if(request!==serial)return
-  if(!art&&src!=='harin.png')return demo()
-  $('#source').textContent='이미지를 열 수 없어요. 다른 파일을 골라 주세요.'
+  if(request===serial)notice('이미지를 열 수 없어요. 다른 파일을 골라 주세요.')
+  return
+ }finally{URL.revokeObjectURL(url)}
+ if(request!==serial)return
+ if(Math.abs(img.naturalWidth/img.naturalHeight-832/1216)>.003){
+  notice('원본과 비율이 달라요. 잘리지 않은 832 × 1216 그림을 선택해 주세요.')
   return
  }
- if(request!==serial)return
  art=document.createElement('canvas');art.width=832;art.height=1216
  art.getContext('2d').drawImage(img,0,0,832,1216)
- hairLayer=cut(hair,10)
- shoulderLayer=cut(new Path2D('M218 407 L310 316 L555 344 L661 482 L618 583 L404 600 L183 513Z'),15)
- headLayer=cut(face,8)
- custom=src!=='harin.png'
- $('#switch').hidden=!custom
- $('#source').textContent=label+'　·　화면을 터치해 보세요'
+ hairLayer=cut(hair,7)
+ shoulderLayer=cut(new Path2D('M177 474 Q210 366 310 405 L372 376 L556 348 Q626 360 643 488 L521 536 L325 569 L202 598Z'),13)
+ headLayer=cut(face,7)
+ $('#start').hidden=true
+ main.classList.add('ready')
+ $('#play').disabled=false
+ $('#forget').hidden=false
+ notice('화면을 터치해 보세요')
  frame()
+ if(remember)try{await storeFile('write',file)}catch{notice('저장 공간이 부족해 이번에만 재생돼요.')}
 }
-function demo(){use('harin.png','시안 일러스트')}
-$('#switch').onclick=demo
-$('#load').onclick=()=>$('input').click()
-$('input').onchange=async e=>{
- const f=e.target.files[0];if(!f)return
- const url=URL.createObjectURL(f)
- try{await use(url,'선택한 그림')}finally{URL.revokeObjectURL(url);e.target.value=''}
+$('#pick').onclick=$('#load').onclick=()=>picker.click()
+picker.onchange=()=>{const f=picker.files[0];if(f)use(f,true);picker.value=''}
+$('#forget').onclick=async()=>{
+ try{await storeFile('delete');location.reload()}catch{notice('브라우저 저장소를 확인해 주세요.')}
 }
 function frame(){
  cancelAnimationFrame(raf)
  if(!art)return
+ if(paused){g.drawImage(art,0,0);return}
  draw()
  if(!paused&&!document.hidden)raf=requestAnimationFrame(loop)
 }
 function loop(now){t+=last?Math.min(.05,(now-last)/1000):0;last=now;frame()}
-function toggle(){paused=!paused;last=0;$('#play').textContent=paused?'재생':'멈춤';frame()}
-$('#play').textContent=paused?'재생':'멈춤'
+function sync(){main.classList.toggle('still',paused);$('#play').textContent=paused?'움직임 보기':'원본 보기'}
+function toggle(){paused=!paused;last=0;sync();frame()}
+sync()
 $('#play').onclick=toggle
 document.onvisibilitychange=()=>{last=0;frame()}
 canvas.onpointermove=e=>target=2*e.offsetX/canvas.clientWidth-1
 canvas.onpointerleave=()=>target=0
 let count=0
 canvas.onclick=()=>{
- if(paused)toggle()
+ if(!art)return
+ if(paused){toggle();return}
  hit=t
  $('p').textContent=['여명의 빛이여, 우리 앞을 밝혀 줘.','괜찮아. 내 뒤에 있어.','이번엔 네가 내 손을 잡아 줬네.'][count++%3]
 }
@@ -75,8 +89,8 @@ function eyes(amount){
  if(amount<.015)return
  for(const right of [false,true]){
   g.save()
-  g.translate(right?532:364,right?276:268)
-  g.rotate(right?-.13:.122)
+  g.translate(right?534:365,right?277:269)
+  g.rotate(right?-.158:.119)
   if(right)g.scale(-1,1)
   // Draw the descending lid and curved lash separately, from the outer corner inward.
   const h=amount*20
@@ -98,8 +112,8 @@ function eyes(amount){
   g.restore()
  }
 }
-const hair=new Path2D('M-25 216 Q75 221 88 300 Q211 377 293 147 L323 376 Q232 357 174 425 L200 574 L-25 595Z')
-const face=new Path2D('M231 134 Q289 -6 402 24 Q530 31 586 184 L584 247 Q551 327 497 342 L488 363 L438 410 L367 391 L268 347 L212 280Z')
+const hair=new Path2D('M-8 235 Q67 249 108 327 Q220 350 291 178 L316 368 L220 428 L147 392 L98 380 L186 478 L164 548 L-7 570Z')
+const face=new Path2D('M253 164 Q279 120 307 87 Q404 -15 507 43 Q573 80 598 227 L587 306 L519 344 L488 340 L432 388 L363 343 L301 284 L281 211Z')
 function cut(shape,blur){
  const out=document.createElement('canvas')
  out.width=832;out.height=1216
@@ -130,32 +144,26 @@ function magic(age){
 function draw(){
  const age=t-hit,react=Math.exp(-age*1.7)*sin(age*6)
  side+=(target-side)*.09
- const breath=sin(t*1.72),wind=sin(t*1.9)+.45*sin(t*3.2),tilt=.008*sin(t*1.12)+.021*side+.046*react
+ const breath=sin(t*1.72),wind=sin(t*1.9)+.45*sin(t*3.2),tilt=.004*sin(t*1.12)+.009*side+.017*react
  const blink=center=>clamp(1.5-Math.abs(t%8-center)*11)
  const lid=Math.max(blink(1.7),blink(4.94),blink(5.25),clamp(1.7-Math.abs(age-.28)*7))
- g.save();g.translate(416,608);g.scale(1.015,1.015);g.translate(-416+side*3,-608)
+ g.save()
  g.drawImage(art,0,0)
  // A shoulder pivot, independent head rotation and delayed hair movement.
- layer(hairLayer,291,372,.029*wind+tilt*.5,0,-3*breath,1.018)
- g.save();g.translate(433,710);g.scale(1,1+.012*breath);g.translate(-433,-710)
+ layer(hairLayer,291,372,.015*wind+tilt*.24,0,-1.8*breath,1)
+ g.save();g.translate(433,710);g.scale(1,1+.008*breath);g.translate(-433,-710)
  g.drawImage(shoulderLayer,0,0);g.restore()
- g.save();g.translate(428+side*3,381-3.6*breath+react*10);g.rotate(tilt);g.scale(1.013,1.013);g.translate(-428,-381)
+ g.save();g.translate(428+side,381-1.8*breath+react*4);g.rotate(tilt);g.translate(-428,-381)
  g.drawImage(headLayer,0,0)
  eyes(lid)
- if(lid<.15)for(const [x,y] of [[392,280],[493,286]])glow(x+side*2,y,4,.64+.27*sin(t*2))
- glow(332,325,17,.22+.22*sin(t*3));star(332,325,4+2*sin(t*3),t)
+ if(lid<.15)for(const [x,y] of [[391,282],[489,289]])glow(x+side*2,y,4,.64+.27*sin(t*2))
+ glow(337,323,17,.22+.22*sin(t*3));star(337,323,4+2*sin(t*3),t)
  g.restore()
- for(let i=0;i<4;i++){
-  const y=318+i*16
-  g.beginPath();g.moveTo(257,y-66)
-  g.bezierCurveTo(142,y+130+20*sin(t*2+i*.3),91,y-112+wind*25,-18,y-66+wind*24)
-  g.lineWidth=i%2?1:1.9;g.strokeStyle=i%2?'#ffddab9c':'#fff5cd88';g.stroke()
- }
- for(const [x,y] of [[289,22],[186,102],[512,54],[343,499],[705,912]]){
+ for(const [x,y] of [[286,20],[238,100],[515,58],[337,518],[696,859]]){
   const s=(1+cos(t*2.3+x))*.5
   glow(x,y,33,.42*s);star(x,y,3+s*10,t*.36)
  }
- if(!custom)glow(542,546,45,.27+.14*breath,'#3feaff')
+
  glow(664,982,118,.18+.12*sin(t*2.7))
  for(let i=0;i<39;i++){
   const x=416+356*sin(i*13.175)+18*cos(t+i),y=1220-(t*(20+i%8*4)+i*173)%1270
@@ -164,6 +172,14 @@ function draw(){
  }
  magic(age);g.restore()
 }
-const prior=saved()
-if(prior)use(prior,'저장한 백하린 초상화')
-else demo()
+storeFile('read').then(file=>{if(file&&!serial)use(file)}).catch(()=>notice('저장소를 사용할 수 없어 선택한 그림은 이번에만 재생돼요.'))
+// Game portraits may have been reduced in size. Only use one on explicit selection.
+try{
+ const read=k=>JSON.parse(localStorage.getItem(story==='original'?k:'story.'+story+'.'+k)||'{}')
+ const portraits=read('riftPortraits'),owner=read('riftStory').career?.contacts?.find(c=>c.card===0)
+ const src=portraits['ally:'+owner?.id]||portraits['card:0']
+ if(typeof src==='string'&&src.startsWith('data:image/')){
+  $('#gameArt').hidden=false
+  $('#gameArt').onclick=async()=>use(await (await fetch(src)).blob(),true)
+ }
+}catch{}
