@@ -19,16 +19,40 @@ footer div{flex:1;min-width:0}strong{display:block;white-space:nowrap;overflow:h
 aside label{display:flex;align-items:center;gap:6px}aside small{width:100%;line-height:1.6}input{accent-color:#7ef5e2}input[type=range]{width:90px}
 #save{margin-left:auto}[hidden],main:not(.ready) canvas,main:not(.ready) footer,main:not(.ready) header,.editing header,.editing footer{display:none}
 @media(max-width:370px){header b{font-size:11px}button,select{padding:8px;font-size:12px}header,footer,aside{padding:8px}}
+aside{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:54dvh;gap:6px;padding:10px;border-top:1px solid #37516c}
+aside nav{display:flex;gap:4px;align-items:center}
+aside button{padding:8px 6px;font-size:12px;white-space:nowrap}
+#tabs{overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:1;border-radius:6px;background:transparent;border:0;color:#b5cae5}
+#tabs button[aria-pressed=true],button[aria-pressed=true]{background:#22465b;border-color:#77ede1;color:#8cf8df}
+#fields{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:4px 4px 9px;max-height:164px;scrollbar-width:thin}
+#fields label{display:grid;grid-template-columns:1fr auto;font-size:12px;gap:2px}
+#fields input[type=range]{width:100%;margin:0;grid-column:span 2;height:23px}
+#fields input[type=color]{width:35px;height:28px;background:none;border:0;padding:0}
+#fields output{color:#80e9dc;font-variant-numeric:tabular-nums}
+#nudge button{flex:1;font-size:15px;padding:6px}#nudge small{padding:0 5px}
+#bar button{flex:1}#bar #save{flex:1.5}
+#tools:not([hidden]){position:absolute;top:9px;right:10px;display:flex;gap:5px}
+#tools button{padding:8px 10px;background:#051024da}
+#tools button[aria-pressed=true]{border-color:#7ff9e0}
+#tip{position:absolute;bottom:6px;max-width:96%;padding:5px 10px;font-size:11px;color:white;border-radius:16px;background:#020919bf;pointer-events:none}
+@media(max-height:620px){#fields{max-height:135px}#tools{top:4px;right:4px}#tools button{padding:6px 8px}}
+@media(max-height:550px){aside{max-height:60dvh;padding:5px;gap:3px}aside button{padding:6px}}
 </style>
-<main><header><b>✦ LIVE</b><button id="load">그림 선택</button><button id="play">원본 보기</button><button id="adjust" class="primary">위치 조정</button></header>
+<main><header><b>✦ LIVE</b><button id="load">그림 선택</button><button id="play">원본 보기</button><button id="adjust" class="primary">정밀 조정</button></header>
 <section><canvas aria-label="동료 라이브 일러스트"></canvas>
 <div id="start"><span>✦ NIGHT OF THE RIFT ✦</span><h1>동료 라이브</h1>
 <p>한 명의 얼굴이 잘 보이는 그림을 골라 봐.<br>눈과 머리카락의 위치를 찾아 움직임을 더해 줄게.</p>
 <button id="pick" class="primary">내 그림 선택</button> <button id="demo">기본 동료 체험</button>
-<div id="message" role="status">그림과 설정은 이 브라우저에만 저장돼요.</div></div></section>
+<div id="message" role="status">그림과 설정은 이 브라우저에만 저장돼요.</div></div>
+<div id="tools" hidden><button id="zoom" aria-label="확대">1×</button><button id="checkEye">눈 감기</button><button id="rate" hidden aria-label="미리보기 배속">1배속</button><button id="test">▶ 미리보기</button></div>
+<div id="tip" hidden></div></section>
 <input type="file" accept="image/*" hidden>
 <footer><div><strong></strong><span id="source" role="status"></span></div><select aria-label="동료 선택"></select><button id="forget">삭제</button></footer>
-<aside hidden><small>점을 끌어 맞춰 주세요.　<span style="color:#71f6ff">● 양쪽 눈동자</span>　<span style="color:#ffda81">● 머리카락</span>　<span style="color:#ff99cd">● 어깨 중앙</span></small>
-<label>눈 너비 <input type="range" min="25" max="86" id="size"></label><label><input type="checkbox" id="blink">깜빡임</label>
-<button id="reset">초기화</button><button id="save" class="primary">저장 · 재생</button></aside></main>
-<script src="anime-lbp.js"></script><script src="track.js"></script><script src="live.js?v=studio1"></script></html>
+<aside hidden>
+<nav id="tabs"></nav>
+<nav id="nudge"><small>1 px</small><button aria-label="왼쪽" data-step="-1,0">←</button><button aria-label="위" data-step="0,-1">↑</button><button aria-label="아래" data-step="0,1">↓</button><button aria-label="오른쪽" data-step="1,0">→</button></nav>
+<div id="fields"></div>
+<nav id="bar"><button id="cancel">취소</button><button id="undo">되돌리기</button><button id="reset">부위 초기화</button><button id="save" class="primary">저장 · 재생</button></nav>
+</aside></main>
+<script src="anime-lbp.js"></script><script src="track.js"></script><script src="live.js?v=fine1"></script><script src="editor.js?v=fine1"></script></html>

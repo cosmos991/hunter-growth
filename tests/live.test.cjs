@@ -22,3 +22,21 @@ test('missing face requires manual placement before blinking',()=>check(`
  assert.equal(r.manual,true)
  assert.equal(r.blink,false)
 `))
+test('precision controls keep old anchors, independent eyes and wink settings',()=>{
+ const editor=fs.readFileSync(__dirname+'/../harin/editor.js','utf8')
+ vm.runInNewContext(editor+`
+ const rig=upgrade({points:[[80,90],[130,100],[40,110],[110,190]],width:61,blink:true,wink:true})
+ assert.equal(rig.points.length,6)
+ assert.equal(rig.parts[0].width,61)
+ assert.equal(rig.parts[1].on,false)
+ assert.equal(rig.parts[4].on,false)
+ const before=region(1)
+ rig.parts[0].angle=42
+ rig.parts[0].height=140
+ rig.parts[0].width=74
+ assert.deepEqual(region(1),before)
+ assert.equal(upgrade(rig),rig)
+ assert.equal(rig.points.length,6)
+ assert.equal(region(0)[4],42*PI/180)
+ `,{assert,canvas:{width:300,height:500},$:()=>({}),startViewer(){},PI:Math.PI,sin:Math.sin,clamp:v=>Math.min(1,Math.max(0,v))})
+})
