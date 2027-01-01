@@ -41,9 +41,9 @@ button svg{width:21px}small{font-size:11px}
 dialog{line-height:1.7}
 </style>
 <link rel="stylesheet" href="title.css?v=stories1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=arms1"></script><section hidden id="flow"></section><script src="stories.js?v=lab1"></script><script src="flow.js?v=lab1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=lab1"></script><section id=home>
-<button class="aiLaunch" onclick="aiSettings()">AI 설정</button>
-<button id="devStart" onclick="toggleDeveloper()">개발자 모드</button>
-<button id="storyList" onclick="stories()">내 이야기</button>
+<button disabled class="aiLaunch" onclick="aiSettings()">AI 설정</button>
+<button disabled id="devStart" onclick="toggleDeveloper()">개발자 모드</button>
+<button disabled id="storyList" onclick="stories()">내 이야기</button>
 <div id=brand>
   <i>각성</i>
   <h1><img src="wordmark.svg" alt="균열의 밤"></h1>
@@ -51,10 +51,10 @@ dialog{line-height:1.7}
 </div>
 <div id=choices>
   <small id=slot></small>
-  <button id=enter onclick="enterGame()"><span id=enterLabel></span></button>
+  <button disabled id=enter onclick="enterGame()"><span id=enterLabel>불러오는 중…</span></button>
   <div>
-    <button onclick="guide()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>전투 안내</button>
-    <button onclick="records()"><svg viewBox="0 0 24 24"><path d="M3 21L8 16M4 12L12 20M7 15L17 3L22 2L21 7L10 18"/></svg>무기 숙련도</button>
+    <button disabled onclick="guide()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>전투 안내</button>
+    <button disabled onclick="records()"><svg viewBox="0 0 24 24"><path d="M3 21L8 16M4 12L12 20M7 15L17 3L22 2L21 7L10 18"/></svg>무기 숙련도</button>
   </div>
 </div>
 </section>
@@ -203,6 +203,7 @@ import {planSupport,supportStats} from './tactics.mjs?v=lab1'
 window.supportStats=supportStats
 window.planSupport=planSupport
 titleScreen()
+home.querySelectorAll("button").forEach(button=>button.disabled=false)
 if(devMode)startDeveloper()
 else if(sessionStorage.enterStory===storyId){delete sessionStorage.enterStory;enterGame()}
 </script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=lab1"></script></html>
