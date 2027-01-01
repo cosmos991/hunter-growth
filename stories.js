@@ -3,16 +3,21 @@ const storyFields=['riftStory','riftBattle','hunterXP','riftLooks','riftPortrait
 const storyIndex=()=>JSON.parse(localStorage.riftLibrary||'null')||{active:'original',items:[{id:'original',title:'첫 번째 이야기'}]}
 const storyId=storyIndex().active
 const storyKey=(id,key)=>id==='original'?key:'story.'+id+'.'+key
+// A dev page takes a read-only snapshot, then writes only to this tab's memory.
+const devMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('dev')==='1'
+const sandbox=devMode?Object.fromEntries(storyFields.map(k=>[k,k==='riftBattle'?null:localStorage.getItem(storyKey(storyId,k))])):null
 const storyStorage={
- removeItem(key){localStorage.removeItem(storyKey(storyId,key))}
+ removeItem(key){if(devMode){sandbox[key]=null;return}localStorage.removeItem(storyKey(storyId,key))}
 }
 for(const field of storyFields)Object.defineProperty(storyStorage,field,{
- get(){return localStorage.getItem(storyKey(storyId,field))},
+ get(){return devMode?sandbox[field]:localStorage.getItem(storyKey(storyId,field))},
  set(value){
+  if(devMode){sandbox[field]=value;return}
   if(storyIndex().items.some(it=>it.id===storyId))localStorage.setItem(storyKey(storyId,field),value)
  }
 })
 function stories(){
+ if(devMode)return toggleDeveloper()
  const {items}=storyIndex()
  show(`<section class="library"><h3>내 이야기</h3>
  <small>이 브라우저에 저장돼요. AI 설정과 사용량은 모든 이야기에서 공유합니다.</small>
@@ -28,6 +33,7 @@ function stories(){
  modal.scrollTop=0
 }
 function saveLibrary(data){
+ if(devMode)return false
  try{localStorage.riftLibrary=JSON.stringify(data);return true}
  catch{show('브라우저 저장 공간을 확인해 주세요.');return false}
 }

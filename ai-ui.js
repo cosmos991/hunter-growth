@@ -10,6 +10,7 @@ const roles={companion:'동료 생성',missions:'임무 생성',chat:'대화',wo
 const aiErrors={image:'이미지 응답이 없거나 너무 커요. 이미지 편집 모델을 확인해 주세요.',missing:'API 키를 먼저 저장해 주세요.',invalid:'키 또는 모델 설정을 확인하세요.',denied:'API 사용 권한을 확인하세요.',key:'API 키를 확인하세요.',model:'모델 ID 또는 이용 권한을 확인하세요.',quota:'사용 한도나 요청 빈도를 확인하세요.',config:'서버 설정을 확인하세요.',generation:'응답을 받지 못했어요. 다시 시도하세요.'}
 const modelPair=p=>prefs.models[p]||providers[p].slice(1,3)
 async function aiCall(action,provider,params={}){
+ if(devMode)throw Error('개발자 모드에서는 외부 AI 호출이 꺼져 있어요.')
  let result,ok=false
  try{
   const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,provider,...params}),signal:AbortSignal.timeout(action==='appearance'?120000:29000)})
@@ -28,6 +29,7 @@ function askAI(action,params){
  return aiCall(action,p,{...params,model:prefs.overrides[p]?.[action]||modelPair(p)[prefs.use[action]]})
 }
 function aiSettings(){
+ if(devMode)return show('<h3>개발자 모드</h3>AI 설정 변경과 외부 API 호출은 일반 모드에서 이용할 수 있어요.')
  show(`<section class="ai"><div class="row"><h3>AI 설정</h3><button id="usageLink" onclick="usagePanel()">사용량 기록 〉</button></div>
  <label>제공자<select id="vendor">${Object.keys(providers).map(p=>`<option value="${p}" ${p===prefs.provider?'selected':''}>${providers[p][0]}</option>`).join('')}</select></label>
  <label>API 키<a id="issue" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>

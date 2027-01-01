@@ -38,13 +38,19 @@ function page(key){
  <div class="row"><strong>자유 행동</strong><button id="pauseButton" onclick="restMenu()">☾　휴식</button></div>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
  <button id="allyUpdates" onclick="allyInbox()" ${career.contacts.length?'':'hidden'}>${updatesLabel()}</button>
- <button id="summonButton" onclick="recruitDesk()">✦　동료 모집　·　모집권 ${career.tickets}장</button>
+ <button id="summonButton" onclick="recruitDesk()">✦　동료 모집　·　모집권 ${ticketLabel()}</button>
  <button id="teamButton" onclick="social()">동료 관리 · ${career.contacts.length}명${partner()?"　동행 "+esc(partner().name):""}</button>
  <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
  <nav><button onclick="smith()">장비 공방</button><button onclick="profile()">캐릭터 시트</button><button onclick="records()">무기 숙련도</button></nav>`
  }
  flow.innerHTML=top+views[key]()
  decorate(key)
+ if(key==='hub'){
+  const header=flow.querySelector('header')
+  ;(devMode?header:flow).insertAdjacentHTML(devMode?'afterend':'beforeend',devMode?
+   '<div class="devBar"><button onclick="devPanel()">⚙ 개발자 모드</button><button onclick="toggleDeveloper()">테스트 종료</button></div>':
+   '<button id="devHub" onclick="toggleDeveloper()">⚙ 개발자 모드</button>')
+ }
  flow.querySelector('header button').insertAdjacentHTML('beforebegin','<button class="aiLaunch" onclick="aiSettings()">AI 설정</button>')
  window.scrollTo(0,0)
  const form=flow.querySelector('form')

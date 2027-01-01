@@ -1,6 +1,6 @@
 // Drawing and persistence happen before the cinematic. The animation never rolls gameplay RNG.
-function playRecruitment(batch,done){
- if(calm.matches)return done()
+function playRecruitment(batch,done,replay=false){
+ if(calm.matches&&!replay)return done()
  const scene=document.createElement('dialog')
  scene.id='recruitFilm'
  scene.setAttribute('aria-label','동료 소환')

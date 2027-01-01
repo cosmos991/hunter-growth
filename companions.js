@@ -16,7 +16,7 @@ function social(context='동료 관리'){
  if(badge)document.getElementById("allyUpdates").hidden=!team.length
  if(badge)badge.textContent="동료 관리 · "+team.length+"명"+(partner()?"　동행 "+partner().name:"")
  show(`<section class="roster"><h3>${context} · 동료 ${team.length}명</h3>
- <button class="on" onclick="recruitDesk()">✦ 특별 모집 · ${career.tickets}장</button>
+ <button class="on" onclick="recruitDesk()">✦ 특별 모집 · ${ticketLabel()}</button>
  <small>한 명과 동행하면 매 턴 자동으로 싸워요. 직접 지시는 한 턴만 적용됩니다. 개인 등급과 신뢰가 오르면 동료도 강해져요. 3턴마다 공격 강화 · 보호는 한 턴 쉬고 재사용 · 회복은 구역당 2회. 승급 시험은 혼자 도전해요.</small>
  ${team.map((c,i)=>`<article><div class="partyIcon ${isBlade(c)?'blade':''}" aria-hidden="true"></div><small>${c===partner()?'◆ 동행 중 · ':''}${esc(c.role||'지인')} · <span data-relation="${i}">${relation(c)} · 친밀도 ${c.bond} · 신뢰 ${journal(c).trust}</span></small><h3>${esc(c.name)}</h3>
  ${c.card==null?'':`<button class="profileLink" onclick="inspectCard(${c.card})">${c.rarity}　${talent(c.card)}　★${growth(c).stars||0} ›</button>`}

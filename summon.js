@@ -50,21 +50,22 @@ function cardOwner(i){
  const id=candidates[i].ownerId
  return career.contacts.find(c=>id?c.id===id:c.card===i)
 }
-function drawCard(){
+function drawCard(force){
  const pity=career.pity||0
  const ticket=Math.random()*100
- const tier=pity>=29||ticket<recruitRates.SSR?'SSR':ticket<recruitRates.SSR+recruitRates.SR?'SR':'R'
+ const tier=force==='SSR'||pity>=29||ticket<recruitRates.SSR?'SSR':ticket<recruitRates.SSR+recruitRates.SR?'SR':'R'
  const group=activeCards(tier)
- const index=group[Math.floor(Math.random()*group.length)]
- career.pity=tier==='SSR'?0:pity+1
+ const index=Number.isInteger(force)?force:group[Math.floor(Math.random()*group.length)]
+ const rarity=candidates[index].rarity
+ if(force==null)career.pity=rarity==='SSR'?0:pity+1
  let c=cardOwner(index)
  const fresh=!c
  let shards=0
  if(fresh){
   c={...candidates[index],id:crypto.randomUUID(),card:index,name:candidateName(index),bond:0}
   career.contacts.push(c)
-  const rank={R:0,SR:1,SSR:2}[tier]
-  Object.assign(growth(c,true),{rank,level:1+rank*5,cap:tier==='R'?4:5})
+  const rank={R:0,SR:1,SSR:2}[rarity]
+  Object.assign(growth(c,true),{rank,level:1+rank*5,cap:rarity==='R'?4:5})
  }else{
   const g=growth(c)
   if((g.stars||0)<5){g.stars=(g.stars||0)+1;shards=1}
@@ -73,10 +74,12 @@ function drawCard(){
  }
  return {index,fresh,stars:c.growth.stars||0,shards,day:career.day}
 }
-function drawBatch(count){
- if(![1,10].includes(count)||!(career.tickets>=count))return
- career.tickets-=count
- const batch=Array.from({length:count},drawCard)
+function ticketLabel(){return devMode?'무제한':career.tickets+'장'}
+function drawBatch(count,force){
+ if(![1,10].includes(count)||(!devMode&&(!(career.tickets>=count)||force!=null)))return
+ if(force!=null&&force!=='SSR'&&!activeCards().includes(force))return
+ if(!devMode)career.tickets-=count
+ const batch=Array.from({length:count},()=>drawCard(force))
  career.drawLog=[...batch.slice().reverse(),...(career.drawLog||[])].slice(0,50)
  return batch
 }
@@ -121,19 +124,21 @@ function drawEntry({index,fresh,stars,shards,day},j){
  <strong>${fresh?'신규':shards===3?'최대 ★5':'돌파 ★'+stars}${shards?'<small>조각 +'+shards+'</small>':''}</strong></button>`
 }
 function drawButtons(){
- return `<div class="row">${[1,10].map(n=>`<button class="on" onclick="summon(${n})" ${career.tickets<n?'disabled':''}>${n}회 모집 · ${n}장</button>`).join('')}</div>`
+ return `<div class="row">${[1,10].map(n=>`<button class="on" onclick="summon(${n})" ${!devMode&&career.tickets<n?'disabled':''}>${n}회 모집 · ${devMode?'∞':n+'장'}</button>`).join('')}</div>`
 }
-function summon(n){
- const batch=drawBatch(n)
+function summon(n,force){
+ const batch=drawBatch(n,force)
  if(!batch)return
+ if(devMode)lastTestBatch=batch
  persist()
  page('hub')
  playRecruitment(batch,()=>showRecruitResults(batch))
 }
 function showRecruitResults(batch){
  const best=batch.reduce((a,b)=>recruitRates[candidates[b.index].rarity]<recruitRates[candidates[a.index].rarity]?b:a)
- show(`<section class="scoutDesk results"><h3>모집 완료　<small>남은 모집권 ${career.tickets}장</small></h3>
+ show(`<section class="scoutDesk results"><h3>모집 완료　<small>남은 모집권 ${ticketLabel()}</small></h3>
  <div onclick="inspectCard(${best.index})">${spotlight(best.index,best.fresh?'신규 영입':'돌파 ★'+best.stars)}</div>
+ ${devMode?'<div class="row"><button onclick="replayTest()">연출 다시 보기</button><button onclick="devPanel()">개발자 모드</button></div>':''}
  ${batch.map(drawEntry).join('')}
  <button class="on" onclick="recruitDesk()">모집소로</button><button onclick="social()">동료 관리</button></section>`)
  modal.scrollTop=0
@@ -142,13 +147,14 @@ function recruitDesk(){
  const left=30-(career.pity||0)
  show(`<section class="scoutDesk">
  <div class="recruitArt"><button onclick="inspectCard(0)">${cardPortrait(0)}</button><button onclick="inspectCard(1)">${cardPortrait(1)}</button><div><b>백야와 월식</b><small>SSR　백하린　✦　서은월</small></div></div>
- <div class="row"><strong>모집권 ${career.tickets}장</strong><small>공용 조각 ${career.shards||0}개</small></div>
+ <div class="row"><strong>모집권 ${ticketLabel()}</strong><small>공용 조각 ${career.shards||0}개</small></div>
  <p>최대 ${left}회 안에 SSR 확정</p>
  <progress max="30" value="${30-left}"></progress>
  <small>이야기 시작 시 10장 · 일반 게이트 공략마다 1장<br>R 72%　SR 24%　SSR 4%<br>SSR 없이 29회 모집하면 다음 1회는 SSR 확정. SSR을 뽑으면 횟수가 초기화돼요.</small>
  <p>중복 시 자동 돌파와 공용 조각 1개를 얻어요. 이미 ★5라면 조각 3개를 받아요.</p>
  <small>돌파마다 공격 +2 · 보호와 회복 +1<br>조각 3개로 원하는 동료를 한 단계 돌파할 수 있어요.</small>
  ${drawButtons()}
+ ${devMode?'<button onclick="devPanel()">개발자 모드 · 지정 모집</button>':''}
  <button id="poolManage" onclick="poolMenu()">＋ 내 후보 추가 · 모집 명단 관리</button>
  <details open><summary>후보별 확률 · ${activeCards().filter(i=>cardOwner(i)).length} / ${activeCards().length}명 보유</summary>
  <small>평소 확률 기준 · 확정 모집 시 SSR ${activeCards('SSR').length}명 각 ${cardOdds('SSR',true)}<br>R은 F급, SR은 E급, SSR은 D급으로 시작해요.</small>

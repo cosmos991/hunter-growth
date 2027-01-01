@@ -4,7 +4,7 @@ const vm=require('node:vm')
 const fs=require('node:fs')
 const src=['ranks','growth','summon'].map(n=>fs.readFileSync(__dirname+'/../'+n+'.js','utf8')).join('\n')
 function check(code){
- vm.runInNewContext(src+'\ncareer.contacts=[];allySheet=()=>{};'+code,{state:{clears:0},crypto:require('node:crypto'),assert,persist(){},allySheet(){}})
+ vm.runInNewContext(src+'\ncareer.contacts=[];allySheet=()=>{};'+code,{devMode:false,state:{clears:0},crypto:require('node:crypto'),assert,persist(){},allySheet(){}})
 }
 test('first batch, capped duplicates and no overdraft',()=>check(`
  Math.random=()=>.75
@@ -76,4 +76,20 @@ test('owned companions draw directly as duplicates and keep their progression',(
  assert.equal(ally.growth.level,12)
  assert.equal(ally.bond,20)
  assert.equal(career.contacts.length,1)
+`))
+test('test controls require developer mode and preserve the normal pity counter',()=>check(`
+ assert.equal(drawBatch(1,0),undefined)
+ assert.equal(drawBatch(10,'SSR'),undefined)
+ assert.equal(career.tickets,10)
+ devMode=true
+ career.tickets=0
+ career.pity=29
+ const r=drawBatch(1,6)
+ assert.equal(r[0].index,6)
+ assert.equal(cardOwner(6).growth.rank,0)
+ assert.ok(drawBatch(10,'SSR').every(x=>candidates[x.index].rarity==='SSR'))
+ assert.equal(career.pity,29)
+ assert.equal(candidates[drawBatch(1)[0].index].rarity,'SSR')
+ assert.equal(career.pity,0)
+ assert.equal(career.tickets,0)
 `))
