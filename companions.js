@@ -10,30 +10,124 @@ function allyStatsCard(c){
  return `<div class="classNote">${isBlade(c)?'검사 · 보호 특화':'사수 · 공격 특화'}　합동 Lv.${synergy}${next?' · 다음 신뢰 '+next:' · 최대'}</div>
  <small>공격 ${attack} → 강화 ${burst}　보호 ${shield}　회복 ${heal}</small>`
 }
+const gallery={context:'동료 관리',filter:'all',sort:'party',scroll:0}
+function updateTeamBadge(){
+ const badge=document.getElementById('teamButton')
+ if(!badge)return
+ document.getElementById('allyUpdates').hidden=!career.contacts.length
+ badge.textContent='동료 관리 · '+career.contacts.length+'명'+(partner()?'　동행 '+partner().name:'')
+}
+function teamPortrait(c){
+ const picked=c.id&&customArt['ally:'+c.id]
+ if(picked)return `<span class="cardPortrait userPortrait" style="background-image:url('${esc(picked)}')"></span>`
+ if(c.card!=null)return cardPortrait(c.card)
+ const linked=c.id?customPool.findIndex(a=>a.ownerId===c.id):-1
+ if(linked>=0&&customArt[baseCount+linked])return cardPortrait(baseCount+linked)
+ const original=recruits.findIndex(a=>a.name===c.name)
+ if(original>=0)return `<span class="cardPortrait founder" style="background-position:${original*100}% 0"></span>`
+ if(c.id&&looks[c.id])return `<span class="cardPortrait avatarArt" style="background-image:url('${esc(looks[c.id])}')"></span>`
+ return `<span class="cardPortrait defaultPortrait"><span class="${isBlade(c)?'blade':'bow'}"></span></span>`
+}
+function galleryIds(){
+ const team=career.contacts,active=partner()
+ const weight=c=>gallery.sort==='rank'?growth(c).rank*100+growth(c).level:gallery.sort==='bond'?c.bond:Number(c===active)
+ return team.flatMap((c,i)=>gallery.filter==='all'||gallery.filter===(isBlade(c)?'blade':'bow')?[i]:[])
+ .sort((a,b)=>weight(team[b])-weight(team[a]))
+}
+function teamTile(i){
+ const c=career.contacts[i],g=growth(c),active=c===partner()
+ const tag=g.injury===career.day?'부상':g.request===career.day?'지원 요청':active?'동행 중':examReady(g)?'승급 예정':''
+ return `<button data-ally="${i}" class="teamTile ${c.rarity||''} ${active?'following':''}" aria-label="${esc(c.name)} · ${allyStatus(c)}${active?' · 동행 중':''}">
+ ${teamPortrait(c)}<b class="tileGrade">${c.rarity||(isBlade(c)?'검사':'사수')}</b>
+ ${tag?`<span class="tileTag ${g.injury===career.day?'injury':''}">${tag}</span>`:''}
+ <span class="tileName">${esc(c.name)}</span>
+ <small>${grades[g.rank]}급 · Lv.${g.level}${g.stars?'　★'+g.stars:''}</small></button>`
+}
 function social(context='동료 관리'){
+ gallery.context=context;gallery.filter='all';gallery.scroll=0
+ renderGallery()
+}
+function renderGallery(){
  const team=career.contacts
- const badge=document.getElementById("teamButton")
- if(badge)document.getElementById("allyUpdates").hidden=!team.length
- if(badge)badge.textContent="동료 관리 · "+team.length+"명"+(partner()?"　동행 "+partner().name:"")
- show(`<section class="roster"><h3>${context} · 동료 ${team.length}명</h3>
- <button class="on" onclick="recruitDesk()">✦ 특별 모집 · ${ticketLabel()}</button>
- <small>한 명과 동행하면 매 턴 자동으로 싸워요. 직접 지시는 한 턴만 적용됩니다. 개인 등급과 신뢰가 오르면 동료도 강해져요. 3턴마다 공격 강화 · 보호는 한 턴 쉬고 재사용 · 회복은 구역당 2회. 승급 시험은 혼자 도전해요.</small>
- ${team.map((c,i)=>`<article><div class="partyIcon ${isBlade(c)?'blade':''}" aria-hidden="true"></div><small>${c===partner()?'◆ 동행 중 · ':''}${esc(c.role||'지인')} · <span data-relation="${i}">${relation(c)} · 친밀도 ${c.bond} · 신뢰 ${journal(c).trust}</span></small><h3>${esc(c.name)}</h3>
- ${c.card==null?'':`<button class="profileLink" onclick="inspectCard(${c.card})">${c.rarity}　${talent(c.card)}　★${growth(c).stars||0} ›</button>`}
- ${allyStatsCard(c)}<button class="growthLink" onclick="allySheet(${i})">${allyStatus(c)}　성장 · 장비 ›</button><p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
- <div class="row"><button class="on" onclick="chat('${context==='데이트'?'데이트':'만남'}',career.contacts[${i}])">${context==='데이트'?'데이트':'대화'}</button><button onclick="chat('단말',career.contacts[${i}])">단말</button>
- <button ${growth(c).injury===career.day?"disabled":""} onclick="joinParty(${i})">${c===partner()?'해제':'동행'}</button></div><button class="bookLink" onclick="appearance(career.contacts[${i}])">AI 외형 변경</button><button class="bookLink" onclick="showJournal(career.contacts[${i}])">관계와 기억　›</button></article>`).join('')}
- <button class="on" onclick="recruit()">＋ 동료 모집</button></section>`)
+ team.forEach(c=>{journal(c);growth(c)})
+ updateTeamBadge()
+ const ids=galleryIds()
+ show(`<section class="teamGallery">
+ <div class="teamHead"><div class="row"><h3>${gallery.context} <small>${ids.length} / ${team.length}명</small></h3><button onclick="modal.close()" aria-label="목록 닫기">×</button></div>
+ <div class="teamControls">${[['all','전체'],['blade','검사'],['bow','사수']].map(([key,label])=>`<button data-filter="${key}" aria-pressed="${gallery.filter===key}">${label}</button>`).join('')}
+ <select aria-label="동료 정렬"><option value="party">동행 우선</option><option value="rank">등급순</option><option value="bond">친밀도순</option></select></div></div>
+ <div class="teamGrid">${ids.map(teamTile).join('')}</div>
+ ${ids.length?'':`<p>${team.length?'이 스타일의 동료가 없어요.':'아직 동료가 없어요. 첫 동료를 모집해 보세요.'}</p>`}
+ <div class="teamRecruit row"><button class="on" onclick="recruitDesk()">✦ 특별 모집 · ${ticketLabel()}</button><button onclick="recruit()">＋ 동료 모집</button></div>
+ </section>`)
+ const sort=modal.querySelector('select')
+ sort.value=gallery.sort
+ sort.onchange=()=>{gallery.sort=sort.value;gallery.scroll=0;renderGallery()}
+ modal.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{gallery.filter=el.dataset.filter;gallery.scroll=0;renderGallery()})
+ modal.querySelectorAll('[data-ally]').forEach(el=>el.onclick=()=>{
+  gallery.scroll=modal.scrollTop
+  const i=Number(el.dataset.ally)
+  if(gallery.context==='동료 관리')manageAlly(i)
+  else chat(gallery.context,team[i])
+ })
  persist()
- modal.querySelectorAll('.partyIcon').forEach((icon,i)=>companionSkin(icon,team[i]))
+ modal.scrollTop=gallery.scroll
+}
+function manageAlly(i){
+ gallery.context='동료 관리'
+ const c=career.contacts[i],g=growth(c),j=journal(c),active=c===partner()
+ if(!galleryIds().includes(i))gallery.filter='all'
+ const ids=galleryIds(),pos=ids.indexOf(i),stats=supportStats(allyProfile(c))
+ const adjacent=step=>ids[(pos+step+ids.length)%ids.length]
+ show(`<section class="teamDetail ${c.rarity||''}">
+ <div class="teamHero">${teamPortrait(c)}
+ <div class="row teamNav"><button onclick="renderGallery()">‹ 목록</button>
+ ${ids.length>1?`<span>${pos+1} / ${ids.length}</span><button aria-label="이전 동료" onclick="manageAlly(${adjacent(-1)})">‹</button><button aria-label="다음 동료" onclick="manageAlly(${adjacent(1)})">›</button>`:''}</div>
+ <div class="teamIdentity"><b>${c.rarity||''}　${esc(c.role||'자유 헌터')}</b>
+ <h3>${esc(c.name)}</h3><small>${allyStatus(c)}　★${g.stars||0}</small></div></div>
+ <div class="teamBody">
+ <div class="row"><span data-relation="${i}">${relation(c)} · 친밀도 ${c.bond} · 신뢰 ${j.trust}</span>
+ <button class="on" onclick="joinParty(${i},true)" ${g.injury===career.day?'disabled':''}>${active?'동행 해제':g.injury===career.day?'치료 중':'동행하기'}</button></div>
+ <div class="teamStats">${[['공격',stats.attack],['강화',stats.burst],['보호',stats.shield],['회복',stats.heal]].map(([label,n])=>`<span>${label}<b>${n}</b></span>`).join('')}</div>
+ <div class="teamActions"><button class="growthLink" onclick="allySheet(${i})">성장 · 장비 ›</button><button onclick="showJournal(career.contacts[${i}])">관계와 기억 ›</button></div>
+ <div class="row">${[['만남','대화'],['단말','단말'],['데이트','데이트']].map(([key,label])=>`<button onclick="chat('${key}',career.contacts[${i}])">${label}</button>`).join('')}</div>
+ ${c.card!=null?`<button class="profileLink" onclick="inspectCard(${c.card})">${talent(c.card)}　›</button>`:''}
+ <p>${esc(c.bio||'함께 휴식한 사이입니다.')}</p>
+ <details><summary>외형과 초상화</summary>
+ <small>목록과 관리 화면에 쓸 세로 이미지를 선택하세요. 전투 외형은 그대로 유지돼요.</small>
+ <input type="file" aria-label="초상화 선택" accept="image/png,image/jpeg,image/webp">
+ <small role="status"></small>
+ ${c.id&&customArt['ally:'+c.id]?`<button onclick="setTeamPortrait(${i},null)">기본 초상화로 복원</button>`:''}
+ <button onclick="appearance(career.contacts[${i}])">AI 전투 외형 변경</button></details>
+ <details><summary>동행 전투 안내</summary><small>한 명이 매 턴 자동으로 싸워요. 직접 지시는 한 턴만 적용돼요. 3턴마다 공격 강화 · 보호는 한 턴 쉬고 재사용 · 회복은 구역당 2회. 승급 시험은 혼자 도전해요.</small></details>
+ </div></section>`)
+ const input=modal.querySelector('input')
+ input.onchange=()=>{if(input.files[0])setTeamPortrait(i,input.files[0])}
  modal.scrollTop=0
 }
-function joinParty(i){
+async function setTeamPortrait(i,file){
+ const c=career.contacts[i],notice=modal.querySelector('[role=status]')
+ try{
+  const data=file?await portraitData(file):null
+  if(!notice.isConnected||!modal.open)return
+  if(!c.id){c.id=crypto.randomUUID();persist()}
+  const key='ally:'+c.id,updated={...customArt}
+  if(data)updated[key]=data
+  else delete updated[key]
+  storyStorage.riftPortraits=JSON.stringify(updated)
+  if(data)customArt[key]=data
+  else delete customArt[key]
+  manageAlly(i)
+ }catch{notice.textContent='초상화를 저장하지 못했어요. 파일 형식과 저장 공간을 확인하세요.'}
+}
+function joinParty(i,stay=false){
  const ally=career.contacts[i]
  if(growth(ally).injury===career.day)return
  ally.id??=crypto.randomUUID()
  career.partner=partner()===ally?null:ally.id
- persist();social()
+ persist();updateTeamBadge()
+ if(stay)manageAlly(i)
+ else social()
 }
 function recruit(){
  show(`<section class="roster"><h3>동료 모집</h3>
@@ -78,7 +172,8 @@ function companionSheet(c={},pool=false){
   if(pool)return saveCandidate(form,{name,role,bio,style:form.elements.style.value})
   career.contacts.push({id:crypto.randomUUID(),name,role,bio,style:form.elements.style.value,bond:0})
   growth(career.contacts.at(-1),true)
-  persist();social()
-  modal.querySelector('article:last-of-type').scrollIntoView({block:'nearest'})
+  persist();updateTeamBadge()
+  gallery.context='동료 관리';gallery.filter='all';gallery.scroll=0
+  manageAlly(career.contacts.length-1)
  }
 }

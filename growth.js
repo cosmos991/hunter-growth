@@ -116,7 +116,7 @@ function allySheet(i,rank=hunterRank(),flash=''){
  const canCraft=cost.every((v,j)=>gear.stock[rank][j]>=v)&&giftPower(gift)<rank+5
  const maxed=g.level===allyLimit(g)
  show(`<section class="growth">
- ${c.card==null?'':spotlight(c.card)}
+ <button class="backToAlly" onclick="manageAlly(${i})">‹ ${esc(c.name)} 관리</button>
  <div class="roster"><div class="partyIcon ${blade?'blade':''}"></div><small>개인 성장　·　잠재 ${grades[g.cap]}급</small>
  <h3>${esc(c.name)}　${grades[g.rank]}급</h3>
  <strong>Lv.${g.level}　${maxed?'MAX':g.xp+' / '+xpGoal(g)+' XP'}</strong>

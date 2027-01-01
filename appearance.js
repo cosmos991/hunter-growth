@@ -78,7 +78,7 @@ function appearance(ally=null){
  <button id="makeLook" class="on">현재 모습으로 시안 생성</button>
  <output role="status"></output>
  <div id="compareLook" hidden><div class="row"><button id="compare">현재 모습 보기</button><button id="applyLook" class="on">시안 적용</button></div></div>
- <small>${ally?'이 동료의 목록·대화·전투에 적용돼요. 배경 분리를 위해 선명한 초록색은 피하세요.':'이 이야기의 무기 종류별로 저장돼요. 장비 등급이나 방어구가 바뀌어도 다시 생성하기 전까지 유지됩니다.'}</small></section>`)
+ <small>${ally?'전투 외형에 적용돼요. 관리용 초상화는 별도로 설정할 수 있어요. 배경 분리를 위해 선명한 초록색은 피하세요.':'이 이야기의 무기 종류별로 저장돼요. 장비 등급이나 방어구가 바뀌어도 다시 생성하기 전까지 유지됩니다.'}</small></section>`)
  modal.scrollTop=0
  const root=modal.querySelector('.lookLab'),get=s=>root.querySelector(s)
  get('#whoLooks').onchange=ev=>appearance(career.contacts[ev.target.value])
