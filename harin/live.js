@@ -20,7 +20,27 @@ function storeFile(mode,file){
  })
 }
 function notice(text){$('#message').textContent=$('#source').textContent=text}
-async function use(file,remember=false){
+let rig,initial,editing=false,key,drag=-1,active=-1,skinTone,burst=[0,0]
+const menu=$('select')
+menu.add(new Option('동료 보기',''))
+names.forEach((name,i)=>menu.add(new Option(name,i)))
+menu.onchange=()=>{if(menu.value==='')return;if(menu.value==='file')return storeFile('read').then(f=>f&&use(f));builtin(Number(menu.value))}
+$('#demo').onclick=()=>builtin(0)
+function fit(){
+ const box=$('section'),s=Math.min(box.clientWidth/canvas.width,box.clientHeight/canvas.height)
+ canvas.style.width=Math.floor(canvas.width*s)+'px';canvas.style.height=Math.floor(canvas.height*s)+'px'
+}
+new ResizeObserver(fit).observe($('section'))
+async function builtin(i){
+ const n=i<9?3:2,img=new Image(),request=++serial
+ img.src='../'+['radiant','ember','dawn','founders'][Math.floor(i/3)]+'.png'
+ try{await img.decode()}catch{return notice('그림을 불러오지 못했어요.')}
+ if(request!==serial)return
+ const c=document.createElement('canvas');c.width=512;c.height=1024
+ c.getContext('2d').drawImage(img,(i<9?i%3:i-9)*img.width/n,0,img.width/n,img.height,0,0,512,1024)
+ prepare(c,i,names[i],'base'+i)
+}
+async function use(file,remember=false,name='내 일러스트'){
  const request=++serial,img=new Image(),url=URL.createObjectURL(file)
  img.src=url
  try{await img.decode()}catch{
@@ -28,23 +48,87 @@ async function use(file,remember=false){
   return
  }finally{URL.revokeObjectURL(url)}
  if(request!==serial)return
- if(Math.abs(img.naturalWidth/img.naturalHeight-832/1216)>.003){
-  notice('원본과 비율이 달라요. 잘리지 않은 832 × 1216 그림을 선택해 주세요.')
-  return
- }
- art=document.createElement('canvas');art.width=832;art.height=1216
- art.getContext('2d').drawImage(img,0,0,832,1216)
- hairLayer=cut(hair,7)
- shoulderLayer=cut(new Path2D('M177 474 Q210 366 310 405 L372 376 L556 348 Q626 360 643 488 L521 536 L325 569 L202 598Z'),13)
- headLayer=cut(face,7)
- $('#start').hidden=true
- main.classList.add('ready')
- $('#play').disabled=false
- $('#forget').hidden=false
- notice('화면을 터치해 보세요')
- frame()
- if(remember)try{await storeFile('write',file)}catch{notice('저장 공간이 부족해 이번에만 재생돼요.')}
+ const c=document.createElement('canvas'),s=Math.min(1,1024/img.width,1536/img.height)
+ c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s))
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+ const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).join('-')
+ if(request!==serial)return
+ prepare(c,-1,name,id)
+ if(remember&&window===parent)try{await storeFile('write',file);fileOption()}catch{notice('저장 공간이 부족해 이번에만 재생돼요.')}
 }
+function prepare(c,i,name,id){
+ art=c;active=i;key='liveRig.'+story+'.'+id
+ canvas.width=c.width;canvas.height=c.height
+ initial=estimate(c,i)
+ try{rig=JSON.parse(localStorage.getItem(key))}catch{rig=null}
+ rig??=structuredClone(initial)
+ menu.value=i<0?'':String(i)
+ $('#start').hidden=true;main.classList.add('ready');$('#forget').hidden=i>=0||window!==parent||name!=='내 일러스트'
+ $('strong').textContent=name
+ t=0;hit=-10;side=target=0
+ notice(rig.manual?'얼굴 미감지 · 위치 조정이 필요해요':'터치해서 빛을 소환하세요')
+ rebuild();fit()
+ if(rig.manual)edit(true)
+ else frame()
+}
+function metrics(){
+ const [l,r,h,b]=rig.points,x=(l[0]+r[0])/2,y=(l[1]+r[1])/2,d=Math.max(4,Math.hypot(r[0]-l[0],r[1]-l[1]))
+ return {x,y,d,h,b,angle:Math.atan2(r[1]-l[1],r[0]-l[0])}
+}
+function rebuild(){
+ const {x,y,d,h,b,angle}=metrics()
+ function oval(u,v,w,height,rotation=0){
+  const shape=new Path2D();shape.ellipse(u,v,w,height,rotation,0,TAU)
+  return cut(shape,Math.max(1,d*.11))
+ }
+ headLayer=oval(x+Math.sin(angle)*d*.42,y-d*.4,d*1.33,d*1.59,angle)
+ shoulderLayer=oval(...b,d*2.15,d*.83)
+ hairLayer=oval(...h,d*.72,d*1.18,-Math.atan2(h[0]-x,h[1]-y))
+ isolateHair(hairLayer,h,d)
+ const ctx=art.getContext('2d')
+ skinTone=rig.points.slice(0,2).map(([u,v])=>{
+  const p=ctx.getImageData(Math.floor(u),Math.floor(v+d*.23),1,1).data
+  return 'rgb('+[p[0],p[1],p[2]].join(',')+')'
+ })
+}
+function edit(on){
+ editing=on;main.classList.toggle('editing',on);$('aside').hidden=!on
+ $('#size').value=rig.width;$('#blink').checked=rig.blink||rig.manual
+ fit();frame()
+}
+$('#adjust').onclick=()=>edit(true)
+$('#size').oninput=e=>{rig.width=+e.target.value;frame()}
+$('#reset').onclick=()=>{rig=structuredClone(initial);edit(true)}
+$('#save').onclick=()=>{
+ const [l,r]=rig.points
+ if(r[0]-l[0]<canvas.width*.025)return alert('화면 왼쪽과 오른쪽 눈을 구분해 주세요.')
+ rig.manual=false;rig.blink=$('#blink').checked
+ try{localStorage.setItem(key,JSON.stringify(rig));notice('위치 저장 완료')}catch{notice('이 브라우저에 저장할 수 없어요.')}
+ paused=false;sync();rebuild();edit(false)
+}
+function guides(){
+ const {d}=metrics(),s=canvas.width/canvas.clientWidth
+ rig.points.forEach(([x,y],i)=>{
+  g.strokeStyle=i<2?'#71f6ff':i===2?'#ffda81':'#ff99cd';g.lineWidth=2*s
+  g.beginPath();g.arc(x,y,10*s,0,TAU);g.stroke()
+  if(i<2){g.beginPath();g.ellipse(x,y,d*rig.width/200,d*rig.width/440,metrics().angle,0,TAU);g.stroke()}
+  g.fillStyle=g.strokeStyle;g.beginPath();g.arc(x,y,2*s,0,TAU);g.fill()
+ })
+}
+function coords(e){
+ const rect=canvas.getBoundingClientRect()
+ return [clamp((e.clientX-rect.left)/rect.width)*canvas.width,clamp((e.clientY-rect.top)/rect.height)*canvas.height]
+}
+canvas.onpointerdown=e=>{
+ if(!editing)return
+ const [x,y]=coords(e),dist=rig.points.map(([u,v])=>Math.hypot(x-u,y-v))
+ drag=dist.indexOf(Math.min(...dist));canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove=e=>{
+ if(editing&&drag>=0){rig.points[drag]=coords(e);frame()}
+ else target=2*coords(e)[0]/canvas.width-1
+}
+canvas.onpointerup=canvas.onpointercancel=()=>drag=-1
 $('#pick').onclick=$('#load').onclick=()=>picker.click()
 picker.onchange=()=>{const f=picker.files[0];if(f)use(f,true);picker.value=''}
 $('#forget').onclick=async()=>{
@@ -53,9 +137,8 @@ $('#forget').onclick=async()=>{
 function frame(){
  cancelAnimationFrame(raf)
  if(!art)return
- if(paused){g.drawImage(art,0,0);return}
  draw()
- if(!paused&&!document.hidden)raf=requestAnimationFrame(loop)
+ if(!paused&&!rig.manual&&!editing&&!document.hidden)raf=requestAnimationFrame(loop)
 }
 function loop(now){t+=last?Math.min(.05,(now-last)/1000):0;last=now;frame()}
 function sync(){main.classList.toggle('still',paused);$('#play').textContent=paused?'움직임 보기':'원본 보기'}
@@ -63,14 +146,12 @@ function toggle(){paused=!paused;last=0;sync();frame()}
 sync()
 $('#play').onclick=toggle
 document.onvisibilitychange=()=>{last=0;frame()}
-canvas.onpointermove=e=>target=2*e.offsetX/canvas.clientWidth-1
+
 canvas.onpointerleave=()=>target=0
-let count=0
-canvas.onclick=()=>{
- if(!art)return
+canvas.onclick=e=>{
+ if(!art||editing)return
  if(paused){toggle();return}
- hit=t
- $('p').textContent=['여명의 빛이여, 우리 앞을 밝혀 줘.','괜찮아. 내 뒤에 있어.','이번엔 네가 내 손을 잡아 줬네.'][count++%3]
+ burst=coords(e);hit=t
 }
 function glow(x,y,r,strength,color='#ffbf45'){
  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=clamp(strength)
@@ -88,14 +169,13 @@ function star(x,y,r,angle){
 function eyes(amount){
  if(amount<.015)return
  for(const right of [false,true]){
-  g.save()
-  g.translate(right?534:365,right?277:269)
-  g.rotate(right?-.158:.119)
-  if(right)g.scale(-1,1)
+  if(right&&rig.wink)continue
+  const {d,angle}=metrics(),i=Number(right),s=d*rig.width/6200
+  g.save();g.translate(...rig.points[i]);g.rotate(angle);g.scale(right?-s:s,s);g.translate(-31,-10)
   // Draw the descending lid and curved lash separately, from the outer corner inward.
   const h=amount*20
   const skin=g.createLinearGradient(0,-10,0,24)
-  skin.addColorStop(0,'#df98a1');skin.addColorStop(.5,'#ffced1');skin.addColorStop(1,'#ffe2e1')
+  skin.addColorStop(0,skinTone[i]);skin.addColorStop(1,skinTone[i])
   g.strokeStyle='#b7787c';g.lineWidth=.85
   g.beginPath();g.moveTo(5,-6);g.quadraticCurveTo(30,-14,58,3);g.stroke()
   g.fillStyle=skin;g.beginPath()
@@ -112,11 +192,9 @@ function eyes(amount){
   g.restore()
  }
 }
-const hair=new Path2D('M-8 235 Q67 249 108 327 Q220 350 291 178 L316 368 L220 428 L147 392 L98 380 L186 478 L164 548 L-7 570Z')
-const face=new Path2D('M253 164 Q279 120 307 87 Q404 -15 507 43 Q573 80 598 227 L587 306 L519 344 L488 340 L432 388 L363 343 L301 284 L281 211Z')
 function cut(shape,blur){
  const out=document.createElement('canvas')
- out.width=832;out.height=1216
+ out.width=art.width;out.height=art.height
  const ctx=out.getContext('2d')
  ctx.filter='blur('+blur+'px)';ctx.fill(shape)
  ctx.filter='none';ctx.globalCompositeOperation='source-in';ctx.drawImage(art,0,0)
@@ -129,7 +207,7 @@ function layer(image,cx,cy,angle,x,y,scale){
 function magic(age){
  const fade=clamp(age*4)*clamp((2.65-age)*1.45)
  if(!fade)return
- g.save();g.translate(179,744);g.scale(1,.79);g.rotate(age*.83)
+ g.save();g.translate(0,0);g.scale(1,.79);g.rotate(age*.83)
  g.globalAlpha=fade;g.strokeStyle='#ffedac';g.shadowColor='#ffb32b';g.shadowBlur=13
  const r=122*(1-Math.exp(-4*age))
  for(const m of [1,.91,.67]){
@@ -139,47 +217,55 @@ function magic(age){
  for(let i=0;i<8;i++){
   g.rotate(PI/4);star(r,0,11,0);g.beginPath();g.moveTo(r*.85,0);g.lineTo(0,r*.85);g.stroke()
  }
- g.restore();glow(179,744,170,fade*.56);star(179,744,fade*48,age)
+ g.restore();glow(0,0,170,fade*.56);star(0,0,fade*48,age)
 }
 function draw(){
- const age=t-hit,react=Math.exp(-age*1.7)*sin(age*6)
+ const {x,y,d,h,b}=metrics(),age=t-hit,react=Math.exp(-age*1.7)*sin(age*6)
  side+=(target-side)*.09
- const breath=sin(t*1.72),wind=sin(t*1.9)+.45*sin(t*3.2),tilt=.004*sin(t*1.12)+.009*side+.017*react
+ const breath=sin(t*1.72),wind=sin(t*1.9)+.45*sin(t*3.2),tilt=.005*sin(t*1.12)+.009*side+.017*react
  const blink=center=>clamp(1.5-Math.abs(t%8-center)*11)
  const lid=Math.max(blink(1.7),blink(4.94),blink(5.25),clamp(1.7-Math.abs(age-.28)*7))
- g.save()
  g.drawImage(art,0,0)
- // A shoulder pivot, independent head rotation and delayed hair movement.
- layer(hairLayer,291,372,.015*wind+tilt*.24,0,-1.8*breath,1)
- g.save();g.translate(433,710);g.scale(1,1+.008*breath);g.translate(-433,-710)
- g.drawImage(shoulderLayer,0,0);g.restore()
- g.save();g.translate(428+side,381-1.8*breath+react*4);g.rotate(tilt);g.translate(-428,-381)
+ if(editing){guides();return}
+ if(paused||rig.manual)return
+ layer(hairLayer,x,y,.016*wind+tilt*.2,0,-d*.014*breath,1)
+ layer(shoulderLayer,...b,0,0,-d*.022*breath,1)
+ g.save();g.translate(x+side*d*.014,y+d*(1-.02*breath+.043*react));g.rotate(tilt);g.translate(-x,-y-d)
  g.drawImage(headLayer,0,0)
- eyes(lid)
- if(lid<.15)for(const [x,y] of [[391,282],[489,289]])glow(x+side*2,y,4,.64+.27*sin(t*2))
- glow(337,323,17,.22+.22*sin(t*3));star(337,323,4+2*sin(t*3),t)
+ if(rig.blink)eyes(lid)
  g.restore()
- for(const [x,y] of [[286,20],[238,100],[515,58],[337,518],[696,859]]){
-  const s=(1+cos(t*2.3+x))*.5
-  glow(x,y,33,.42*s);star(x,y,3+s*10,t*.36)
+ const w=canvas.width,H=canvas.height
+ for(let i=0;i<24;i++){
+  const a=w*(.5+.43*sin(i*13.175)+.02*cos(t+i)),v=H*(1-(t*(.016+i%8*.002)+i*.143)%1)
+  const size=(1.9+1.7*sin(i+t*1.65))*w/832
+  glow(a,v,size*4,.42);star(a,v,size,i+t*.32)
  }
-
- glow(664,982,118,.18+.12*sin(t*2.7))
- for(let i=0;i<39;i++){
-  const x=416+356*sin(i*13.175)+18*cos(t+i),y=1220-(t*(20+i%8*4)+i*173)%1270
-  const size=1.8+1.7*sin(i+t*1.65)
-  glow(x,y,size*4,.45);star(x,y,size,i+t*.32)
- }
- magic(age);g.restore()
+ g.save();g.translate(...burst);g.scale(w/832,w/832);magic(age);g.restore()
 }
-storeFile('read').then(file=>{if(file&&!serial)use(file)}).catch(()=>notice('저장소를 사용할 수 없어 선택한 그림은 이번에만 재생돼요.'))
-// Game portraits may have been reduced in size. Only use one on explicit selection.
-try{
- const read=k=>JSON.parse(localStorage.getItem(story==='original'?k:'story.'+story+'.'+k)||'{}')
- const portraits=read('riftPortraits'),owner=read('riftStory').career?.contacts?.find(c=>c.card===0)
- const src=portraits['ally:'+owner?.id]||portraits['card:0']
- if(typeof src==='string'&&src.startsWith('data:image/')){
-  $('#gameArt').hidden=false
-  $('#gameArt').onclick=async()=>use(await (await fetch(src)).blob(),true)
+if(window===parent){
+ storeFile('read').then(file=>{if(file&&!serial){fileOption();use(file)}}).catch(()=>notice('저장소를 사용할 수 없어 이번에만 재생돼요.'))
+}else{
+ window.addEventListener('message',async e=>{
+  if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='portrait')return
+  const {src,name,preset}=e.data
+  if(typeof src==='string'&&src.startsWith('data:image/'))use(await(await fetch(src)).blob(),false,name)
+  else if(names[preset])builtin(preset)
+ })
+}
+
+// Keep only colours close to the selected strand, feathering fine edges and highlights.
+function isolateHair(layer,[u,v],d){
+ const ctx=layer.getContext('2d'),x=Math.max(0,Math.floor(u-d*1.6)),y=Math.max(0,Math.floor(v-d*1.6))
+ const w=Math.min(layer.width-x,Math.ceil(d*3.2)),h=Math.min(layer.height-y,Math.ceil(d*3.2))
+ if(w<2||h<2)return
+ const data=ctx.getImageData(x,y,w,h),a=data.data
+ const k=(Math.min(w-1,Math.floor(u-x))+Math.min(h-1,Math.floor(v-y))*w)*4
+ for(let i=0;i<a.length;i+=4){
+  const distance=Math.abs(a[i]-a[k])+Math.abs(a[i+1]-a[k+1])+Math.abs(a[i+2]-a[k+2])
+  a[i+3]*=clamp((310-distance)/154)
  }
-}catch{}
+ ctx.putImageData(data,x,y)
+}
+function fileOption(){
+ if(!menu.querySelector('[value=file]'))menu.add(new Option('내 그림','file'))
+}

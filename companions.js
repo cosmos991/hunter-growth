@@ -193,6 +193,11 @@ function portraitInput(key,storageKey=key){
  ${customArt[storageKey]?`<button onclick="setRosterPortrait('${key}',null)">기본 초상화로 복원</button>`:''}`
 }
 function bindPortrait(key){
+ const live=document.createElement("button")
+ live.textContent="✦ 라이브 미리보기"
+ live.className="profileLink livePreview"
+ live.onclick=()=>previewCompanion(key)
+ modal.querySelector(".teamBody details").before(live)
  const input=modal.querySelector('input')
  input.onchange=()=>{if(input.files[0])setRosterPortrait(key,input.files[0])}
  modal.scrollTop=0
@@ -267,4 +272,23 @@ function companionSheet(c={},pool=false){
   gallery.context='동료 관리';gallery.filter='all';gallery.scroll=0
   manageAlly(career.contacts.length-1)
  }
+}
+
+function previewCompanion(key){
+ const owned=key.startsWith('owned:')
+ const entry=owned?{c:career.contacts[Number(key.slice(6))]}:pendingRoster().find(a=>a.key===key)
+ if(!entry)return
+ const {c}=entry,card=entry.card??c.card,founder=entry.founder??founderIndex(c)
+ const picture=companionArt(c,card)
+ const preset=card!=null&&card<baseCount?card:founder>=0?9+founder:-1
+ const dialog=document.createElement('dialog'),frame=document.createElement('iframe'),back=document.createElement('button')
+ dialog.style.cssText='padding:0;width:min(100vw,540px);max-width:100vw;max-height:100dvh;background:#091427;border:0'
+ frame.style.cssText='display:block;width:100%;height:calc(100dvh - 56px);border:0'
+ frame.title=c.name+' 라이브'
+ frame.onload=()=>frame.contentWindow?.postMessage({type:'portrait',name:c.name,src:picture?.sprite||picture,preset},location.origin)
+ frame.src='harin/?studio=1'
+ back.textContent='‹ 동료 관리로 돌아가기'
+ back.onclick=()=>dialog.close()
+ dialog.onclose=()=>dialog.remove()
+ dialog.append(frame,back);document.body.append(dialog);dialog.showModal()
 }

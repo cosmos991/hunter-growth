@@ -1,29 +1,34 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>백하린  ·  여명의 성기사</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>동료 라이브 · 균열의 밤</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#060d1c;color:white;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}
-body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at top,#406291,transparent 70%);filter:blur(45px);opacity:.21}
-main{position:relative;width:min(100%,68.42dvh);height:100dvh;overflow:hidden;background:#080f20;box-shadow:0 0 65px #040611}
-canvas{position:absolute;top:50%;transform:translateY(-50%);display:block;width:100%;height:auto;object-fit:contain;object-position:49% center;touch-action:manipulation;cursor:pointer}
-header,footer{position:absolute;left:0;width:100%;padding:18px 6%;pointer-events:none}
-header{top:0;display:flex;align-items:center;gap:7px;background:linear-gradient(#061023aa,transparent);padding-top:max(env(safe-area-inset-top),14px)}
-header span{font:600 11px Georgia;letter-spacing:3px;flex:1;text-shadow:0 1px 4px #14243a}header span:before{content:"✦ ";color:#ffdf99}
-button,label{pointer-events:auto;cursor:pointer;color:white;border:1px solid #ffe9c145;background:#071631b5;border-radius:30px;font:600 12px system-ui;padding:9px 13px;backdrop-filter:blur(10px)}
-button:hover,label:hover{border-color:#ffdc99}footer{bottom:0;background:linear-gradient(transparent,#040c1cbb 38%,#040b1bf5);padding-top:10vh;padding-bottom:max(3.6dvh,env(safe-area-inset-bottom))}
-b{font-size:13px;letter-spacing:2px;color:#ffe2a3}h1{margin:4px 0 8px;font-size:clamp(25px,4.4dvh,44px);letter-spacing:.09em}small{font:italic 13px Georgia;color:#ffedc7;letter-spacing:.1em}
-p{margin:0;font-size:14px;color:#dfedff;line-height:1.6}#source{font-size:11px;color:#bed2ed;margin-top:8px}#forget{margin-top:8px;padding:5px 10px;font-size:11px}
-#start{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#193759,transparent 65%)}
-#start[hidden],main:not(.ready) footer,main:not(.ready) header{display:none}
-#start span{font:12px Georgia;letter-spacing:4px;color:#ffe3ae}
-#start h1{margin:18px 0}#start p{font-size:14px;margin-bottom:20px}
-#pick{padding:14px 36px;background:linear-gradient(110deg,#ffe2a3,#fff4dd);color:#352516;font-size:15px}
-#message{font-size:12px;color:#a2b8cc;margin-top:15px;max-width:86%}
-.still footer{display:none}.still header{background:none}.still header span,.still #load{visibility:hidden}
-@media(max-width:360px){header span{font-size:9px;letter-spacing:1px}}
-
-@media(max-height:550px){header span,small,#source{display:none}header{justify-content:flex-end}p{font-size:12px}}
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;background:radial-gradient(ellipse at top,#193458,#050a15 75%);font:14px system-ui;color:#e9f4ff}
+main{width:min(100%,540px);height:100dvh;display:flex;flex-direction:column;background:#091427;box-shadow:0 0 64px #0007}
+header,footer,aside{padding:12px 14px;display:flex;align-items:center;gap:7px}
+header{padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #263652}
+header b{color:#ffdda1;flex:1;letter-spacing:.05em}
+button,select{font:600 13px system-ui;border:1px solid #425474;background:#14233c;color:white;border-radius:10px;padding:10px;cursor:pointer}
+button:active{transform:scale(.97)}button:disabled{opacity:.4}.primary{background:#90f2e0;color:#102239;border-color:transparent}
+section{overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at 50% 30%,#1d3d62,transparent 73%),#050c19}
+canvas{display:block;touch-action:none;cursor:pointer}
+#start{position:absolute;text-align:center;line-height:1.7;width:90%}
+#start span{font:12px Georgia;letter-spacing:4px;color:#ffe3ae}h1{margin:10px 0;font-size:30px}
+p{color:#c2d3ea;margin:0 0 20px}#pick,#demo{padding:13px 16px}#message,#source,small{font-size:12px;color:#adc2da}
+#message{margin-top:14px}footer,aside{flex-wrap:wrap;padding-bottom:max(12px,env(safe-area-inset-bottom));background:linear-gradient(120deg,#162840,#0a1427)}
+footer div{flex:1;min-width:0}strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;color:#ffdfaa}
+#source{display:block;margin-top:4px}#forget{border:0;background:none;color:#fdbaba}
+aside label{display:flex;align-items:center;gap:6px}aside small{width:100%;line-height:1.6}input{accent-color:#7ef5e2}input[type=range]{width:90px}
+#save{margin-left:auto}[hidden],main:not(.ready) canvas,main:not(.ready) footer,main:not(.ready) header,.editing header,.editing footer{display:none}
+@media(max-width:370px){header b{font-size:11px}button,select{padding:8px;font-size:12px}header,footer,aside{padding:8px}}
 </style>
-<main><canvas width="832" height="1216" aria-label="백하린 라이브 일러스트"></canvas>
-<section id="start"><span>✦　NIGHT OF THE RIFT　✦</span><h1>백하린</h1><p>라이브 일러스트<br>꽃을 머리에 꽂은 백하린 원본을 선택해 주세요.</p><button id="pick">원본 선택</button><button id="gameArt" hidden style="margin-top:12px">게임에 저장한 초상화 사용</button><div id="message" role="status">832 × 1216 · 이 브라우저에만 저장돼요.</div></section>
-<header><span>NIGHT OF THE RIFT</span><button id="load">원본 선택</button><input type="file" accept="image/*" hidden><button id="play" disabled>원본 보기</button></header>
-<footer><b>SSR　✦　여명의 성기사</b><h1>백하린 <small>Baek Harin</small></h1><p aria-live="polite">손을 잡아 봐. 내가 지켜 줄게.</p><div id="source">일러스트 준비 중…</div><button id="forget" hidden>선택한 파일 지우기</button></footer></main>
-<script src="live.js?v=original1"></script></html>
+<main><header><b>✦ LIVE</b><button id="load">그림 선택</button><button id="play">원본 보기</button><button id="adjust" class="primary">위치 조정</button></header>
+<section><canvas aria-label="동료 라이브 일러스트"></canvas>
+<div id="start"><span>✦ NIGHT OF THE RIFT ✦</span><h1>동료 라이브</h1>
+<p>한 명의 얼굴이 잘 보이는 그림을 골라 봐.<br>눈과 머리카락의 위치를 찾아 움직임을 더해 줄게.</p>
+<button id="pick" class="primary">내 그림 선택</button> <button id="demo">기본 동료 체험</button>
+<div id="message" role="status">그림과 설정은 이 브라우저에만 저장돼요.</div></div></section>
+<input type="file" accept="image/*" hidden>
+<footer><div><strong></strong><span id="source" role="status"></span></div><select aria-label="동료 선택"></select><button id="forget">삭제</button></footer>
+<aside hidden><small>점을 끌어 맞춰 주세요.　<span style="color:#71f6ff">● 양쪽 눈동자</span>　<span style="color:#ffda81">● 머리카락</span>　<span style="color:#ff99cd">● 어깨 중앙</span></small>
+<label>눈 너비 <input type="range" min="25" max="86" id="size"></label><label><input type="checkbox" id="blink">깜빡임</label>
+<button id="reset">초기화</button><button id="save" class="primary">저장 · 재생</button></aside></main>
+<script src="anime-lbp.js"></script><script src="track.js"></script><script src="live.js?v=studio1"></script></html>
