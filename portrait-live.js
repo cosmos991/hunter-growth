@@ -44,7 +44,7 @@ const portraitLive=(()=>{
  }
  function source(el){
   if(el.hasAttribute('data-preset'))return 'base'+el.dataset.preset
-  return el.style.backgroundImage.match(/^url\(["']?(data:image\/[^"')]+)["']?\)$/)?.[1]
+  return el.style.backgroundImage.match(/^url\(["']?((?:blob:|data:image\/)[^"')]+)["']?\)$/)?.[1]
  }
  function surface(w,h){
   const c=document.createElement('canvas');c.width=w;c.height=h;return c
@@ -54,8 +54,10 @@ const portraitLive=(()=>{
   const image=new Image(),count=index>=9?2:3
   image.src=builtin?['radiant','ember','dawn','founders'][Math.floor(index/3)]+'.png':src
   await image.decode()
-  const width=builtin?512:image.naturalWidth,height=builtin?1024:image.naturalHeight
-  const scale=Math.min(1,(small?280:880)/Math.max(width,height))
+  // Match the coordinate space of the live editor for full-size originals.
+  const fit=Math.min(1,1024/image.naturalWidth,1536/image.naturalHeight)
+  const width=builtin?512:Math.max(1,Math.round(image.naturalWidth*fit)),height=builtin?1024:Math.max(1,Math.round(image.naturalHeight*fit))
+  const scale=Math.min(1,(small?480:1536)/Math.max(width,height))
   const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale))
   const art=surface(w,h),ctx=art.getContext('2d',{willReadFrequently:true})
   if(builtin)ctx.drawImage(image,(index>=9?index-9:index%3)*image.width/count,0,image.width/count,image.height,0,0,w,h)
@@ -68,7 +70,8 @@ const portraitLive=(()=>{
    else{
     if(!analysis.has(id)){
      if(analysis.size>=40)analysis.delete(analysis.keys().next().value)
-     analysis.set(id,detect(file))
+     const input=fit===1?file:await createImageBitmap(image,{resizeWidth:width,resizeHeight:height})
+     analysis.set(id,detect(input).finally(()=>input.close?.()))
     }
     const found=await analysis.get(id)
     if(!found||found.manual)return null

@@ -34,14 +34,19 @@ function portraitKey(c,index=c?.card){
 }
 function companionArt(c,index=c?.card){
  const personal=customArt[portraitKey(c,index)]
- if(personal)return personal
+ if(personal)return personal.originalId?portraitFiles.get(personal.originalId)?.url:personal
  if(index==null&&c?.id){
   const linked=customPool.findIndex(a=>a.ownerId===c.id)
   if(linked>=0)index=baseCount+linked
  }
- return index!=null?customArt[index]:null
+ const art=index!=null?customArt[index]:null
+ return art?.originalId?portraitFiles.get(art.originalId)?.url:art
 }
 function portraitMarkup(art){
+ if(typeof art==='string'&&art.startsWith('blob:')){
+  const entry=[...portraitFiles.values()].find(e=>e.url===art)
+  if(entry)return `<span class="cardPortrait userPortrait" style="background-image:url('${art}');--thumb:url('${entry.thumbnail}')"></span>`
+ }
  return `<span class="cardPortrait ${art.sprite?'avatarArt':'userPortrait'}" style="background-image:url('${esc(art.sprite||art)}')"></span>`
 }
 function saveCompanionArt(c,data){
@@ -53,12 +58,13 @@ function saveCompanionArt(c,data){
  savePortraitKey(portraitKey(c),data)
 }
 function savePortraitKey(key,data){
- const updated={...customArt}
+ const old=customArt[key],updated={...customArt}
  if(data)updated[key]=data
  else delete updated[key]
  storyStorage.riftPortraits=JSON.stringify(updated)
  if(data)customArt[key]=data
  else delete customArt[key]
+ if(old?.originalId)releasePortrait(old)
 }
 function teamPortrait(c){
  const picked=companionArt(c)
@@ -200,7 +206,7 @@ function manageAlly(i){
 }
 function portraitInput(key,storageKey=key){
  return `<input type="file" aria-label="초상화 선택" accept="image/png,image/jpeg,image/webp">
- <small role="status"></small>
+ <small role="status">원본은 이 브라우저에 저장돼요. 사이트 데이터를 지우면 함께 삭제돼요.</small>
  ${customArt[storageKey]?`<button onclick="setRosterPortrait('${key}',null)">기본 초상화로 복원</button>`:''}`
 }
 function bindPortrait(key){
@@ -215,16 +221,19 @@ function bindPortrait(key){
 }
 async function setRosterPortrait(key,file){
  const notice=modal.querySelector('[role=status]')
+ let data
  try{
-  const data=file?await portraitData(file):null
-  if(!notice.isConnected||!modal.open)return
+  notice.textContent='저장 중…'
+  data=file?await portraitData(file):null
+  if(!notice.isConnected||!modal.open)return releasePortrait(data)
   if(key.startsWith('owned:')){
    const c=career.contacts[Number(key.slice(6))]
    if(!c.id){c.id=crypto.randomUUID();persist()}
    saveCompanionArt(c,data)
   }else savePortraitKey(key,data)
+  data=null
   openRoster(key)
- }catch{notice.textContent='초상화를 저장하지 못했어요. 파일 형식과 저장 공간을 확인하세요.'}
+ }catch{await releasePortrait(data);notice.textContent='초상화를 저장하지 못했어요. 파일 형식과 저장 공간을 확인하세요.'}
 }
 function joinParty(i,stay=false){
  const ally=career.contacts[i]

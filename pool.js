@@ -3,25 +3,7 @@ function poolPortrait(i){
  const card=candidates[i]
  return `<span class="cardPortrait defaultPortrait"><span class="${card.style}"></span></span>`
 }
-async function portraitData(file){
- if(!file?.size)return ''
- const image=await createImageBitmap(file)
- const canvas=document.createElement('canvas')
- const scale=Math.min(1,560/image.width,1120/image.height)
- canvas.width=Math.max(1,Math.round(image.width*scale))
- canvas.height=Math.max(1,Math.round(image.height*scale))
- canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
- const sourceScale=Math.min(1,1024/image.width,1536/image.height)
- const original={width:Math.round(image.width*sourceScale),height:Math.round(image.height*sourceScale)}
- image.close()
- const data=canvas.toDataURL('image/webp',.87)
- if(!devMode)try{
-  original.id=await portraitDigest(file)
-  const id=await portraitDigest(await(await fetch(data)).blob())
-  localStorage.setItem('liveOriginal.'+storyId+'.'+id,JSON.stringify(original))
- }catch{}
- return data
-}
+
 function poolToggle(index){
  const c=candidates[index]
  if(!c?.custom)return
@@ -61,7 +43,7 @@ function poolFields(){
  <small class="oddsHint">등록 후 R 한 명당 ${+(72/(activeCards('R').length+1)).toFixed(3)}%</small>
  <label>등장 대사<input name="line" maxlength="64" placeholder="기다렸어. 이제 같이 가자."></label>
  <label>카드 일러스트 · 선택 사항<input name="portrait" type="file" accept="image/png,image/jpeg,image/webp"></label>
- <small>세로 1:2 권장 · 미등록 시 전투 외형 사용</small>`
+ <small>세로 1:2 권장 · 원본은 이 브라우저에 저장돼요. 미등록 시 전투 외형을 사용해요.</small>`
 }
 function previewOdds(el){
  const tier=el.value,count=activeCards(tier).length+1
@@ -71,10 +53,10 @@ async function saveCandidate(form,person,owned=false){
  const notice=form.querySelector('[role=status]'),button=form.querySelector('button')
  if(button.disabled)return
  button.disabled=true
- let i
+ let i,image
  try{
-  const image=await portraitData(form.elements.portrait.files[0])
-  if(!form.isConnected||!modal.open)return
+  image=await portraitData(form.elements.portrait.files[0])
+  if(!form.isConnected||!modal.open)return releasePortrait(image)
   if(owned&&!person.style)person.style=isBlade(person)?'blade':'bow'
   i=addCandidate(person,form.elements.rarity.value,form.elements.line.value.trim(),owned)
   if(image){
@@ -88,6 +70,7 @@ async function saveCandidate(form,person,owned=false){
    delete customArt[i]
    try{storyStorage.riftPortraits=JSON.stringify(customArt)}catch{}
   }
+  await releasePortrait(image)
   notice.textContent=error.name==='QuotaExceededError'?'저장 공간이 부족해요. 이미지 없이 시도해 주세요.':error.name==='Error'?error.message:'이미지를 읽을 수 없어요.'
   button.disabled=false
   return

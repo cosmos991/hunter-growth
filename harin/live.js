@@ -117,7 +117,7 @@ if(window===parent){
  window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='portrait')return
   const {src,name,preset}=e.data
-  if(typeof src==='string'&&src.startsWith('data:image/'))use(await(await fetch(src)).blob(),false,name)
+  if(typeof src==='string'&&(src.startsWith('blob:'+location.origin+'/')||src.startsWith('data:image/')))use(await(await fetch(src)).blob(),false,name)
   else if(names[preset])builtin(preset)
  })
 }

@@ -65,13 +65,14 @@ function confirmStory(i,remove){
  <p>이 이야기의 세계관, 헌터, 동료, 대화, 장비, 숙련도와 전투 기록이 모두 사라져요. ${remove?'이야기도 목록에서 삭제돼요.':'제목은 남아요.'} 되돌릴 수 없어요.</p>
  <small>다른 이야기와 공통 AI 설정 및 사용량은 유지돼요.</small>
  <button onclick="stories()" autofocus>취소</button><button id="eraseStory">이 이야기만 ${label}</button>`)
- modal.querySelector('#eraseStory').onclick=()=>{
+ modal.querySelector('#eraseStory').onclick=async()=>{
   if(remove)data.items.splice(i,1)
   else item.id=crypto.randomUUID()
   if(!data.items.length)data.items.push({id:crypto.randomUUID(),title:'새 이야기'})
   if(!data.items.some(it=>it.id===data.active))data.active=remove?data.items[0].id:item.id
   if(!saveLibrary(data))return
   for(const key of storyFields)localStorage.removeItem(storyKey(oldId,key))
+  await eraseOriginals(oldId)
   location.reload()
  }
 }
