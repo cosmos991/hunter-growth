@@ -46,3 +46,28 @@ test('pool art follows linked and drawn companions across uploads and resets',()
   assert.equal(storyStorage.riftPortraits,JSON.stringify(customArt))
  }
 `))
+test('preselected art survives recruitment and resets to the original pool image',()=>check(`
+ const storyStorage={}
+ const c=career.contacts[0]
+ c.card=9
+ customArt[9]='original'
+ savePortraitKey('card:9','selected')
+ assert.equal(companionArt(undefined,9),'selected')
+ assert.equal(companionArt(c),'selected')
+ saveCompanionArt(c,null)
+ assert.equal(companionArt(c),'original')
+ assert.equal(companionArt(undefined,9),'original')
+`))
+test('all companions includes unowned candidates once and keeps dating restricted',()=>check(`
+ const candidates=[{name:'A'},{name:'B',disabled:true}]
+ const cardOwner=i=>career.contacts.find(c=>c.card===i)
+ career.contacts[0].card=0
+ career.contacts[1].name=recruits[0].name
+ assert.equal(pendingRoster().map(a=>a.key).join(),'card:1,founder:1')
+ assert.equal(rosterEntries().length,5)
+ gallery.scope='missing'
+ assert.equal(rosterEntries().length,2)
+ gallery.scope='owned'
+ gallery.context='데이트'
+ assert.equal(rosterEntries().length,3)
+`))

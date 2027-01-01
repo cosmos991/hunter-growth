@@ -106,10 +106,10 @@ function appearance(ally=null){
   get('#compare').textContent=next?'현재 모습 보기':'시안 보기'
   get('#compareLook').hidden=!preview
   get('#applyLook').disabled=!next
-  get('#originalLook').disabled=!looks[i]&&!(ally&&customArt['ally:'+i])
+  get('#originalLook').disabled=!looks[i]&&!(ally&&customArt[portraitKey(ally)])
  }
  function save(src){
-  if(ally&&(src||customArt['ally:'+i])){
+  if(ally&&(src||customArt[portraitKey(ally)])){
    try{saveCompanionArt(ally,src?{sprite:src}:null)}
    catch{notice.textContent='저장 공간이 부족해요. 기존 외형은 유지됩니다.';return}
    preview=null;display(false)
