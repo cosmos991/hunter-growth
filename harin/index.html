@@ -42,6 +42,9 @@ aside button{padding:8px 6px;font-size:12px;white-space:nowrap}
 #scrub:not([hidden]){position:absolute;bottom:7px;display:flex;align-items:center;gap:10px;background:#081628e8;padding:6px 14px;border:1px solid #54728a;border-radius:20px;color:#ebfafa;font-size:12px}
 #scrub input{width:min(40vw,190px);height:24px;accent-color:#86efd9}
 #scrub output{color:#94f5e7;min-width:35px;text-align:right}
+.chestPresets{grid-column:1/-1;gap:6px;margin-bottom:3px}
+.chestPresets button{flex:1}
+.chestPresets button[aria-pressed=true]{border-color:#83ebd8;color:#91f6de;background:#154044}
 </style>
 <main><header><b>✦ LIVE</b><button id="load">그림 선택</button><button id="play">원본 보기</button><button id="adjust" class="primary">정밀 조정</button></header>
 <section><canvas aria-label="동료 라이브 일러스트"></canvas>
@@ -60,4 +63,4 @@ aside button{padding:8px 6px;font-size:12px;white-space:nowrap}
 <div id="fields"></div>
 <nav id="bar"><button id="cancel">취소</button><button id="undo">되돌리기</button><button id="reset">부위 초기화</button><button id="save" class="primary">저장 · 재생</button></nav>
 </aside></main>
-<script src="anime-lbp.js"></script><script src="track.js"></script><script src="lids.js?v=lid1"></script><script src="chest.js?v=1"></script><script src="live.js?v=chest1"></script><script src="editor.js?v=chest1"></script></html>
+<script src="anime-lbp.js"></script><script src="track.js"></script><script src="lids.js?v=lid1"></script><script src="chest.js?v=1"></script><script src="live.js?v=chest1"></script><script src="editor.js?v=chest2"></script></html>

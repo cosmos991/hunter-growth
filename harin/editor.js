@@ -2,9 +2,14 @@
 const labels=['왼눈','오른눈','머리 A','어깨','머리 B','얼굴','효과','흉부']
 let previewRate=1,selected=0,zoom=1,testing=false,closed=false,backup,historyStack=[],origin,offset,refresh
 const eyelidDefaults={weight:100,lashes:100,shadow:100,fold:65}
+const chestPresets=[
+ {label:'기본',strength:85,expand:75,delay:140},
+ {label:'강하게',strength:300,expand:260,delay:220},
+ {label:'과장',strength:520,expand:460,delay:300}
+]
 function chestDefaults(r){
  const [x,y]=r.points[3]
- return {on:false,center:[x,Math.min(canvas.height-1,y+r.unit*1.38)],angle:0,width:163,height:125,strength:85,expand:75,sync:true,speed:100,delay:140,soft:32}
+ return {on:false,center:[x,Math.min(canvas.height-1,y+r.unit*1.38)],angle:0,width:163,height:125,strength:300,expand:260,sync:true,speed:100,delay:220,soft:32}
 }
 function anchor(i){
  return i===7?rig.parts[7].center:rig.points[i]
@@ -98,8 +103,8 @@ function renderPanel(){
    range('ink','속눈썹 색','color')
    range('tint','눈꺼풀 색','color')
   }else if(i===7){
-   range('strength','상하 움직임',0,200)
-   range('expand','좌우 확장',0,200)
+   range('strength','상하 움직임',0,600)
+   range('expand','좌우 확장',0,600)
    range('sync','어깨 속도 연동')
    range('delay','호흡 지연',0,800,' ms',10)
    range('speed','독립 속도',10,250)
@@ -112,6 +117,28 @@ function renderPanel(){
  }
  const box=$('#fields')
  box.replaceChildren();box.scrollTop=0
+ function markPreset(){
+  box.querySelectorAll('[data-preset]').forEach((button,n)=>{
+   const q=chestPresets[n]
+   button.setAttribute('aria-pressed',p.on&&p.strength===q.strength&&p.expand===q.expand&&p.delay===q.delay)
+  })
+ }
+ if(i===7){
+  const row=document.createElement('nav')
+  row.className='chestPresets'
+  chestPresets.forEach(({label,strength,expand,delay},n)=>{
+   const button=document.createElement('button')
+   button.textContent=label;button.dataset.preset=n
+   button.onclick=()=>{
+    checkpoint()
+    Object.assign(p,{on:true,strength,expand,delay})
+    testing=true
+    renderPanel()
+   }
+   row.append(button)
+  })
+  box.append(row);markPreset()
+ }
  for(const [id,label,min,max,unit,step] of fields){
   const wrap=document.createElement('label'),input=document.createElement('input')
   wrap.textContent=label;input.id=id==='width'?'size':id
@@ -127,6 +154,7 @@ function renderPanel(){
   input.oninput=()=>{
    if(!pending){checkpoint();pending=true}
    p[id]=input.type==='checkbox'?input.checked:input.type==='color'?input.value:+input.value
+   if(i===7)markPreset()
    if(i===7&&id==='sync')$('#speed').disabled=p.sync
    if(i===0)rig.width=p.width
    if(output)output.textContent=p[id]+unit
