@@ -183,3 +183,20 @@
 .allyScene div.blade,.chatScene .chatAlly.blade{background-position:right center}
 .chatScene:has(.chatAlly){position:relative;padding-right:40%}
 .chatScene .chatAlly{inset:10% 1% 4% auto;transform:none;max-width:42%}
+.bookTabs{display:flex;gap:3px;margin-bottom:10px}
+.bookTabs button{padding:8px 0;font-size:12px}
+.bookTabs button:first-child{flex:0 0 44px}
+.beast:is(.b12,.b13,.b14,.b15,.b16,.b17,.b18,.b19,.b20,.b21,.b22,.b23,.b24,.b25,.b26,.b27){
+ background:url(frontier.png) var(--col,0%) var(--line,0%)/400% 400% no-repeat;
+ clip-path:inset(var(--top,0%) var(--right,1%) var(--bottom,2%) var(--left,1%))
+}
+.b13,.b17,.b21,.b25{--col:33.333%}
+.b14,.b18,.b22,.b26{--col:66.667%}
+.b15,.b19,.b23,.b27{--col:100%}
+.b12,.b13,.b14,.b15{--bottom:6%}
+.b16,.b17,.b18,.b19{--line:32.7%;--bottom:2%}
+.b20,.b21,.b22,.b23{--line:65.9%;--bottom:1%}
+.b24,.b25,.b26,.b27{--line:100%;--bottom:0%}
+.b22,.b23{--bottom:4%}
+.b21{--left:3%}
+.b25{--right:5%}

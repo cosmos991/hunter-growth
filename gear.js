@@ -10,7 +10,23 @@ const beasts=[
  ['오크',20,[1,0,2,1,0],'몽둥이질','대지 분쇄'],
  ['리치',0,[0,2,1,1,2],'영혼 탄환','망자의 손'],
  ['우두귀',25,[0,1,1,2,0],'뿔치기','광란의 도끼'],
- ['흑룡',35,[1,2,0,1,0,2],'꼬리 휩쓸기','멸망의 숨결']
+ ['흑룡',35,[1,2,0,1,0,2],'꼬리 휩쓸기','멸망의 숨결'],
+ ['가시멧돼지',10,[0,0,1,2],'엄니 밀기','가시 돌진'],
+ ['철갑게',18,[2,0,1,2,1],'집게 물기','갑각 분쇄'],
+ ['외눈마',-14,[0,3,2,1,0],'촉수 채찍','마안 광선'],
+ ['낫사마귀',-8,[0,1,2,1,0],'낫 베기','십자 절단'],
+ ['적익 하피',-12,[1,2,0,3,0],'깃털 사격','급강하'],
+ ['왕관코브라',-5,[0,4,0,2,1],'독니 물기','똬리 조이기'],
+ ['망령무사',6,[2,1,3,0,1],'발도','월광 참격'],
+ ['고목정령',28,[4,0,2,1,2],'뿌리 휘감기','거목 내려치기'],
+ ['황혼사신',-8,[3,2,1,0,4],'혼령 베기','종말의 낫'],
+ ['광란곰',22,[1,0,0,2,1,2],'발톱 후리기','쌍권 강타'],
+ ['수정사슴',12,[0,3,1,2,3,0],'뿔 찌르기','수정 폭쇄'],
+ ['그리핀',18,[0,1,2,0,3,1],'날개 강풍','천공 낙하'],
+ ['삼두견',24,[0,0,4,1,2,1],'연속 물기','삼중 포효'],
+ ['사막심판관',20,[3,0,1,2,4,1],'지팡이 타격','영혼 심판'],
+ ['용암거신',42,[0,1,2,3,1,2,1],'용암 주먹','화산 폭발'],
+ ['공허천사',30,[3,1,2,4,0,1,2],'빛의 창','최후의 심판']
 ]
 const elements=['화염','서리','암흑','뇌전']
 const colors=['#ff907d','#6edfff','#d6a1ff','#ffdc83']
@@ -280,7 +296,7 @@ function gateSummary(){
 }
 function scanGate(){
  const r=report()
- const info=gate().map(({id,el,hp},i)=>`<div class="target">${sprite(id)}<div>${i===2?'보스':(i+1)+'구역'}　${stone(el)} ${beasts[id][0]}<small>${beasts[id].slice(3).join(' / ')}</small></div><small>HP ${hp}</small></div>`).join('')
+ const info=gate().map(({id,el,hp},i)=>`<div class="target">${sprite(id)}<div>${i===2?'보스':(i+1)+'구역'}　${stone(el)} ${beasts[id][0]}<small>${beasts[id].slice(3).concat(moveEffects.slice(3).filter((_,j)=>beasts[id][2].includes(j+3))).join(' / ')}</small></div><small>HP ${hp}</small></div>`).join('')
  show(`<section class="report"><h3>${esc(titleOfGate())}　·　${grade()}급</h3>
  ${riskBars()}
  ${hazard()?'<small>도시 경보 · 위험도 +'+hazard()+' (최대 5) · 적 공격력 +'+2*hazard()+'</small>':''}
@@ -296,14 +312,32 @@ function spawn(){
  document.getElementById('gateName').textContent=titleOfGate()
  const {id,el}=gate()[stage]
  foe.innerHTML=sprite(id)
- foe.className=(stage===2?'boss ':'')+([2,9].includes(id)?'flying':'')
+ foe.className=(stage===2?'boss ':'')+([2,9,14,16,20,23,27].includes(id)?'flying':'')
  foe.style.setProperty('--aura',colors[el])
+}
+const moveEffects=['','','숨 고르기','기력 흡수','생명 흡수']
+function monsterMove(id,turn){
+ const pattern=beasts[id][2]
+ return pattern[(turn-1)%pattern.length]
+}
+function resolveMonsterMove(action,hit){
+ if(hit<=0)return
+ if(action===3&&k!==2&&m>0){
+  m--
+  historyLines.push('기력 흡수 · 기력 −1')
+ }
+ if(action===4){
+  const amount=Math.min(max()-e,Math.ceil(hit/2))
+  e+=amount
+  if(amount)historyLines.push('생명 흡수 · 적 체력 +'+amount)
+ }
 }
 function intent(){
  const {id,power,el}=gate()[stage],species=beasts[id]
- const action=species[2][(t-1)%species[2].length]
+ const action=monsterMove(id,t)
  if(action===2)return ['숨 고르기',0]
- return [species[3+action],(action?34+stage*5:14+stage*3)+power+hazard()*2+(el===0?2:0)+(enraged()?surgePower():0)]
+ const base=action===1?34+stage*5:action>=3?22+stage*4:14+stage*3
+ return [moveEffects[action]||species[3+action],base+power+hazard()*2+(el===0?2:0)+(enraged()?surgePower():0)]
 }
 function loot(){
  const {el}=gate()[stage],qty=stage===2?2:1

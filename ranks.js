@@ -2,7 +2,7 @@ const grades='FEDCBAS'
 const thresholds=[0,1200,5700,16500,33300,62100,102600]
 const requiredClears=[12,36,72,96,144,180]
 const requiredMastery=[3,8,14,20,26,32]
-const unlock=[0,0,0,0,0,0,0,1,2,3,4,5]
+const unlock=[0,0,0,0,0,0,0,1,2,3,4,5,0,0,1,1,2,2,3,3,4,2,3,4,5,5,6,6]
 state.merit??=100*(state.clears||0)
 state.kills??={}
 // Legacy saves have no per-rank history. Carry over their rank and progress fraction.
@@ -21,6 +21,10 @@ function ranksForBoard(){
  return [Math.max(0,r-1),r,Math.min(6,r+1),Math.min(6,r+1),Math.min(6,r+2)]
 }
 function roster(rank){return unlock.flatMap((min,id)=>min<=rank?[id]:[])}
+function rankBoss(rank){
+ const choices=roster(rank).filter(id=>unlock[id]===rank)
+ return choices[Math.floor(roll()*choices.length)]
+}
 function criteria(){
  const r=hunterRank()
  if(r===6)return []
@@ -55,13 +59,20 @@ function hunterFile(){
  <button onclick="bestiary()">몬스터 도감　${Object.keys(state.kills).length} / ${beasts.length}</button>`)
  modal.scrollTop=0
 }
-function bestiary(){
- show('<h3>몬스터 도감　<small>토벌 기록 '+Object.keys(state.kills).length+' / '+beasts.length+'</small></h3><div class="book">'+beasts.map(([name],id)=>`<button onclick="inspectBeast(${id})">${sprite(id)}${name}<small>${grades[unlock[id]]}급 이상 · ${state.kills[id]||0}회</small></button>`).join('')+'</div><button onclick="hunterFile()">헌터 등급 보기</button>')
+function bestiary(filter=-1){
+ const entries=beasts.map((_,id)=>id).filter(id=>filter<0||unlock[id]===filter)
+ const seen=entries.filter(id=>state.kills[id]).length
+ show(`<h3>몬스터 도감　<small>토벌 기록 ${seen} / ${entries.length}</small></h3>
+ <div class="bookTabs">${['전체',...grades].map((label,i)=>`<button class="${filter===i-1?'on':''}" onclick="bestiary(${i-1})">${label}</button>`).join('')}</div>
+ <div class="book">${entries.map(id=>`<button onclick="inspectBeast(${id},${filter})">${sprite(id)}${beasts[id][0]}<small>${grades[unlock[id]]}급 이상 · ${state.kills[id]||0}회</small></button>`).join('')}</div>
+ <button onclick="hunterFile()">헌터 등급 보기</button>`)
  modal.scrollTop=0
 }
-function inspectBeast(id){
+function inspectBeast(id,filter=-1){
  const [name,,pattern,normal,heavy]=beasts[id]
  show(`<div class="specimen">${sprite(id)}<h3>${name}</h3><strong>${grades[unlock[id]]}급 이상　·　토벌 ${state.kills[id]||0}회</strong></div>
- <p>공격 순서 · ${pattern.length}턴마다 반복</p>${pattern.map((n,i)=>`<div class="row move"><small>0${i+1} 턴</small><span style="color:${['#c1ddff','#ff93ab','#74fadc'][n]}">${[normal,heavy,'숨 고르기'][n]}</span></div>`).join('')}<button onclick="bestiary()">도감으로</button>`)
+ ${pattern.includes(3)?'<p>기력 흡수 · 피격 시 기력 1 감소. 방어하거나 피해를 전부 막으면 무효.</p>':''}
+ ${pattern.includes(4)?'<p>생명 흡수 · 실제로 받은 피해의 절반만큼 적이 회복해요. 소수점은 올림.</p>':''}
+ <p>공격 순서 · ${pattern.length}턴마다 반복</p>${pattern.map((n,i)=>`<div class="row move"><small>0${i+1} 턴</small><span style="color:${['#c1ddff','#ff93ab','#74fadc','#ffda94','#d7acff'][n]}">${moveEffects[n]||[normal,heavy][n]}</span></div>`).join('')}<button onclick="bestiary(${filter})">도감으로</button>`)
  modal.scrollTop=0
 }

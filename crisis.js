@@ -22,7 +22,7 @@ function advanceCrisis(){
   return true
  }else if(odds>0&&Math.random()*100<odds){
   event.phase='breach'
-  const rank=hunterRank(),id=roster(rank).at(-1)
+  const rank=hunterRank(),id=rankBoss(rank)
   event.boss={id,el:event.element,hp:205+rank*43,power:rank}
   event.report={risk:5,potential:5,rank,penalty:0,chance:0,surge:false}
   event.log.unshift('DAY '+(career.day+1)+'　방어선 붕괴 · 범람 발생')
@@ -151,6 +151,7 @@ function endDefense(outcome,allyReward=""){
  if(outcome==='lost')career.injured=true
  const win=outcome==='won'
  if(!win)crisis().log.unshift('DAY '+career.day+(outcome==='lost'?'　방어전 패배':'　방어선에서 철수'))
+ if(win){const id=crisis().boss.id;state.kills[id]=(state.kills[id]||0)+1}
  const message=win?stabilize('defended'):outcome==='lost'?'부상을 회복하고 다시 도전할 수 있어요.':'경보 기간에 다시 도전할 수 있어요.'
  if(partner())remember(partner(),'방어전',district()+(win?'에서 함께 범람을 막았다.':' 방어선에서 함께 물러났다.'))
  page('hub')

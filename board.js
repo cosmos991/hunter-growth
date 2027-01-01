@@ -6,6 +6,10 @@ function buildList(data){
  const triple=(a,max=3)=>Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(x=>valid(x,0,max))
  const text=v=>typeof v==='string'&&v.trim().length>0&&v.length<=30
  if(new Set(data.map(x=>x.name)).size!==5)throw Error()
+ const bosses=[]
+ const top=ranksForBoard()[4]
+ const proposed=data[4]?.monsters?.[2]
+ const featuredBoss=Number.isInteger(proposed)&&unlock[proposed]===top?proposed:rankBoss(top)
  return data.map(({name,location,rank,risk,potential,monsters,elements,penalty,secret},slot)=>{
  if(!text(name)||!text(location)||!valid(rank,0,2)||!valid(risk,rank+1,rank+2)||!valid(potential,risk+1,5)||!triple(monsters,beasts.length-1)||!triple(elements)||!valid(penalty,1,3)||!valid(secret,0,3))throw Error()
  // The model supplies relative difficulty. The association sets the actual tier.
@@ -18,12 +22,16 @@ function buildList(data){
   const index=pool.indexOf(id)
   return pool.splice(index<0?Math.floor(roll()*pool.length):index,1)[0]
  })
- // Feature a newly unlocked species in the hardest contract.
- if(slot===4&&rank>0){
-  const boss=roster(rank).at(-1),pos=monsters.indexOf(boss)
+ // Keep distinct bosses on the board, including a native of the highest tier.
+ const featured=slot===4
+ if(featured||bosses.includes(monsters[2])||monsters[2]===featuredBoss){
+  const options=roster(rank).filter(id=>!bosses.includes(id)&&id!==featuredBoss)
+  const boss=featured?featuredBoss:options[Math.floor(roll()*options.length)]
+  const pos=monsters.indexOf(boss)
   if(pos>=0)monsters[pos]=monsters[2]
   monsters[2]=boss
  }
+ bosses.push(monsters[2])
  const chance=Math.min(85,25+rank*10)
  return {name,location,report:{rank,risk,potential,penalty,secret,chance,surge:Math.random()*100<chance},
  gate:monsters.map((id,i)=>({id,el:elements[i],hp:145+rank*42+rank*rank*7+i*(55+rank*5)+beasts[id][1]+5*Math.floor(roll()*3),power:risk-1+Math.floor(rank/2)+Math.floor(roll()*3)}))}
@@ -59,7 +67,7 @@ async function requestMissions(){
  const options={expectedOutputs:[{type:'text',languages:['ko']}]}
  if(!model||await model.availability(options)!=='available')throw Error()
  session=await model.create(options)
- const prompt='한국 헌터 RPG 협회 임무. 배경 '+tags.join(',')+'. 서로 다른 임무 5개를 JSON 배열로만 출력. 각 항목 형식 {"name":"정적의 승강장","location":"지하역","rank":0,"risk":1,"potential":3,"monsters":[2,0,1],"elements":[1,3,0],"penalty":2,"secret":1}. rank 순서 0 0 1 1 2. risk=rank+1, potential=risk+1. monsters는 0~11 중 다른 정수 3개, elements는 0~3 중 다른 정수 3개, penalty 1~3, secret 0~3.'
+ const prompt='한국 헌터 RPG 협회 임무. 배경 '+tags.join(',')+'. 서로 다른 임무 5개를 JSON 배열로만 출력. 각 항목 형식 {"name":"정적의 승강장","location":"지하역","rank":0,"risk":1,"potential":3,"monsters":[2,0,1],"elements":[1,3,0],"penalty":2,"secret":1}. rank 순서 0 0 1 1 2. risk=rank+1, potential=risk+1. monsters는 '+beasts.map(([n],i)=>n+i).join(' ')+' 중 다른 정수 3개, 보스는 임무마다 다르게, elements는 0~3 중 다른 정수 3개, penalty 1~3, secret 0~3.'
  const output=await session.prompt(prompt,{signal:AbortSignal.timeout(20000)})
  list=buildList(JSON.parse(output.slice(output.indexOf('['),output.lastIndexOf(']')+1)))
  source='기기 AI 생성'

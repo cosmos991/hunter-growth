@@ -74,3 +74,40 @@ test('fatigue and late actions are atomic, sleep preserves job and recovers inju
  assert.equal(career.injured,false)
  assert.equal(state.job,true)
 `))
+test('expanded roster keeps legacy IDs and five unique bosses even for repetitive AI lists',()=>run(`
+ assert.equal(beasts.length,28)
+ assert.equal(beasts.length,unlock.length)
+ assert.equal(beasts[11][0],'흑룡')
+ for(let rank=0;rank<=6;rank++){
+  career.rank=rank
+  for(const pick of [0,.5,.999]){
+   Math.random=()=>pick
+   const data=Array.from({length:5},(_,i)=>({name:'영역'+i,location:'서울',rank:0,risk:1,potential:2,monsters:[25,26,27],elements:[0,1,2],penalty:1,secret:0}))
+   for(const list of [buildList(data),offlineList()]){
+    const bosses=list.map(x=>x.gate[2].id)
+    assert.equal(new Set(bosses).size,5)
+    assert.equal(unlock[bosses[4]],list[4].report.rank)
+    for(const {gate,report} of list){
+     assert.equal(new Set(gate.map(m=>m.id)).size,3)
+     assert.ok(gate.every(m=>unlock[m.id]<=report.rank))
+    }
+   }
+  }
+ }
+`))
+test('absorption respects guarding, actual damage and resource limits',()=>run(`
+ let k=2,m=1,e=80,historyLines=[]
+ const max=()=>100
+ resolveMonsterMove(3,6)
+ assert.equal(m,1)
+ k=0
+ resolveMonsterMove(3,0)
+ assert.equal(m,1)
+ resolveMonsterMove(3,8)
+ resolveMonsterMove(3,8)
+ assert.equal(m,0)
+ resolveMonsterMove(4,5)
+ assert.equal(e,83)
+ resolveMonsterMove(4,50)
+ assert.equal(e,100)
+`))
