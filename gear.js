@@ -26,7 +26,23 @@ const beasts=[
  ['삼두견',24,[0,0,4,1,2,1],'연속 물기','삼중 포효'],
  ['사막심판관',20,[3,0,1,2,4,1],'지팡이 타격','영혼 심판'],
  ['용암거신',42,[0,1,2,3,1,2,1],'용암 주먹','화산 폭발'],
- ['공허천사',30,[3,1,2,4,0,1,2],'빛의 창','최후의 심판']
+ ['공허천사',30,[3,1,2,4,0,1,2],'빛의 창','최후의 심판'],
+ ['독갓버섯',-18,[0,2,5,0,1],'포자 뿜기','갓 박치기'],
+ ['역병쥐',-15,[0,0,2,1,0],'앞니 베기','쥐떼 습격'],
+ ['미믹',7,[2,1,0,6,2],'혀 채찍','보물함 덮치기'],
+ ['가시복',4,[5,0,2,1,0],'물대포','가시 난사'],
+ ['황금말벌',-10,[0,1,3,2,0],'날개 베기','맹독침'],
+ ['늪두꺼비',15,[4,2,0,5,1],'진흙 뱉기','늪지 도약'],
+ ['호박지기',2,[0,6,1,0,2],'낫 휘두르기','수확의 밤'],
+ ['강철악어',24,[6,0,2,1,6,0],'꼬리 강타','강철 턱'],
+ ['유령해파리',-9,[3,5,0,2,1,4],'촉수 채찍','심해 방전'],
+ ['비늘창병',14,[1,6,2,0,1,0],'창 찌르기','역린 관통'],
+ ['흑암가고일',20,[2,6,0,1,2,1],'석익 베기','성벽 붕괴'],
+ ['해룡',26,[5,3,0,1,2,1],'해류 절단','해일'],
+ ['태엽거신',35,[0,5,5,1,2,6],'피스톤 펀치','과부하 폭발'],
+ ['백야구미호',16,[6,4,0,2,3,1],'꼬리 휩쓸기','여우불 폭풍'],
+ ['불사조',28,[5,1,2,0,4,5,1],'불깃 사격','태양 낙하'],
+ ['심연군주',46,[6,1,0,5,2,3,1],'마검 파동','심연의 처형']
 ]
 const elements=['화염','서리','암흑','뇌전']
 const colors=['#ff907d','#6edfff','#d6a1ff','#ffdc83']
@@ -312,10 +328,10 @@ function spawn(){
  document.getElementById('gateName').textContent=titleOfGate()
  const {id,el}=gate()[stage]
  foe.innerHTML=sprite(id)
- foe.className=(stage===2?'boss ':'')+([2,9,14,16,20,23,27].includes(id)?'flying':'')
+ foe.className=(stage===2?'boss ':'')+([2,9,14,16,20,23,27,31,32,36,38,42].includes(id)?'flying':'')
  foe.style.setProperty('--aura',colors[el])
 }
-const moveEffects=['','','숨 고르기','기력 흡수','생명 흡수']
+const moveEffects=['','','숨 고르기','기력 흡수','생명 흡수','집중 포격','기술 반격']
 function monsterMove(id,turn){
  const pattern=beasts[id][2]
  return pattern[(turn-1)%pattern.length]
@@ -332,11 +348,13 @@ function resolveMonsterMove(action,hit){
   if(amount)historyLines.push('생명 흡수 · 적 체력 +'+amount)
  }
 }
-function intent(){
+function intent(choice=typeof k==="number"?k:0){
  const {id,power,el}=gate()[stage],species=beasts[id]
  const action=monsterMove(id,t)
  if(action===2)return ['숨 고르기',0]
- const base=action===1?34+stage*5:action>=3?22+stage*4:14+stage*3
+ if(action===5&&choice<2)return ['집중 포격 차단',0]
+ const heavy=action===1||action===5||(action===6&&choice===1)
+ const base=heavy?34+stage*5:action===3||action===4?22+stage*4:14+stage*3
  return [moveEffects[action]||species[3+action],base+power+hazard()*2+(el===0?2:0)+(enraged()?surgePower():0)]
 }
 function loot(){

@@ -200,3 +200,14 @@
 .b22,.b23{--bottom:4%}
 .b21{--left:3%}
 .b25{--right:5%}
+.beast:is(.b28,.b29,.b30,.b31,.b32,.b33,.b34,.b35,.b36,.b37,.b38,.b39,.b40,.b41,.b42,.b43){
+ background:url(depths.png) var(--col,0%) var(--line,0%)/400% 400% no-repeat;
+ clip-path:inset(1% 1.4% var(--trim,1%) 1.4%)
+}
+.b29,.b33,.b37,.b41{--col:33.333%}
+.b30,.b34,.b38,.b42{--col:66.667%}
+.b31,.b35,.b39,.b43{--col:100%}
+.b28,.b29,.b30,.b31{--trim:5%}
+.b32,.b33,.b34,.b35{--line:32.8%;--trim:2%}
+.b36,.b37,.b38,.b39{--line:66%}
+.b40,.b41,.b42,.b43{--line:100%}

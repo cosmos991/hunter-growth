@@ -75,7 +75,7 @@ test('fatigue and late actions are atomic, sleep preserves job and recovers inju
  assert.equal(state.job,true)
 `))
 test('expanded roster keeps legacy IDs and five unique bosses even for repetitive AI lists',()=>run(`
- assert.equal(beasts.length,28)
+ assert.equal(beasts.length,44)
  assert.equal(beasts.length,unlock.length)
  assert.equal(beasts[11][0],'흑룡')
  for(let rank=0;rank<=6;rank++){
@@ -110,4 +110,18 @@ test('absorption respects guarding, actual damage and resource limits',()=>run(`
  assert.equal(e,83)
  resolveMonsterMove(4,50)
  assert.equal(e,100)
+`))
+test('interrupts and counters follow the selected hunter action',()=>run(`
+ let stage=0,t=1,k=0
+ state.gate=[{id:31,el:1,power:0}]
+ assert.equal(intent()[1],0)
+ assert.equal(intent(1)[1],0)
+ k=2
+ assert.equal(intent()[1],34)
+ assert.equal(intent(3)[1],34)
+ state.gate[0].id=43
+ assert.equal(intent(0)[1],14)
+ assert.equal(intent(1)[1],34)
+ assert.equal(new Set(beasts.map(b=>b[0])).size,44)
+ for(let i=28;i<44;i++)assert.ok(roster(unlock[i]).includes(i))
 `))

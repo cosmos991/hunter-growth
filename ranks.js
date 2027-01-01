@@ -2,7 +2,7 @@ const grades='FEDCBAS'
 const thresholds=[0,1200,5700,16500,33300,62100,102600]
 const requiredClears=[12,36,72,96,144,180]
 const requiredMastery=[3,8,14,20,26,32]
-const unlock=[0,0,0,0,0,0,0,1,2,3,4,5,0,0,1,1,2,2,3,3,4,2,3,4,5,5,6,6]
+const unlock=[0,0,0,0,0,0,0,1,2,3,4,5,0,0,1,1,2,2,3,3,4,2,3,4,5,5,6,6,0,0,0,1,1,1,2,2,3,3,4,4,5,5,6,6]
 state.merit??=100*(state.clears||0)
 state.kills??={}
 // Legacy saves have no per-rank history. Carry over their rank and progress fraction.
@@ -73,6 +73,8 @@ function inspectBeast(id,filter=-1){
  show(`<div class="specimen">${sprite(id)}<h3>${name}</h3><strong>${grades[unlock[id]]}급 이상　·　토벌 ${state.kills[id]||0}회</strong></div>
  ${pattern.includes(3)?'<p>기력 흡수 · 피격 시 기력 1 감소. 방어하거나 피해를 전부 막으면 무효.</p>':''}
  ${pattern.includes(4)?'<p>생명 흡수 · 실제로 받은 피해의 절반만큼 적이 회복해요. 소수점은 올림.</p>':''}
- <p>공격 순서 · ${pattern.length}턴마다 반복</p>${pattern.map((n,i)=>`<div class="row move"><small>0${i+1} 턴</small><span style="color:${['#c1ddff','#ff93ab','#74fadc','#ffda94','#d7acff'][n]}">${moveEffects[n]||[normal,heavy][n]}</span></div>`).join('')}<button onclick="bestiary(${filter})">도감으로</button>`)
+ ${pattern.includes(5)?'<p>집중 포격 · 일반 공격이나 기술로 끊으면 피해를 받지 않아요.</p>':''}
+ ${pattern.includes(6)?'<p>기술 반격 · 기술을 쓰면 강공격으로 맞받아쳐요. 일반 공격으로 대응하세요.</p>':''}
+ <p>공격 순서 · ${pattern.length}턴마다 반복</p>${pattern.map((n,i)=>`<div class="row move"><small>0${i+1} 턴</small><span style="color:${['#c1ddff','#ff93ab','#74fadc','#ffda94','#d7acff','#ffa969','#fa9ed0'][n]}">${moveEffects[n]||[normal,heavy][n]}</span></div>`).join('')}<button onclick="bestiary(${filter})">도감으로</button>`)
  modal.scrollTop=0
 }
