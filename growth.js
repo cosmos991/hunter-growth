@@ -116,10 +116,11 @@ function allySheet(i,rank=hunterRank(),flash=''){
  const canCraft=cost.every((v,j)=>gear.stock[rank][j]>=v)&&giftPower(gift)<rank+5
  const maxed=g.level===allyLimit(g)
  show(`<section class="growth">
+ ${c.card==null?'':spotlight(c.card)}
  <div class="roster"><div class="partyIcon ${blade?'blade':''}"></div><small>개인 성장　·　잠재 ${grades[g.cap]}급</small>
  <h3>${esc(c.name)}　${grades[g.rank]}급</h3>
  <strong>Lv.${g.level}　${maxed?'MAX':g.xp+' / '+xpGoal(g)+' XP'}</strong>
- <progress max="${xpGoal(g)}" value="${maxed?xpGoal(g):g.xp}"></progress>${allyStatsCard(c)}</div>
+ <progress max="${xpGoal(g)}" value="${maxed?xpGoal(g):g.xp}"></progress>${allyStatsCard(c)}${c.card==null?'':'<p>'+talent(c.card)+'</p>'}${starPanel(i)}</div>
  <p>${examReady(g)?'오늘 취침 시 승급 시험 · 합격률 75%':g.rank===g.cap?'현재 잠재 등급 도달':'Lv.'+(6+5*g.rank)+'부터 매일 밤 '+grades[g.rank+1]+'급 승급 시험'}</p>
  <small>무기 ${g.weapon}회 · 공격 +${masteryBonus(g.weapon)}<br>기술 ${g.skill}회 · 강화 공격 / 보호 / 회복 +${masteryBonus(g.skill)}<br>4레벨마다 공격 +1 · 승리 시 숙련 반영 · 3턴마다 강화 공격도 기술로 집계</small>
  ${canAwaken(c)?'<button class="on" onclick="awakeningScene('+i+')">개인 사건 · 공명　›</button>':'<p>'+(g.awake?'각성 완료 · '+(blade?'불멸의 성벽':'서리의 길'):'각성 조건 · Lv.'+allyLimit(g)+' / 신뢰 16 / 친밀도 6')+'</p>'}

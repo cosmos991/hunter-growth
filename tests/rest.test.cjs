@@ -38,4 +38,5 @@ test('only boss loot includes the contract payout',()=>run(`
  assert.equal(career.cash,100000)
  stage=2;loot()
  assert.equal(career.cash,expected)
+ assert.equal(career.tickets,11)
 `))

@@ -19,6 +19,12 @@ async function hunterSquare(src,width){
  return canvas.toDataURL('image/jpeg',.91)
 }
 function companionSkin(el,c,src=looks[c.id]){
+ if(!src&&c.card!=null){
+  el.style.backgroundImage='url(hunters.png)'
+  el.style.backgroundSize='300% 300%'
+  el.style.backgroundPosition=(c.card%3*50)+'% '+(Math.floor(c.card/3)*50)+'%'
+  return
+ }
  el.style.backgroundImage=src?'url("'+src+'")':''
  el.style.backgroundSize=src?'contain':''
  el.style.backgroundPosition=src?'center':''
@@ -26,7 +32,7 @@ function companionSkin(el,c,src=looks[c.id]){
 async function companionSquare(c,output){
  const source=looks[c.id]
  const image=new Image()
- image.src=output||source||'party.png'
+ image.src=output||source||(c.card!=null?'hunters.png':'party.png')
  await image.decode()
  const canvas=document.createElement('canvas')
  const size=output?384:768
@@ -37,7 +43,10 @@ async function companionSquare(c,output){
   ctx.fillRect(0,0,size,size)
  }
  if(output||source)ctx.drawImage(image,0,0,size,size)
- else{
+ else if(c.card!=null){
+  const cell=image.naturalWidth/3
+  ctx.drawImage(image,c.card%3*cell,Math.floor(c.card/3)*cell,cell,cell,0,0,size,size)
+ }else{
   const half=image.naturalWidth/2
   ctx.drawImage(image,isBlade(c)?half:0,0,half,image.naturalHeight,0,0,size,size)
  }

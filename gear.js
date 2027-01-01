@@ -364,6 +364,8 @@ function loot(){
  if(stage===2){
   const pay=gatePay(report().rank)
   career.cash+=pay
+  career.tickets++
+  extra+='<br>동료 모집권 +1장'
   extra+='<br>의뢰 보수 +'+won(pay)
   const r=report()
   extra+=crisisClear()

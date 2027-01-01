@@ -14,6 +14,7 @@ if(!state.career){
  state.merit=rank===6?thresholds[6]+state.merit-old[6]:Math.round(thresholds[rank]+fraction*(thresholds[rank+1]-thresholds[rank]))
 }
 const career=state.career
+career.tickets??=10
 function hunterRank(){return career.rank}
 function merit(rank){return 100+rank*25}
 function ranksForBoard(){

@@ -1,0 +1,47 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const vm=require('node:vm')
+const fs=require('node:fs')
+const src=['ranks','growth','summon'].map(n=>fs.readFileSync(__dirname+'/../'+n+'.js','utf8')).join('\n')
+function check(code){
+ vm.runInNewContext(src+'\ncareer.contacts=[];allySheet=()=>{};'+code,{state:{clears:0},crypto:require('node:crypto'),assert,persist(){},allySheet(){}})
+}
+test('first batch, capped duplicates and no overdraft',()=>check(`
+ Math.random=()=>.75
+ const rows=drawBatch(10)
+ assert.equal(rows.length,10)
+ assert.equal(career.contacts.length,1)
+ assert.equal(career.shards,17)
+ assert.equal(career.contacts[0].growth.stars,5)
+ assert.equal(career.tickets,0)
+ assert.equal(drawBatch(1),undefined)
+ assert.equal(career.drawLog.length,10)
+ starUp(0)
+ assert.equal(career.shards,17)
+`))
+test('pity triggers on 30 and resets in a batch',()=>check(`
+ Math.random=()=>.6
+ career.tickets=31
+ for(let j=0;j<3;j++)drawBatch(10)
+ assert.equal(career.pity,0)
+ assert.equal(candidates[career.drawLog[0].index].rarity,'SSR')
+ drawBatch(1)
+ assert.equal(career.pity,1)
+`))
+test('all hunters reachable, rarity boundaries, namesakes and custom upgrades',()=>check(`
+ const custom={name:'백하린',bond:3}
+ career.contacts.push(custom)
+ for(const [roll,group] of [[0,[0,1]],[.04,[2,3,4]],[.28,[5,6,7,8]]]){
+  group.forEach((id,j)=>{
+   let first=true
+   Math.random=()=>first?(first=false,roll):(j+.5)/group.length
+   assert.equal(drawBatch(1)[0].index,id)
+  })
+ }
+ assert.equal(career.contacts.length,10)
+ assert.notEqual(cardOwner(0).name,custom.name)
+ career.shards=3
+ starUp(0);starUp(0)
+ assert.equal(custom.growth.stars,1)
+ assert.equal(career.shards,0)
+`))

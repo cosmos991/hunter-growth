@@ -60,7 +60,11 @@ function chat(context,ally){
  if(ally){
   const portrait=document.createElement('div')
   portrait.className='chatAlly'+(isBlade(ally)?' blade':'')
-  companionSkin(portrait,ally)
+  if(ally.card!=null&&!looks[ally.id]){
+   portrait.classList.add('illustrated')
+   portrait.style.backgroundImage='url('+cardArt(ally.card)+'.png)'
+   portrait.style.backgroundPosition=(ally.card%3*50)+'% top'
+  }else companionSkin(portrait,ally)
   get('.chatScene').append(portrait)
   get('#bookLink').onclick=()=>showJournal(ally)
   refreshRelations()

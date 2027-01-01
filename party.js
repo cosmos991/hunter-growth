@@ -12,10 +12,10 @@ function initSupport(saved){
 }
 function isBlade(c){return c.style?c.style==='blade':/검|방패|기사|전사|탱커|수호/.test(c.role||'')}
 function allyProfile(c){
- const g=growth(c)
+ const g=growth(c),stars=g.stars||0,trait=c.card==null?null:candidates[c.card]
  return {blade:isBlade(c),rank:g.rank,trust:journal(c).trust,training:{
-  attack:masteryBonus(g.weapon)+giftPower(g.gift)+Math.floor((g.level-1)/4),
-  skill:masteryBonus(g.skill),awake:g.awake}}
+  trait,attack:stars*2+masteryBonus(g.weapon)+giftPower(g.gift)+Math.floor((g.level-1)/4),
+  supportBonus:stars,skill:masteryBonus(g.skill),awake:g.awake}}
 }
 function forecast(){
  if(!support)return null
