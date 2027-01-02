@@ -21,7 +21,7 @@ function hubBanner(){
  return `<figure id="hubBanner" style="background-image:linear-gradient(0deg,#060e20ce,transparent 58%),url(${image}.png)">
  <h2>${places[state.place]}</h2>
  ${c?`<button id="talkPartner" aria-label="${esc(c.name)}와 대화" onclick="chat('동행',partner())">
- ${hubActor(c)}<span class="speech"><b>${esc(c.name)}　›</b>${esc(line.split('\n')[0])}</span></button>`:
+ ${hubActor(c)}<span class="speech"><b>${esc(c.name)}　›</b>${esc(companionCue(c,state.place,line).split('\n')[0])}</span></button>`:
  '<button class="selectPartner" onclick="social()">＋ 동료 선택</button>'}
  </figure>`
 }
@@ -42,11 +42,11 @@ function dramaShell(c,image,status){
  <div class="stageLive"></div><button id="stageHistory">대화 기록</button>
  <button id="stageMore" aria-label="장면 설정" aria-expanded="false">•••</button></div>
  <div class="stageTools" hidden>
- <button id="stageBook">동료 기억</button>
+ <button id="stageBook">성향과 기억</button>
  <button id="stageFont">글자 크기</button>
  <button id="stagePrivacy">캐릭터 숨기기</button>
  <button id="stageAI">AI 대화</button>
- <small>${esc(providers[prefs.provider][0])}에 기억, 동료 시트, 주인공 이름, 세계관 일부, 상태와 최근 대화 4쌍을 전송해요.</small>
+ <small>${esc(providers[prefs.provider][0])}에 기억, 인물 설정, 세계관 일부, 장소, 시간, 임무와 전투 상황와 최근 대화 4쌍을 전송해요.</small>
  </div>
  <section class="stageRead">
  <div class="stageName"><strong></strong><small></small><button id="stageAuto" aria-pressed="false">자동</button><button id="stageLatest">최신</button></div>
@@ -113,7 +113,7 @@ function setupDrama({panel,ally,log,room,opening,input,get,resize,bottom,dramati
   get('.sceneLocation small').textContent='DAY '+here.day+' · '+here.time
   stage.classList.toggle('dimmed',!!(frame.mine||frame.narration))
   get('.stageName strong').textContent=frame.speaker
-  get('.stageName small').textContent=frame.emotion||(!frame.mine&&!frame.narration?'♡ '+(ally.bond||0):'')
+  get('.stageName small').textContent=frame.mine?'':here.reward&&!frame.narration?here.reward:frame.emotion||(!frame.narration?'♡ '+(ally.bond||0):'')
   get('.stageSteps span').textContent=(cursor+1)+' / '+frames.length
   get('#stagePrev').disabled=cursor===0
   get('#stageNext').textContent=cursor===frames.length-1?'답장하기  ›':'다음  ›'

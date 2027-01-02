@@ -19,7 +19,7 @@ test('user input cannot impersonate a speaker or inject markup',()=>{
 test('hub and date share ally history, but location and memory reflect each interaction',async()=>{
  const state={name:'민',world:'서울',place:3,arm:0,chats:{}},events=[]
  const ally={id:'a',name:'백하린'}
- const chat=vm.runInNewContext(source('chat.js')+'\nchat',{
+ const chat=vm.runInNewContext(source('rapport.js')+source('chat.js')+'\nchat',{
   state,storyStorage:{},hubScenes:[[],[],[],["cafe","안녕"]],career:{fatigue:0},places:['협회','게이트','전망대','카페'],arms:[['검']],
   esc:String,allyStatus:()=>'',growth:()=>({news:[]}),persist(){},refreshRelations(){},
   rememberTalk:(c,context,place)=>events.push([c.id,context,place])

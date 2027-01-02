@@ -78,7 +78,7 @@ dialog{line-height:1.7}
 <div class=row id=intent></div><div class=row><i id=turn></i><small id="condition"></small></div><div id=logs></div>
 <fieldset hidden id=orders onclick="command(event)" aria-label="동료 행동"></fieldset><footer><button id=weapon onclick="weapons()"></button><strong id=mana></strong></footer>
 <div id=grid></div><small id=hint style="text-align:center"></small><button id=go onclick="play()"></button></main><dialog id=modal></dialog>
-<link rel="stylesheet" href="gear.css?v=depths1"><script src="forge-fx.js?v=arms1"></script><script src="gear.js?v=lab1"></script><script src="stones.js?v=rift7"></script><link rel="stylesheet" href="stones.css?v=rift7"><script src="ranks.js?v=lab1"></script><script src="crisis.js?v=depths1"></script><link rel="stylesheet" href="crisis.css?v=score1"><script src="schedule.js?v=growth1"></script><link rel="stylesheet" href="memory.css?v=1"><script src="memory.js?v=1"></script><script src="rest.js?v=drama1"></script><script src="companions.js?v=layers1"></script><script src="board.js?v=depths1"></script><link rel="stylesheet" href="party.css"><script src="appearance.js?v=game2"></script><script src="party.js?v=game2"></script><script src="growth.js?v=dock1"></script><link rel="stylesheet" href="growth.css"><link rel="stylesheet" href="summon.css?v=lab1"><script src="summon.js?v=dock1"></script><script src="originals.js?v=layers1"></script><script src="pool.js?v=hd1"></script><script src="summon-fx.js?v=lab1"></script><script src="developer.js?v=drama1"></script><link rel="stylesheet" href="developer.css"><link rel="stylesheet" href="gallery.css?v=layers1">
+<link rel="stylesheet" href="gear.css?v=depths1"><script src="forge-fx.js?v=arms1"></script><script src="gear.js?v=lab1"></script><script src="stones.js?v=rift7"></script><link rel="stylesheet" href="stones.css?v=rift7"><script src="ranks.js?v=lab1"></script><script src="crisis.js?v=depths1"></script><link rel="stylesheet" href="crisis.css?v=score1"><script src="schedule.js?v=growth1"></script><link rel="stylesheet" href="memory.css?v=1"><script src="rapport.js?v=1"></script><script src="memory.js?v=rapport1"></script><script src="rest.js?v=drama1"></script><script src="companions.js?v=layers1"></script><script src="board.js?v=depths1"></script><link rel="stylesheet" href="party.css"><script src="appearance.js?v=game2"></script><script src="party.js?v=game2"></script><script src="growth.js?v=dock1"></script><link rel="stylesheet" href="growth.css"><link rel="stylesheet" href="summon.css?v=lab1"><script src="summon.js?v=dock1"></script><script src="originals.js?v=layers1"></script><script src="pool.js?v=hd1"></script><script src="summon-fx.js?v=lab1"></script><script src="developer.js?v=drama1"></script><link rel="stylesheet" href="developer.css"><link rel="stylesheet" href="gallery.css?v=layers1">
 <script>
 const arms=[['장검','받아치기',17,24,2,'피해 15 감소'],['단검','그림자 스텝',13,15,2,'완전 회피'],['대검','파쇄격',21,58,3,'강타'],null,null,
  ['장궁','틈새 관통',16,32,2,'적이 숨 고르기 중이면 피해 +22'],
@@ -192,7 +192,7 @@ storyStorage.removeItem("riftBattle")
 if(career.exam)return finishExam(h>0)
 const allyReward=h?allyVictory():''
 if(career.defending)return endDefense(h?'won':'lost',allyReward)
-lastFight={location:titleOfGate(),enemy:enemy(),enemyHP:e,hp:h,turn:t,result:h?stage===2?"게이트 공략 완료":"전투 승리":"전투 패배"}
+lastFight={day:career.day,time:timeLabel(),allyId:partner()?.id,location:titleOfGate(),enemy:enemy(),enemyHP:e,hp:h,turn:t,result:h?stage===2?"게이트 공략 완료":"전투 승리":"전투 패배"}
 if(!h)career.injured=true
 const sharedResult=stage===2||!h?partyResult(lastFight.location,!!h):''
 const reward=h?loot():'<p>부상을 입었습니다. 호텔에서 쉬거나 취침 후 다시 도전하세요.</p>'
@@ -223,7 +223,7 @@ await loadPortraits()
 home.querySelectorAll("button").forEach(button=>button.disabled=false)
 if(devMode)startDeveloper()
 else if(sessionStorage.enterStory===storyId){delete sessionStorage.enterStory;enterGame()}
-</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=drama1"></script><link rel="stylesheet" href="portrait-live.css?v=1">
+</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=rapport1"></script><link rel="stylesheet" href="portrait-live.css?v=1">
 <script src="harin/track.js?v=game2"></script><script src="harin/lids.js?v=game2"></script><script src="harin/chest.js?v=1"></script>
 <script src="harin/rig.js?v=game2"></script><script src="harin/renderer.js?v=layers2"></script>
-<script src="portrait-live.js?v=drama1"></script><link rel="stylesheet" href="immersive.css?v=drama1"><script src="immersive.js?v=drama1"></script></html>
+<script src="portrait-live.js?v=drama1"></script><link rel="stylesheet" href="immersive.css?v=drama1"><script src="immersive.js?v=rapport1"></script></html>

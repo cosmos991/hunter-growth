@@ -17,16 +17,24 @@ function remember(c,kind,text,bond=0,trust=0){
  j.events.unshift({day:career.day,kind,text,bond,trust})
  j.events.length=Math.min(40,j.events.length)
 }
-function rememberTalk(c,context,location){
+function rememberTalk(c,context,location,q='',reaction='neutral',day=career.day){
  const j=journal(c)
- if(context==='데이트'){
-  if(j.lastDate===career.day)return
-  j.lastDate=career.day;j.dates++
-  remember(c,context,location+'에서 함께 보낸 데이트',2)
- }else if(j.lastTalk!==career.day){
-  j.lastTalk=career.day
-  remember(c,context,context==='단말'?'단말로 안부를 나눈 날':location+'에서 나눈 이야기',1)
- }
+ if(day!==career.day)return
+ if(context==='데이트'&&j.lastDate!==day){j.lastDate=day;j.dates++}
+ if(!['warmth','reliance'].includes(reaction)||!eligibleLine(q))return
+ const trust=reaction==='reliance'
+ if(!trust&&context==='전투 중')return
+ const key=talkKey(q)
+ const previous=j.talkRewards??=[]
+ if(previous.some(r=>r.day===day&&r.type===reaction||r.key===key||
+   (Math.min(r.key.length,key.length)>=8&&(r.key.includes(key)||key.includes(r.key)))))return
+ previous.unshift({type:reaction,day,key})
+ previous.length=Math.min(previous.length,30)
+ const profile=talkProfile(c)
+ const reason=trust?profile.reliance:profile.warmth
+ const bond=trust?0:1
+ remember(c,context,location+' · '+reason+'에 마음이 통했다. “'+q.slice(0,70)+'”',bond,trust?1:0)
+ return (trust?'신뢰':'친밀도')+' +1'
 }
 function rememberGate(c,gate,won){
  if(!c)return ''
@@ -38,7 +46,7 @@ function rememberGate(c,gate,won){
 function memoryContext(c,question){
  const j=journal(c)
  const words=question.split(/[^가-힣a-zA-Z0-9]+/).filter(x=>x.length>=2).map(x=>x.slice(0,2))
- const events=j.events.filter(e=>e.kind!=='만남'&&e.kind!=='단말')
+ const events=j.events.filter(e=>e.bond||e.trust||e.kind!=='만남'&&e.kind!=='단말')
  const relevant=events.filter(e=>words.some(w=>e.text.includes(w)))
  const recent=[...new Set([...relevant.slice(0,2),...events])].slice(0,4)
  return {name:c.name,role:c.role,bio:c.bio,relation:relation(c),bond:c.bond,trust:j.trust,dates:j.dates,clears:j.clears,
@@ -56,12 +64,15 @@ function showJournal(c){
  panel.setAttribute('aria-label','관계와 기억')
  document.body.append(panel)
  function renderBook(){
+  const preferences=talkProfile(c)
   const ready=c.bond>=15&&j.trust>=6&&j.dates>=3
   panel.innerHTML=`<div class="row"><h3>${esc(c.name)}</h3><button data-close>닫기</button></div>
   <section><strong>${relation(c)}</strong><small>동행 공략 ${j.clears}회　데이트 ${j.dates}회</small>
   ${[['친밀도',c.bond,15],['신뢰',j.trust,6]].map(([label,n,max])=>`<div class="row">${label} <progress max="${max}" value="${Math.min(n,max)}"></progress><b>${n}</b></div>`).join('')}</section>
+  <section><strong>마음이 통하는 순간</strong>
+  <p>친밀도 · ${esc(preferences.warmth)}<br>신뢰 · ${esc(preferences.reliance)}</p></section>
   <details><summary>관계를 쌓는 방법</summary>
-  <p>게임 하루에 첫 대화 +1, 첫 데이트 +2, 함께 쉴 때마다 친밀도 +3. 게이트를 함께 끝까지 공략하면 신뢰 +2.</p>
+  <p>가벼운 인사나 데이트만으로 점수가 오르지 않아요. 성향에 맞는 대화로 동료마다 하루 친밀도와 신뢰가 각각 최대 1씩 올라요. 같은 말 반복은 제외돼요. 함께 쉴 때 친밀도 +3. 게이트를 함께 끝까지 공략하면 신뢰 +2.</p>
   <p>친밀도 6이면 친구, 신뢰 6이면 전우가 돼요. 친밀도 15와 신뢰 6을 쌓고 데이트 3회를 마치면 연애를 선택할 수 있어요.</p></details>
   ${ready||j.dating?'<button data-love>'+(j.dating?'연애 마치기':'연애 시작하기')+'</button>':''}
   <h4>오래 간직할 기억　${j.notes.length} / 8</h4>

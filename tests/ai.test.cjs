@@ -129,3 +129,18 @@ test('appearance edit submits the current character and records image usage',asy
   t.mock.restoreAll()
  }
 })
+test('relationship classification needs evidence in the player message and cannot set arbitrary points',async t=>{
+ const q='오늘 받은 생존자 편지 얘기 들려줄래?'
+ let reaction='warmth',evidence='생존자 편지'
+ t.mock.method(global,'fetch',async(url,init)=>{
+  const request=JSON.parse(init.body)
+  assert.equal(request.response_format.type,'json_object')
+  return Response.json({choices:[{message:{content:JSON.stringify({text:'하린|미소|그럼요.',reaction,evidence})}}]})
+ })
+ const send=async()=>(await call({provider:'openai',model:'test-model',action:'chat',key,partner:true,input:JSON.stringify({q})})).body
+ assert.equal((await send()).reaction,'warmth')
+ evidence='함께한 대피'
+ assert.equal((await send()).reaction,'neutral')
+ evidence=q;reaction='trust+99'
+ assert.equal((await send()).reaction,'neutral')
+})

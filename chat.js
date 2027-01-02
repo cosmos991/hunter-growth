@@ -44,7 +44,7 @@ function chat(context,ally,inline){
  const greeting=ally&&field?battleReply:ally?(context==='데이트'?'오늘은 어디부터 가 볼까?':'왔어? 오늘은 무슨 일이야?'):active?'교신 연결됐습니다. 현재 체력과 적의 상태를 확인해 드릴게요.':after?(h?'무사하셔서 다행이에요. 전투 기록을 확인할까요?':'부상이 확인됐어요. 호텔에서 쉬거나 집에서 푹 주무세요.'):'안녕하세요, '+(state.name||'헌터')+' 님. 무엇을 확인할까요?'
  const scene=field?'skyline':context==='휴식'?'cafe':['lobby','title','rooftop','cafe'][state.place]
  const dramatic=ally&&context!=='단말'
- const opening=!dramatic||field?greeting:context==='휴식'?'우리 조금만 더 얘기하다 갈까?':context==='데이트'?greeting:hubScenes[state.place][1]
+ const opening=!dramatic||field?greeting:context==='휴식'?'우리 조금만 더 얘기하다 갈까?':context==='데이트'?greeting:companionCue(ally,state.place,hubScenes[state.place][1])
  const stamp={scene,context,location:status.location,day:career.day,time:typeof timeLabel==='function'?timeLabel():''}
  async function send(q){
   if(!q||room.pending)return
@@ -53,26 +53,48 @@ function chat(context,ally,inline){
    /무기|숙련/.test(q)?status.weapon+' · 사용 '+xp[weapon]+'회':
    /임무|게이트|의뢰/.test(q)?field?status.location+' · '+intro:status.mission?status.mission+' 의뢰 진행 중입니다. 게이트 앞에서 입장하세요.':'협회에서 임무 리스트를 받아 수주하세요.':
    '자동 안내에서는 임무, 위치, 무기, 상태를 확인할 수 있어요. 자유 대화는 AI를 켜 주세요.'
-  if(ally)answer=field&&/전황|전투|체력|작전/.test(q)?battleReply:/기억|약속/.test(q)?recall(ally):/소개/.test(q)?ally.bio||'우린 같이 쉬었던 사이잖아.':/사이/.test(q)?'우린 '+relation(ally)+'야. 같이 공략한 게이트가 '+journal(ally).clears+'개나 돼.':/안녕/.test(q)?'반가워, '+state.name+'! 오늘 컨디션은 어때?':'자유 대화를 하려면 AI를 켜 주세요.'
+  const offlineHint='자유 대화를 하려면 AI를 켜 주세요.'
+  if(ally)answer=field&&/전황|전투|체력|작전/.test(q)?battleReply:/기억|약속/.test(q)?recall(ally):/소개/.test(q)?ally.bio||'우린 같이 쉬었던 사이잖아.':/사이/.test(q)?'우린 '+relation(ally)+'야. 같이 공략한 게이트가 '+journal(ally).clears+'개나 돼.':/안녕/.test(q)?'반가워, '+state.name+'! 오늘 컨디션은 어때?':offlineHint
   if(ally&&!field){
-   if(q==='조금 더 있다 가자')answer='좋아. 해가 다 지고 나면 강 건너 불빛도 예쁠 거야.'
+   if(q==='조금 더 있다 가자')answer=career.minute>=1140?'좋아. 조금만 더 야경을 보고 가자.':'좋아. 잠깐 더 쉬었다 가자.'
    if(q==='사진 한 장 찍을까?')answer='그럼 같이 찍자. 조금만 더 이쪽으로 와 봐.'
    if(q==='오늘은 어때?')answer=career.injured?'네 부상이 걱정돼. 오늘은 푹 쉬자.':'좋아. 이렇게 너랑 잠깐 숨 돌릴 시간도 있고.'
   }
-  let success=true
+  const profile=ally&&talkProfile(ally)
+  let reaction=ally?localReaction(ally,q,context):'neutral'
+  if(profile&&reaction!=='neutral')answer=reaction==='warmth'?profile.warmLine:profile.trustLine
+  if(ally&&!field&&reaction==='neutral'&&answer===offlineHint){
+   if(/임무|의뢰|게이트/.test(q))answer=status.mission?status.mission+'에 갈 준비 중이야. 장비는 다 챙겼어?':'아직 받은 의뢰가 없어. 협회 게시판을 확인해 볼까?'
+   else if(/어디|장소/.test(q))answer=context==='단말'?'단말에 찍힌 네 위치는 '+status.location+'인데, 맞아?':'여긴 '+status.location+'. 조금 더 머물까?'
+   else if(/피로|상태|다쳤/.test(q))answer=career.injured?'다친 채로 무리하지 말자. 호텔에서 치료받는 건 어때?':career.fatigue>=80?'얼굴이 많이 지쳐 보여. 쉬어 가자.':'아직은 괜찮아. 너는 어때?'
+  }
+  let success=true,reward
   if(room.ai){
-   if(ally)status.ally=memoryContext(ally,q)
    room.pending=q;room.draw?.()
    const history=log.slice(-4).map(pair=>pair.slice(0,2).map(line=>line.slice(0,ally?135:230)))
-   try{answer=(await askAI('chat',{partner:!!ally,input:JSON.stringify({q,status,history})})).text}
+   try{
+    const snapshot=ally?talkSituation(ally,status,stamp,opening,log):status
+    if(ally)snapshot.ally=memoryContext(ally,q)
+    const payload={q,status:snapshot,history}
+    let data=JSON.stringify(payload)
+    while(ally&&data.length>6500&&history.length){history.shift();data=JSON.stringify(payload)}
+    if(ally&&data.length>6500){
+     snapshot.ally.notes=snapshot.ally.notes.slice(0,2)
+     snapshot.ally.memories=snapshot.ally.memories.slice(0,2)
+     data=JSON.stringify(payload)
+    }
+    const result=await askAI('chat',{partner:!!ally,input:data})
+    answer=result.text
+    if(ally)reaction=result.reaction||'neutral'
+   }
    catch(err){success=false;answer=(aiErrors.missing===err.message?err.message:'AI 연결 실패')+' · '+answer}
    finally{room.pending=null}
   }
   if(success&&ally){
-   rememberTalk(ally,context,status.location)
+   reward=rememberTalk(ally,context,status.location,q,reaction,stamp.day)
    refreshRelations()
   }
-  log.push(ally?[q,answer,stamp]:[q,answer]);if(log.length>50)log.shift()
+  log.push(ally?[q,answer,{...stamp,reward}]:[q,answer]);if(log.length>50)log.shift()
   persist();room.draw?.()
  }
  if(inline)return inline({room,log,speaker,reply,send,greeting})
@@ -85,7 +107,7 @@ function chat(context,ally,inline){
  <div id="thread" role="log" aria-label="대화 기록"></div>
  <div class="compose">
  <div class="suggest">${(ally&&field?['전황','기억나?','우리 사이']:dramatic&&scene==='cafe'?['조금 더 있다 가자','사진 한 장 찍을까?']:ally?['안녕','기억나?','우리 사이','자기소개']:field?['체력','전투 기록','무기']:['임무','위치','무기','상태']).map(v=>'<button>'+v+'</button>').join('')}</div>
- <label id="chatmode"><input type="checkbox" ${room.ai?'checked':''}> ${providers[prefs.provider][0]} · ${ally?'기억·동료 시트·주인공 이름·세계관 일부·상태':'현재 상태'}와 최근 대화 4쌍 전송</label>
+ <label id="chatmode"><input type="checkbox" ${room.ai?'checked':''}> ${providers[prefs.provider][0]} · ${ally?'기억·인물 설정·세계관 일부·장소·시간·임무와 전투 상황':'현재 상태'}와 최근 대화 4쌍 전송</label>
  <form id="send"><button type="button" aria-label="행동 묘사 삽입">✧</button><textarea rows="1" maxlength="500" aria-label="메시지" placeholder="대화 또는 *행동* 입력"></textarea><button aria-label="전송">${glyph('send')}</button></form></div>`
  document.body.append(panel)
  const get=s=>panel.querySelector(s)
@@ -121,7 +143,7 @@ function chat(context,ally,inline){
   bottom()
  }
  function draw(){
-  thread.innerHTML=log.map(([q,a])=>chatLine(q,true)+reply(a)).join('')+
+  thread.innerHTML=log.map(([q,a,meta])=>chatLine(q,true)+reply(a)+(meta?.reward?'<small class="rapportNotice">'+esc(meta.reward)+'</small>':'')).join('')+
    (room.pending?chatLine(room.pending,true)+'<span class="typing">답변 작성 중…</span>':!log.length?reply(opening):'')
   for(const control of panel.querySelectorAll('.suggest button,form button,textarea'))control.disabled=!!room.pending
   bottom()
