@@ -77,7 +77,7 @@ function latestFrame(frames){
  const first=frames.findIndex(f=>f.turn===last.turn&&!f.mine)
  return first<0?frames.length-1:first
 }
-function setupDrama({panel,ally,log,room,opening,input,get,resize,bottom,dramatic,stamp}){
+function setupDrama({panel,ally,log,room,opening,input,get,resize,captureThread,restoreThread,dramatic,stamp}){
  const stage=get('.dramaStage'),text=get('.stageText'),tools=get('.stageTools')
  const mode=()=>panel.classList.contains('drama')
  let frames=[],cursor=0,auto=false,timer,typing=false,animation,submitted=false
@@ -149,11 +149,12 @@ function setupDrama({panel,ally,log,room,opening,input,get,resize,bottom,dramati
  }
  function change(open){
   stop();menu(false)
+  if(open)captureThread()
   panel.classList.toggle('drama',open)
   stage.hidden=!open
   if(open&&frames.length)render(false)
-  else if(!open){cancelAnimationFrame(animation);typing=false;bottom()}
-  requestAnimationFrame(()=>{if(panel.open){resize();if(!open)bottom()}})
+  else if(!open){cancelAnimationFrame(animation);typing=false;restoreThread()}
+  requestAnimationFrame(()=>{if(panel.open){resize();if(!open)restoreThread()}})
  }
  function jump(index){
   stop();cursor=Math.max(0,Math.min(frames.length-1,index));render()
@@ -162,7 +163,7 @@ function setupDrama({panel,ally,log,room,opening,input,get,resize,bottom,dramati
   stop()
   if(typing)return finish()
   if(cursor<frames.length-1)jump(cursor+1)
-  else input.focus()
+  else input.focus({preventScroll:true})
  }
  get('#stagePrev').onclick=()=>jump(cursor-1)
  get('#stageNext').onclick=next

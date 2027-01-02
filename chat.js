@@ -98,6 +98,10 @@ function chat(context,ally,inline){
   persist();room.draw?.()
  }
  if(inline)return inline({room,log,speaker,reply,send,greeting})
+ // The browser can scroll the page and the underlying dialog independently
+ // while focusing the composer or returning focus as the keyboard closes.
+ const origin={x:window.scrollX,y:window.scrollY,view:flow.firstElementChild,
+  parent:modal.open?modal.firstElementChild:null,top:modal.scrollTop}
  const panel=document.createElement('dialog')
  panel.id='comms'
  panel.setAttribute('aria-label',context+' 대화')
@@ -121,7 +125,15 @@ function chat(context,ally,inline){
   get('#bookLink').onclick=()=>showJournal(ally)
   refreshRelations()
  }
- function bottom(){thread.scrollTop=thread.scrollHeight}
+ // null follows new messages. A numeric offset means the reader scrolled up.
+ function captureThread(){
+  if(!thread.clientHeight)return
+  room.readTop=thread.scrollHeight-thread.clientHeight-thread.scrollTop<=4?null:Math.max(0,thread.scrollTop)
+ }
+ function restoreThread(){
+  if(thread.clientHeight)thread.scrollTop=room.readTop??thread.scrollHeight
+ }
+ thread.addEventListener('scroll',captureThread)
  function resize(){
   input.style.height='auto'
   input.style.height=input.scrollHeight+'px'
@@ -140,16 +152,16 @@ function chat(context,ally,inline){
   panel.style.height=(v?.height||innerHeight)+'px'
   panel.style.top=(v?.offsetTop||0)+'px'
   panel.classList.toggle('short',panel.clientHeight<520)
-  bottom()
+  restoreThread()
  }
  function draw(){
   thread.innerHTML=log.map(([q,a,meta])=>chatLine(q,true)+reply(a)+(meta?.reward?'<small class="rapportNotice">'+esc(meta.reward)+'</small>':'')).join('')+
    (room.pending?chatLine(room.pending,true)+'<span class="typing">답변 작성 중…</span>':!log.length?reply(opening):'')
   for(const control of panel.querySelectorAll('.suggest button,form button,textarea'))control.disabled=!!room.pending
-  bottom()
+  restoreThread()
   stage?.update()
  }
- if(ally)stage=setupDrama({panel,ally,log,room,opening,input,get,resize,bottom,dramatic,stamp})
+ if(ally)stage=setupDrama({panel,ally,log,room,opening,input,get,resize,captureThread,restoreThread,dramatic,stamp})
  room.draw=draw
  panel.onclose=()=>{
   window.visualViewport?.removeEventListener('resize',viewport)
@@ -157,14 +169,22 @@ function chat(context,ally,inline){
   if(room.draw===draw)delete room.draw
   stage?.destroy()
   panel.remove()
+  function restoreOrigin(){
+   if(document.querySelector('#comms[open]')||origin.view!==flow.firstElementChild)return
+   if(origin.parent&&modal.open&&origin.parent===modal.firstElementChild)modal.scrollTop=origin.top
+   if(window.scrollY!==origin.y||window.scrollX!==origin.x)
+    window.scrollTo({left:origin.x,top:origin.y,behavior:'instant'})
+  }
+  restoreOrigin()
+  requestAnimationFrame(restoreOrigin)
  }
  get('.commsBar button').onclick=()=>panel.close()
  get('#compact').onclick=event=>{
-  const distance=thread.scrollHeight-thread.clientHeight-thread.scrollTop
+  captureThread()
   const on=panel.classList.toggle('compact')
   event.currentTarget.textContent=on?'배경 보기':'본문 확대'
   event.currentTarget.setAttribute('aria-pressed',String(on))
-  thread.scrollTop=thread.scrollHeight-thread.clientHeight-distance
+  restoreThread()
  }
  input.value=room.draft
  input.oninput=resize
@@ -173,7 +193,7 @@ function chat(context,ally,inline){
   const start=input.selectionStart,end=input.selectionEnd
   if(input.value.length>498)return
   input.setRangeText('*'+input.value.slice(start,end)+'*',start,end)
-  input.focus();input.setSelectionRange(start+1,end+1);resize()
+  input.focus({preventScroll:true});input.setSelectionRange(start+1,end+1);resize()
  }
  input.onkeydown=ev=>{
   if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.keyCode!==229){
@@ -181,12 +201,13 @@ function chat(context,ally,inline){
   }
  }
  for(const button of panel.querySelectorAll('.suggest button'))button.onclick=()=>{
-  input.value=button.textContent;resize();input.focus()
+  input.value=button.textContent;resize();input.focus({preventScroll:true})
  }
  form.onsubmit=async event=>{
   event.preventDefault()
   const q=input.value.trim()
   if(!q||room.pending)return
+  room.readTop=null
   input.value='';resize();stage?.sending()
   await send(q)
  }
