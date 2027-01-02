@@ -12,7 +12,7 @@ function sleep(){
 }
 function daily(){
  show(`<h3>${career.day}일차 · ${timeLabel()}</h3><strong>피로 ${career.fatigue} / 100　${career.injured?'부상 · 호텔 또는 취침':'정상'}</strong>
- <p>이동 30분 · 게이트 4시간 · 시험 2시간<br>23시 전에 마칠 수 있는 활동을 선택하세요.</p>
+ <p>이동 30분 · 일반 임무 3~4시간 · 레이드 6시간 · 시험 2시간<br>23시 전에 마칠 수 있는 활동을 선택하세요.</p>
  <button onclick="train()" ${career.trained||career.injured?'disabled':''}>${career.trained?'오늘 훈련 완료':arms[state.arm][0]+' 훈련 · 숙련 +6'}<small>2시간 · 피로 +15 · 하루 한 번</small></button>
  <button onclick="restMenu()">휴식 선택<small>집 · 호텔 · 함께 쉬기 · 잠깐 쉬기</small></button>
  <small>도시 경보 · ${crisisDay()===7?'오늘 취침 시 정산 · 예상 '+crisisRating().grade:crisisInfo()}</small>
@@ -35,8 +35,7 @@ function train(){
  page('hub');show('<h3>훈련 완료</h3>'+arms[state.arm][0]+' 숙련 +6 · Lv.'+(1+Math.floor(Math.sqrt(xp[state.arm]/4))))
 }
 function enterGate(){
- if(!state.job||!spend(240,32))return
- w=state.arm;persist();start()
+ startContract()
 }
 const examiner=()=>[7,8,9,10,11,11][hunterRank()]
 function examInfo(){
@@ -57,7 +56,7 @@ function beginExam(){
  w=state.arm;persist();start(2)
 }
 function finishExam(passed){
- if(passed){career.rank++;career.qualified=0}
+ if(passed){career.rank++;career.qualified=0;career.raidWins=0;career.legacyExam=false}
  career.exam=false
  delete state.report;delete state.activeTitle;delete state.gate;delete state.selection
  storyStorage.removeItem('riftBattle');persist()

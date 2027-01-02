@@ -43,11 +43,14 @@ test('all six promotions require merit, relevant clears and mastery',()=>run(`
  let stage=2, count=0
  for(let r=0;r<6;r++){
   career.qualified=0
+  career.raidWins=0
   state.report={rank:r}
   xp[0]=0
   for(let i=0;i<requiredClears[r];i++){registerKill();count++}
   assert.equal(eligible(),false)
   xp[0]=4*(requiredMastery[r]-1)**2
+  assert.equal(eligible(),false)
+  career.raidWins=requiredRaids[r]
   assert.equal(eligible(),true)
   assert.equal(hunterRank(),r)
   career.rank++

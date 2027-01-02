@@ -40,7 +40,7 @@ button svg{width:21px}small{font-size:11px}
 [hidden]{display:none!important}
 dialog{line-height:1.7}
 </style>
-<link rel="stylesheet" href="title.css?v=orbit1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=dock1"></script><section hidden id="flow"></section><script src="stories.js?v=drama1"></script><script src="flow.js?v=drama1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=lab1"></script><section id=home>
+<link rel="stylesheet" href="title.css?v=orbit1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=dock1"></script><section hidden id="flow"></section><script src="stories.js?v=drama1"></script><script src="flow.js?v=contracts1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=lab1"></script><section id=home>
 <button disabled class="aiLaunch" onclick="aiSettings()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 2q0 9 9 9-9 0-9 10 0-10-9-10 9 0 9-9ZM19 1v6m-3-3h6m-3 11v7m-3-3h6"/></svg>AI 설정</button>
 <button disabled id="devStart" onclick="toggleDeveloper()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>개발자 모드</button>
 <button disabled id="storyList" onclick="stories()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h12a3 3 0 0 1 3 3v13H6a2 2 0 0 1-2-2Zm0 14q0-2 2-2h13M9 4v8l3-2 3 2V4"/></svg>내 이야기</button>
@@ -78,7 +78,7 @@ dialog{line-height:1.7}
 <div class=row id=intent></div><div class=row><i id=turn></i><small id="condition"></small></div><div id=logs></div>
 <fieldset hidden id=orders onclick="command(event)" aria-label="동료 행동"></fieldset><footer><button id=weapon onclick="weapons()"></button><strong id=mana></strong></footer>
 <div id=grid></div><small id=hint style="text-align:center"></small><button id=go onclick="play()"></button></main><dialog id=modal></dialog>
-<link rel="stylesheet" href="gear.css?v=depths1"><script src="forge-fx.js?v=arms1"></script><script src="gear.js?v=lab1"></script><script src="stones.js?v=rift7"></script><link rel="stylesheet" href="stones.css?v=rift7"><script src="ranks.js?v=lab1"></script><script src="crisis.js?v=depths1"></script><link rel="stylesheet" href="crisis.css?v=score1"><script src="schedule.js?v=growth1"></script><link rel="stylesheet" href="memory.css?v=1"><script src="rapport.js?v=1"></script><script src="memory.js?v=rapport1"></script><script src="rest.js?v=drama1"></script><script src="companions.js?v=layers1"></script><script src="board.js?v=depths1"></script><link rel="stylesheet" href="party.css"><script src="appearance.js?v=game2"></script><script src="party.js?v=game2"></script><script src="growth.js?v=dock1"></script><link rel="stylesheet" href="growth.css"><link rel="stylesheet" href="summon.css?v=lab1"><script src="summon.js?v=dock1"></script><script src="originals.js?v=layers1"></script><script src="pool.js?v=hd1"></script><script src="summon-fx.js?v=lab1"></script><script src="developer.js?v=drama1"></script><link rel="stylesheet" href="developer.css"><link rel="stylesheet" href="gallery.css?v=layers1">
+<link rel="stylesheet" href="gear.css?v=depths1"><script src="forge-fx.js?v=arms1"></script><script src="gear.js?v=contracts1"></script><script src="stones.js?v=rift7"></script><link rel="stylesheet" href="stones.css?v=rift7"><script src="ranks.js?v=contracts1"></script><script src="crisis.js?v=depths1"></script><link rel="stylesheet" href="crisis.css?v=score1"><script src="schedule.js?v=contracts1"></script><link rel="stylesheet" href="memory.css?v=1"><script src="rapport.js?v=1"></script><script src="memory.js?v=rapport1"></script><script src="rest.js?v=drama1"></script><script src="companions.js?v=layers1"></script><link rel="stylesheet" href="contracts.css?v=contracts1"><script src="expedition.js?v=contracts1"></script><script src="raids.js?v=contracts1"></script><script src="boss-forge.js?v=contracts1"></script><script src="board.js?v=contracts1"></script><link rel="stylesheet" href="party.css"><script src="appearance.js?v=game2"></script><script src="party.js?v=game2"></script><script src="growth.js?v=dock1"></script><link rel="stylesheet" href="growth.css"><link rel="stylesheet" href="summon.css?v=lab1"><script src="summon.js?v=dock1"></script><script src="originals.js?v=layers1"></script><script src="pool.js?v=hd1"></script><script src="summon-fx.js?v=lab1"></script><script src="developer.js?v=contracts1"></script><link rel="stylesheet" href="developer.css"><link rel="stylesheet" href="gallery.css?v=layers1">
 <script>
 const arms=[['장검','받아치기',17,24,2,'피해 15 감소'],['단검','그림자 스텝',13,15,2,'완전 회피'],['대검','파쇄격',21,58,3,'강타'],null,null,
  ['장궁','틈새 관통',16,32,2,'적이 숨 고르기 중이면 피해 +22'],
@@ -92,18 +92,18 @@ let xp=JSON.parse(storyStorage.hunterXP||'[0,0,0]'),w=0,h,e,m,p,t,k,stage,busy,h
 while(xp.length<slots.length)xp.push(0)
 const level=()=>Math.floor(Math.sqrt(xp[w]/4)),max=()=>gate()[stage].hp
 function start(n=0){go.onclick=play;
-openBattle();modal.close();stage=n;h=100;e=max();m=initialEnergy();p=career.exam?1:2;t=1;k=0;busy=false
-document.querySelector('main header i').textContent='◆ 0'+(stage+1)
+openBattle();modal.close();stage=n;h=100;e=max();m=initialEnergy();p=career.raid?4:career.exam?1:2;t=1;k=0;busy=false
+document.querySelector('main header i').textContent=career.raid?'RAID':career.line?'DEF':'◆ 0'+(stage+1)
 initSupport()
 spawn()
-historyLines=['<strong>'+(career.defending?'긴급 방어전':'게이트 진입')+'</strong>　'+enemy()+' 출현',penaltyDetails[penalty()]];render()}
-function enemy(){const {id,el}=gate()[stage];return elements[el]+' '+beasts[id][0]}
+historyLines=['<strong>'+(career.raid?'보스 토벌':career.line?'게이트 방어':career.defending?'긴급 방어전':'게이트 진입')+'</strong>　'+enemy()+' 출현',penaltyDetails[penalty()]];render()}
+function enemy(){if(career.raid)return career.raid.name;const {id,el}=gate()[stage];return elements[el]+' '+beasts[id][0]}
 const battle=document.querySelector('main')
 function openBattle(){flow.hidden=true;home.hidden=true;battle.hidden=false}
 function titleScreen(){flow.hidden=true;
  modal.close();battle.hidden=true;home.hidden=false
  const save=JSON.parse(storyStorage.riftBattle||'null')
- slot.textContent=save?titleOfGate()+'　·　'+(career.exam||career.defending?'':(save.stage+1)+' / 3　·　')+save.t+'턴':
+ slot.textContent=save?titleOfGate()+'　·　'+(career.exam||career.defending||career.raid||career.line?'':(save.stage+1)+' / 3　·　')+save.t+'턴':
    storyStorage.riftStory ? ({world:'세계관 설정',sheet:'헌터 등록',intro:'프롤로그',hub:state.name+'　·　'+places[state.place]})[state.page] : ''
  enterLabel.textContent=save||storyStorage.riftStory?'이어하기':'게임 시작'
  const title=storyIndex().items.find(it=>it.id===storyId)?.title
@@ -116,7 +116,7 @@ function enterGame(){
  if(!save)return page(state.page)
  ;({h,e,m,p,t,k,stage,w,historyLines}=save)
  busy=false;go.onclick=play
- document.querySelector('main header i').textContent='◆ 0'+(stage+1)
+ document.querySelector('main header i').textContent=career.raid?'RAID':career.line?'DEF':'◆ 0'+(stage+1)
  initSupport(save.support)
  spawn()
  render()
@@ -148,6 +148,8 @@ if(plan)net=plan.damage
 else if(k<2&&e<=(k?skillDamage():d)+b)net=0
 document.getElementById('intent').innerHTML='<b>⚠　'+move+'</b><span>예상 피해　'+hit+(hit===net?'':' → '+net)+'</span>'
 condition.textContent=(hazard()?'경보 · 적 공격 +'+hazard()*2+'　':'')+(enraged()?'광폭화 · ':stage===2&&t<5&&report().chance?'5턴 광폭화 주의 · ':'')+penalties[penalty()]
+if(career.raid)condition.textContent='레이드 · PHASE '+(career.raid.phase+1)+' / '+(career.raid.phases.length+1)+(monsterMove(gate()[stage].id,t)===1?' · 지금 방어 시 반격!':' · 강공격 방어 시 반격')
+if(career.line)condition.textContent='방어선 '+career.line.hp+' / 100 · 방어 '+t+' / 15턴'+(career.line.guarded?' · 연속 방어 주의':'')
 turn.textContent='TURN '+String(t).padStart(2,'0')
 logs.innerHTML=historyLines.map(line=>'<div>'+line+'</div>').join('');logs.scrollTop=logs.scrollHeight
 weapon.innerHTML=(gear.tiers[w]>=0?grades[gear.tiers[w]]+'급 '+name:item(w).replace('훈련 ',''))+'<small>숙련 Lv.'+(level()+1)+'</small> ⇄'
@@ -158,6 +160,7 @@ go.disabled=weapon.disabled=document.querySelector('main header button').disable
 hint.textContent=['공격 시 장착한 무기의 숙련도가 오릅니다.',fx+' · 기력 '+c+' 소모','받는 피해를 줄이고 기력을 회복합니다.','적이 공격하기 전에 체력을 회복합니다.'][k];go.textContent=busy?'전투 중…':'턴 실행　 ›'}
 function show(html){modal.classList.toggle('result',html.startsWith('<h2>'));modal.innerHTML=html+'<button onclick="modal.close()">닫기</button>';modal.showModal()}
 function menu(){
+ if(career.raid||career.line)return show('<h3>'+esc(titleOfGate())+'</h3>'+(career.raid?'강공격에 방어하면 반격합니다. 철수해도 오늘 도전 횟수는 소모돼요.':'15턴 방어 · 적 처치 시 손실 없음, 기술 −6, 방어 −4, 연속 방어 −12, 그 외 −10')+partyTalkButton(false)+'<button onclick="withdraw()">철수</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')
  if(career.defending)return show('<h3>긴급 방어전</h3>이번 전투에서 우두머리를 처치하세요. 일반 의뢰는 유지돼요.'+partyTalkButton(false)+'<button onclick="endDefense(&quot;fled&quot;)">방어전 철수</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')
  if(career.exam)return show('<h3>승급 시험</h3>모의 보스를 쓰러뜨리세요. 5턴부터 광폭화합니다.<button onclick="finishExam(false)">시험 포기</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')
  show('<h3>균열의 밤</h3>세 전투를 차례로 돌파하세요. 무기 교체는 자유이며 숙련도는 이 브라우저에 저장됩니다. 방어와 회복약 사용 시에도 적은 행동합니다.<button onclick="aiSettings()">AI 설정</button><button onclick="scanGate()">게이트 정보</button><button onclick="chat(&quot;전투 중&quot;)">전투 중 대화</button>'+partyTalkButton(false)+'<button onclick="withdraw()">임무에서 철수</button><button onclick="titleScreen()">타이틀로 돌아가기</button>')}
@@ -187,10 +190,13 @@ if(e){if(intent()[1])await strike(false,hit)
 resolveMonsterMove(monsterMove(gate()[stage].id,t),hit)
 h=Math.max(0,h-hit);historyLines.push('<span style="color:#ff97af">'+move+'</span>　받은 피해 '+hit)}
 storyStorage.hunterXP=JSON.stringify(xp)
+if(career.line)return lineTurn()
+if(career.raid)raidTurn(monsterMove(gate()[stage].id,t))
 if(h&&e){t++;if(stage===2&&t===5&&report().chance)historyLines.push(enraged()?'보스 광폭화 · 공격력 +'+surgePower():'광폭화 없이 균열이 안정되었습니다.');busy=false;k=0;render();return}
 storyStorage.removeItem("riftBattle")
 if(career.exam)return finishExam(h>0)
 const allyReward=h?allyVictory():''
+if(career.raid)return endRaid(h?'won':'lost',allyReward)
 if(career.defending)return endDefense(h?'won':'lost',allyReward)
 lastFight={day:career.day,time:timeLabel(),allyId:partner()?.id,location:titleOfGate(),enemy:enemy(),enemyHP:e,hp:h,turn:t,result:h?stage===2?"게이트 공략 완료":"전투 승리":"전투 패배"}
 if(!h)career.injured=true
@@ -208,6 +214,8 @@ go.textContent=more?'다음 전투':'자유 행동으로'
 go.onclick=()=>more?start(stage+1):page(state.page)
 show(`<h2>${h?stage===2?'게이트 공략 완료':'전투 승리':'전투 패배'}</h2>${t}턴 · ${arms[w][0]} 숙련 Lv.${level()+1}${reward}${allyReward}${sharedResult}<button onclick="go.click()">${go.textContent}</button><button onclick="chat('전투 후')">전투 후 대화</button>${partyTalkButton(true)}`)}
 function withdraw(){
+ if(career.raid)return endRaid('fled')
+ if(career.line)return endLine(false)
  if(career.exam)return finishExam(false)
  storyStorage.removeItem('riftBattle')
  page(state.page)
@@ -218,6 +226,7 @@ document.querySelector('main header button').innerHTML=glyph('menu')
 import {planSupport,supportStats} from './tactics.mjs?v=lab1'
 window.supportStats=supportStats
 window.planSupport=planSupport
+migrateRaids()
 titleScreen()
 await loadPortraits()
 home.querySelectorAll("button").forEach(button=>button.disabled=false)

@@ -1,12 +1,12 @@
 let requesting=false
-const titleOfGate=()=>career.defending?district()+' 방어전':state.activeTitle||'폐쇄된 옥상'
+const titleOfGate=()=>career.raid?career.raid.name:career.defending?district()+' 방어전':state.activeTitle||'폐쇄된 옥상'
 function buildList(data){
  if(!Array.isArray(data)||data.length!==5)throw Error()
  const valid=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b
  const triple=(a,max=3)=>Array.isArray(a)&&a.length===3&&new Set(a).size===3&&a.every(x=>valid(x,0,max))
  const text=v=>typeof v==='string'&&v.trim().length>0&&v.length<=30
  if(new Set(data.map(x=>x.name)).size!==5)throw Error()
- const bosses=[]
+ const bosses=[],kinds=[0,1,2,3]
  const top=ranksForBoard()[4]
  const proposed=data[4]?.monsters?.[2]
  const featuredBoss=Number.isInteger(proposed)&&unlock[proposed]===top?proposed:rankBoss(top)
@@ -33,7 +33,7 @@ function buildList(data){
  }
  bosses.push(monsters[2])
  const chance=Math.min(85,25+rank*10)
- return {name,location,report:{rank,risk,potential,penalty,secret,chance,surge:Math.random()*100<chance},
+ return {name,location,report:{rank,risk,potential,penalty,secret,kind:slot?kinds.splice(Math.floor(roll()*kinds.length),1)[0]:0,chance,surge:Math.random()*100<chance},
  gate:monsters.map((id,i)=>({id,el:elements[i],hp:145+rank*42+rank*rank*7+i*(55+rank*5)+beasts[id][1]+5*Math.floor(roll()*3),power:risk-1+Math.floor(rank/2)+Math.floor(roll()*3)}))}
  })
 }
@@ -84,7 +84,7 @@ async function requestMissions(){
 }
 function listMissions(){
  if(state.job||requesting)return
- show('<h3>임무 목록　<small>'+esc(state.source)+'</small></h3>'+state.board.map(({name,location,report:r,gate:g},i)=>`<button class="listing" onclick="selectMission(${i})">${sprite(g[2].id)}<span><strong>${grades[r.rank]}급</strong>　${esc(name)}<small>${esc(location)} · 위험 ${ratedRisk(r)}/5 · ${penalties[r.penalty]}</small></span>〉</button>`).join(''))
+ show('<h3>임무 목록　<small>'+esc(state.source)+'</small></h3>'+state.board.map(({name,location,report:r,gate:g},i)=>`<button class="listing" onclick="selectMission(${i})">${sprite(g[2].id)}<span><strong>${grades[r.rank]}급</strong>　${contracts[r.kind??0][0]} · ${esc(name)}<small>${esc(location)} · 위험 ${ratedRisk(r)}/5 · ${penalties[r.penalty]}</small></span>〉</button>`).join(''))
  modal.scrollTop=0
 }
 function selectMission(i){

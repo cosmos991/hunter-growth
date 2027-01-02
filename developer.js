@@ -15,6 +15,7 @@ function startDeveloper(){
   delete state.gate;delete state.report;delete state.activeTitle
   career.exam=false
  }
+ delete career.raid;delete career.line;delete state.field
  career.defending=false
  const scene=new URLSearchParams(location.search).get('scene')
  if(scene==='cafe'||scene==='association'){
@@ -47,6 +48,9 @@ function devPanel(message=''){
  <small>확정·지정 뽑기는 천장 횟수를 유지해요. 미보유 동료는 ★5 돌파 시 바로 영입돼요.</small>
  <button onclick="poolMenu()">＋ 내 모집 후보 관리</button>
  ${others.length?`<div class="row"><select id="devOther" aria-label="기타 보유 동료">${others.map(i=>`<option value="${i}">${esc(career.contacts[i].name)}</option>`).join('')}</select><button onclick="testMax(Number(document.getElementById('devOther').value))">보유 동료 ★5</button></div>`:''}
+ <h4>레이드 테스트</h4>
+ <button onclick="testGrant('raid')">현재 등급 도전권 · 보스 재료 지급</button>
+ <button onclick="raidHall()">레이드 열기</button>
  <h4>재화와 재료</h4>
  <div class="row"><button onclick="testGrant('cash')">100만 원</button><button onclick="testGrant('stone')">마석 세트</button><button onclick="testGrant('stock')">제작 재료</button></div>
  <small>속성별 원석 1,000개와 가루 5,000개 · 전 등급 재료 각 500개</small>
@@ -79,7 +83,11 @@ function testMax(other){
 function testGrant(type){
  if(!devMode)return
  let message
- if(type==='cash'){
+ if(type==='raid'){
+  const stock=raidStock(hunterRank())
+  stock.tickets+=3;stock.parts=stock.parts.map(n=>n+50)
+  message='도전권 +3 · 전용 재료와 증표 +50'
+ }else if(type==='cash'){
   career.cash+=1000000
   message='잔액 '+won(career.cash)
  }else if(type==='stone'){

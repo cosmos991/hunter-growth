@@ -1,0 +1,18 @@
+#flow .raidShortcut,.raidCover,.raidTabs,.bossActions{display:flex;align-items:center;gap:8px}
+#flow .raidShortcut{justify-content:space-between;text-align:left;background:linear-gradient(110deg,#282139,#151a30);border:1px solid #886143;color:#ffda9d;padding:12px 16px;margin:10px 0;width:100%}
+.raidShortcut span+span{text-align:right;font-size:12px}
+.raidHall,.fieldPanel,.contractSummary{line-height:1.65;overflow-wrap:anywhere}
+.raidHall small,.fieldPanel small,.raidShortcut small,.contractSummary small{display:block;font-size:12px;color:#a8bed5;font-weight:400}
+.raidHall article,.raidCover,.contractSummary,#flow .fieldPanel{background:linear-gradient(145deg,#1c2f47,#101727);border:1px solid #314760;border-radius:15px;padding:14px;margin:12px 0}
+.raidCover{justify-content:space-around;background:radial-gradient(circle at 25% 60%,#543750,#1d1830 64%)}
+.raidCover .beast{width:38%;height:auto;max-height:120px}
+.raidCover h3{margin:0;color:#ffe1ac}
+.raidHall .raidTabs{gap:4px}
+.raidHall .raidTabs button,.raidHall .bossActions button{flex:1;min-width:0;padding:9px 0;text-align:center;justify-content:center}
+.raidHall button.on,.raidHall [role=status]{background:#163847;color:#82ffe9;border-color:#4bdacd}
+.raidHall .short{color:#ff98a6}
+.raidHall article span{display:inline-block;margin-right:5px}
+.raidHall progress,.fieldPanel progress{width:100%;height:6px;accent-color:#58efd9}
+.raidHall summary{cursor:pointer;padding:14px 0;color:#ffdfab}
+#flow .fieldPanel{margin:5vh auto;max-width:430px}
+#flow .fieldPanel button{display:block;width:100%;text-align:left;padding:12px;margin:9px 0}

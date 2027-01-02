@@ -8,9 +8,12 @@ function persist(){storyStorage.riftStory=JSON.stringify(state)}
 function page(key){
  modal.close();home.hidden=battle.hidden=true;flow.hidden=false
  state.page=key;persist()
+ if(key==='hub'&&state.field){
+  flow.dataset.page='field';flow.innerHTML=fieldScreen();window.scrollTo(0,0);return
+ }
  const s=state, city=esc(s.city),name=esc(s.name)
  const banner=(title,img='lobby.png',pos='center')=>`<figure style="background-image:linear-gradient(transparent 40%,#071024ed),url(${img});background-position:${pos}"><h2>${title}</h2></figure>`
- const top=`<header><i>◆　${{world:'01 / 03',sheet:'02 / 03',intro:'03 / 03',hub:grades[hunterRank()]+'급　'+name}[key]}</i><button onclick="titleScreen()" aria-label="타이틀">⌂</button></header>`
+ const top=`<header><i>◆　${{world:'01 / 03',sheet:'02 / 03',intro:'03 / 03',hub:grades[hunterRank()]+'급　'+name+(career.title?' · '+esc(career.title):'')}[key]}</i><button onclick="titleScreen()" aria-label="타이틀">⌂</button></header>`
  const next=(text)=>`<button class="primary">${text}　›</button>`
  const views={
  world:()=>banner('세계관 설정','title.png','50% 34%')+`<form>
@@ -34,8 +37,9 @@ function page(key){
  ${scheduleBar()}
  ${crisisCard()}${rankCard()}
  ${s.job?`<article><i>진행 중　 /　${grade()}급</i><div class="row"><h2>${esc(titleOfGate())}</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
- ${gateSummary()}
- <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · 4시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}
+ ${contractSummary()}${gateSummary()}
+ <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · '+contract()[1]+'시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}
+ ${raidShortcut()}
  <div class="row"><strong>자유 행동</strong><button id="pauseButton" onclick="restMenu()">☾　휴식</button></div>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
  <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>

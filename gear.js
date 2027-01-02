@@ -263,6 +263,7 @@ function generateGate(){
  })
 }
 function gate(){
+ if(career.raid)return [null,null,career.raid.boss]
  if(career.defending)return [null,null,crisis().boss]
  if(!state.gate){
   state.gate=generateGate()
@@ -291,6 +292,7 @@ function makeReport(legacy=false){
   penalty:legacy?0:1+Math.floor(roll()*3),secret:Math.floor(roll()*4)}
 }
 function report(){
+ if(career.raid)return career.raid.report
  if(career.defending)return crisis().report
  gate()
  if(!state.report){state.report=makeReport(true);persist()}
@@ -301,20 +303,27 @@ const penalty=()=>report().penalty
 const healValue=()=>(penalty()===1?30:45)+qualityPower(3+gear.armor)+stoneStats()[2]
 const guardGain=()=>penalty()===2?1:2
 const initialEnergy=()=>Math.max(0,stats(w).energy-Number(penalty()===3))
-const enraged=()=>stage===2&&t>=5&&report().surge
+const enraged=()=>!career.line&&stage===2&&t>=5&&report().surge
 const surgePower=()=>3*(report().potential-report().risk)
 function riskBars(){
  const r=report(),risk=ratedRisk(r),potential=Math.min(5,r.potential+hazard())
  return '<div class="risks">'+[risk,potential].map((v,j)=>`<div>${j?'잠재 위험도':'위험도'} <b>${v}/5</b><div>${[1,2,3,4,5].map(n=>'<span class="'+(n<=v?'filled':'')+'"></span>').join('')}</div></div>`).join('')+'</div>'
 }
 function gateSummary(){
+ if(commission()!==0)return riskBars()
  return riskBars()+preview()+'<div class="modifiers"><span>디버프 · '+penalties[penalty()]+'</span><span>숨겨진 보상 · ?</span></div>'
 }
 function scanGate(){
+ if(commission()!==0&&!career.defending&&!career.raid&&!career.exam){
+  show(`<h3>${esc(titleOfGate())} · ${grade()}급</h3>${contractSummary()}${riskBars()}
+  ${commission()===2?preview()+'<p>방어선 100 · 적 처치 시 손실 없음. 기술 −6, 방어 −4, 그 외 −10. 연속 방어 시 추가 손실.</p>':'<p>5개 구역 · 도구 2회 · 안정도가 0이 되기 전에 목표를 달성하고 귀환하세요.</p>'}
+  ${state.job?'<button onclick="returnContract()">수주 취소 · 목록으로 반환</button>':'<button class="on" onclick="acceptMission()">임무 수주</button><button onclick="listMissions()">목록으로</button>'}`)
+  modal.scrollTop=0;return
+ }
  const r=report()
  const info=gate().map(({id,el,hp},i)=>`<div class="target">${sprite(id)}<div>${i===2?'보스':(i+1)+'구역'}　${stone(el)} ${beasts[id][0]}<small>${beasts[id].slice(3).concat(moveEffects.slice(3).filter((_,j)=>beasts[id][2].includes(j+3))).join(' / ')}</small></div><small>HP ${hp}</small></div>`).join('')
  show(`<section class="report"><h3>${esc(titleOfGate())}　·　${grade()}급</h3>
- ${riskBars()}
+ ${contractSummary()}${riskBars()}
  ${hazard()?'<small>도시 경보 · 위험도 +'+hazard()+' (최대 5) · 적 공격력 +'+2*hazard()+'</small>':''}
  <p>보스전 5턴부터 ${r.chance?'광폭화 확률 '+r.chance+'% · 발동 시 공격력 +'+surgePower():'광폭화 없음'}</p>
  <strong>몬스터 구성</strong>${info}
@@ -333,6 +342,7 @@ function spawn(){
 }
 const moveEffects=['','','숨 고르기','기력 흡수','생명 흡수','집중 포격','기술 반격']
 function monsterMove(id,turn){
+ if(career.raid)return raidMove(turn)
  const pattern=beasts[id][2]
  return pattern[(turn-1)%pattern.length]
 }
@@ -355,7 +365,9 @@ function intent(choice=typeof k==="number"?k:0){
  if(action===5&&choice<2)return ['집중 포격 차단',0]
  const heavy=action===1||action===5||(action===6&&choice===1)
  const base=heavy?34+stage*5:action===3||action===4?22+stage*4:14+stage*3
- return [moveEffects[action]||species[3+action],base+power+hazard()*2+(el===0?2:0)+(enraged()?surgePower():0)]
+ const raw=base+power+hazard()*2+(el===0?2:0)+(enraged()?surgePower():0)
+ if(career.raid)return [action===1?career.raid.heavy:moveEffects[action]||species[3+action],Math.round(raw*career.raid.atk)]
+ return [moveEffects[action]||species[3+action],raw]
 }
 function loot(){
  const {el}=gate()[stage],qty=stage===2?2:1
@@ -368,7 +380,7 @@ function loot(){
   extra+='<br>동료 모집권 +1장'
   extra+='<br>의뢰 보수 +'+won(pay)
   const r=report()
-  extra+=crisisClear()
+  extra+=ordinaryResult(report().rank)+crisisClear()
   gear.dust+=3+r.rank
   extra+='<br>추가 마석 가루 ×'+(3+r.rank)
   if(p===2){
@@ -383,8 +395,9 @@ const item=i=>gear.tiers[i]>=0?craftedName(i,gear.tiers[i]):(i>=5?slots[i]+' · 
 function stats(i=state.arm,armor=gear.armor,relic=gear.relic,socket=gear.socket){
  const [power,shield,,,energy]=stoneStats(socket)
  const [,,,atk=0,def=0,mp=0]=recipes[relic]||[]
- const bonus=power+2*gear.up[i]+gearBonus(i)+atk+2*Math.floor(Math.sqrt(xp[i]/4))
- return {bonus,attack:arms[i][2]+bonus,defense:shield+def+armor*3+gear.up[3+armor]+gearBonus(3+armor),energy:Math.min(4,2-armor+mp+energy)}
+ const [bossAtk,bossDef]=gear.bossSlots?bossStats():[0,0]
+ const bonus=bossAtk+power+2*gear.up[i]+gearBonus(i)+atk+2*Math.floor(Math.sqrt(xp[i]/4))
+ return {bonus,attack:arms[i][2]+bonus,defense:bossDef+shield+def+armor*3+gear.up[3+armor]+gearBonus(3+armor),energy:Math.min(4,2-armor+mp+energy)}
 }
 function incoming(hit,action,weapon){
  const base=Math.max(0,hit-stats(weapon).defense)
@@ -414,6 +427,7 @@ function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
  <figure><h2>장비 관리</h2></figure>
  ${summary()}
  <div class="loadout">${item(state.arm)}　/　${item(3+gear.armor)}　/　${recipes[gear.relic]?.[0]||'장신구 없음'}${gear.socket<0?'':'<br>'+stone(gear.socket)+' '+grades[gear.cutStones[gear.socket].rank]+'급 마석'}</div>
+ <button class="bossLink" onclick="bossForge()">◆　보스 장비 제작 · 증표 교환　›</button>
  <button class="lookButton" onclick="appearance()">✧　AI 외형 변경　›</button>
  <div class="tabs">${['무기','방어구','마석 조합','제작'].map((a,i)=>`<button class="${tab===i?'on':''}" onclick="smith(${i})">${a}</button>`).join('')}</div>
  ${tab===2?stoneBench():''}

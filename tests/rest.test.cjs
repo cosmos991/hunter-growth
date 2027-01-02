@@ -2,7 +2,7 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const vm=require('node:vm')
 const fs=require('node:fs')
-const src=['gear','ranks','crisis','board','schedule','rest'].map(file=>fs.readFileSync(__dirname+'/../'+file+'.js','utf8')).join('\n')
+const src=['gear','ranks','crisis','board','schedule','rest','expedition'].map(file=>fs.readFileSync(__dirname+'/../'+file+'.js','utf8')).join('\n')
 function run(script){
  vm.runInNewContext(src+script,{state:{clears:0,job:true},assert,show(){},persist(){},page(){},modal:{},storyStorage:{},xp:[0,0,0]})
 }

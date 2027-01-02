@@ -15,6 +15,20 @@ if(!state.career){
 }
 const career=state.career
 career.tickets??=10
+const requiredRaids=[1,3,5,8,12,20]
+const ticketSteps=[3,4,5,5,6,6,7]
+function raidStock(rank){
+ const stocks=career.raidStock??={}
+ return stocks[rank]??={progress:0,tickets:0,wins:0,parts:[0,0,0,0,0,0],items:[-1,-1,-1,-1]}
+}
+function migrateRaids(){
+ if(career.raidWins!=null)return
+ const rank=hunterRank(),stock=raidStock(rank),prior=career.qualified||0
+ stock.tickets=Math.floor(prior/ticketSteps[rank])
+ stock.progress=prior%ticketSteps[rank]
+ career.raidWins=0
+ career.legacyExam=rank<6&&criteria().slice(0,3).every(([,v,n])=>v>=n)
+}
 function hunterRank(){return career.rank}
 function merit(rank){return 100+rank*25}
 function ranksForBoard(){
@@ -29,21 +43,24 @@ function rankBoss(rank){
 function criteria(){
  const r=hunterRank()
  if(r===6)return []
- return [['누적 공적',state.merit,thresholds[r+1]],[grades[r]+'급 이상 공략 · 승급 후',career.qualified,requiredClears[r]],['최고 무기 숙련도',1+Math.floor(Math.sqrt(Math.max(...xp)/4)),requiredMastery[r]]]
+ return [['누적 공적',state.merit,thresholds[r+1]],[grades[r]+'급 이상 공략 · 승급 후',career.qualified,requiredClears[r]],['최고 무기 숙련도',1+Math.floor(Math.sqrt(Math.max(...xp)/4)),requiredMastery[r]],[grades[r]+'급 레이드 토벌'+(career.legacyExam?' · 기존 자격 인정':''),career.raidWins||0,career.legacyExam?0:requiredRaids[r]]]
 }
 function eligible(){return hunterRank()<6&&criteria().every(([,v,n])=>v>=n)}
 function registerKill(){
  const id=gate()[stage].id
  state.kills[id]=(state.kills[id]||0)+1
  if(stage!==2)return ''
- const value=merit(report().rank)
+ return creditContract(report().rank)
+}
+function creditContract(rank){
+ const value=merit(rank)
  state.merit+=value
- if(report().rank>=hunterRank())career.qualified++
+ if(rank>=hunterRank())career.qualified++
  return '<br>협회 공적 +'+value+(eligible()?'<br>승급 시험 응시 가능':'')
 }
 function rankCard(){
  const rank=hunterRank(),next=thresholds[rank+1]
- const progress=next?criteria().reduce((sum,[,v,n],i)=>sum+Math.min(1,i===0?(v-thresholds[rank])/(n-thresholds[rank]):i===2?(v-1)/(n-1):v/n),0)/3:1
+ const progress=next?criteria().reduce((sum,[,v,n],i)=>sum+Math.min(1,i===0?(v-thresholds[rank])/(n-thresholds[rank]):i===2?(v-1)/(n-1):n?v/n:1),0)/4:1
  return `<button class="license" onclick="hunterFile()"><b>${grades[rank]}</b><span>헌터 등급　<small>${next?eligible()?'시험 응시 가능':grades[rank+1]+'급 준비 '+Math.floor(progress*100)+'%':'최고 등급'}</small><progress value="${progress}" max="1"></progress></span><small>도감 ${Object.keys(state.kills).length}/${beasts.length}　〉</small></button>`
 }
 function hunterFile(){
@@ -54,9 +71,10 @@ function hunterFile(){
  ${rank===6?'최고 등급입니다. 무기 숙련도는 계속 성장합니다.':`
  <strong>${grades[rank+1]}급 승급 조건</strong>
  ${criteria().map(([a,v,n])=>`<p class="row">${a}<span style="color:${v>=n?'#67faca':'#ecdbac'}">${v} / ${n}</span></p>`).join('')}
- <p>세 조건을 채우면 협회에서 모의 보스전에 도전할 수 있어요. 승급 후에도 공적과 숙련도는 유지돼요.</p>
+ <p>네 조건을 채우면 협회에서 모의 보스전에 도전할 수 있어요. 승급 후에도 공적과 숙련도는 유지돼요.</p>
  <button class="on" onclick="examInfo()" ${eligible()?'':'disabled'}>${grades[rank+1]}급 승급 시험</button>`}
  <p>다음 임무 목록 · ${grades[ranksForBoard()[0]]}~${grades[ranksForBoard()[4]]}급</p>
+ <button onclick="accomplishments()">실적 · 칭호 ${esc(career.title||"")}</button>
  <button onclick="bestiary()">몬스터 도감　${Object.keys(state.kills).length} / ${beasts.length}</button>`)
  modal.scrollTop=0
 }
