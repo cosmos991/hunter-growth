@@ -1,0 +1,61 @@
+#flow .skillEntry{width:100%;display:flex;justify-content:space-between;background:linear-gradient(100deg,#122342 25%,#123351aa 60%,#0b182a80),url(awakening.webp) 50% 53%/cover;border:1px solid #466587;color:#e3f6ff;text-shadow:0 1px 4px #000}
+.skillEntry span{color:#ffdf9c}
+#skillTree{color:#eef7ff;display:grid;gap:10px;background:radial-gradient(ellipse at 50% 43%,#102d4d 0%,transparent 60%)}
+#skillTree header{margin:0;display:flex;align-items:center;justify-content:space-between}
+#skillTree header button{font-size:12px;border:0;background:none;padding:6px;color:#adc1da}
+#skillTree header button:first-child{font-size:27px;text-align:left;width:52px}
+#skillTree .pathArt{background:linear-gradient(90deg,#03132cf5,#03173580 43%,transparent 76%),url(awakening.webp) 52% 49%/cover;border-radius:16px;padding:16px 17px;border:1px solid #305677;box-shadow:0 8px 24px #01091f60}
+#skillTree .pathArt small{font:600 10px monospace;letter-spacing:2px;color:#8fffea}
+#skillTree .pathArt h2{font-size:24px;margin:5px 0}
+.pathArt span{color:#c5d9f4;font-size:12px}
+#skillTree .pathArt button{display:block;background:#061828bc;border:1px solid #846c47;color:#efcc90;margin:10px 0 0;padding:6px 10px;font-size:12px;min-height:0}
+.pathTabs,.keyRow,.slotRow{display:flex;gap:4px}
+#skillTree :is(.pathTabs,.keyRow,.slotRow) button{background:#101e32;color:#b4c4de;flex:1;padding:10px 0;min-width:0;text-align:center;justify-content:center;font-size:12px;border:1px solid #253955;border-radius:9px}
+#skillTree :is(.pathTabs,.keyRow) button[aria-pressed=true]{color:#7bffea;background:#123943;border-color:#49cfc7}
+#skillTree .pathTabs button{font-size:clamp(10px,2.9vw,13px);min-height:36px;white-space:nowrap}
+.constellation{position:relative;height:clamp(326px,42svh,392px);background:radial-gradient(circle at center,transparent 32%,#09142760 66%),radial-gradient(#86c4ff4a .6px,transparent .9px) 3px 2px/24px 24px}
+.constellation .paths{position:absolute;width:100%;height:100%;inset:0}
+#skillTree .pathNode{position:absolute;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;display:grid;justify-items:center;justify-content:center;gap:7px;padding:0;width:31%;color:#91a7c7}
+#skillTree .pathNode span{position:relative;width:46px;height:46px;display:grid;place-items:center;background:linear-gradient(140deg,#1e3552,#0c1527);border:1px solid #57708e;box-shadow:0 0 0 3px #0e192c,0 0 0 4px #365475;border-radius:50%}
+#skillTree .pathNode em{font:700 12px monospace;position:absolute;bottom:-4px;right:-5px;background:#0b1a30;border:1px solid currentColor;border-radius:9px;padding:1px 4px}
+#skillTree .pathNode.known span{color:#6eeedf;border-color:#38aeb3;background:radial-gradient(circle at 40% 20%,#15727f,#08182e)}
+#skillTree .pathNode.slotted span{box-shadow:0 0 0 3px #0d1c2d,0 0 0 4px #6ec9cc,0 0 25px #00f7ff78}
+#skillTree .pathNode.finalArt span{background:linear-gradient(135deg,#80482e,#1b1c31);color:#ffda8d;border-color:#f9bd7b;box-shadow:0 0 20px #f7bf5970,0 0 0 4px #554332}
+#skillTree .pathNode b{padding:1px 6px;border-radius:6px;background:#0a182bec;font-size:12px;color:#cde1fc;white-space:nowrap}
+#skillTree .pathNode.known b{color:#8dfff4}
+.pathNode svg,.artInfo svg{width:26px;height:26px;filter:drop-shadow(0 0 5px currentColor)}
+.artInfo svg{vertical-align:middle;margin-right:8px}
+.pathLabel{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+#skillTree .keyRow button,#skillTree .slotRow button{display:grid;place-items:center;gap:5px}
+#skillTree :is(.keyRow,.slotRow) svg{width:21px;height:21px;color:#8eedea}
+#skillTree .slotRow small{font-size:10px}
+#skillTree .respec{font-size:12px;color:#b5c6dc;background:none;border:0}
+#breakBar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:4px 9px 7px;min-height:26px;background:linear-gradient(#18263d,#111e33);color:#d3e6ff;font-size:11px;border:none;overflow:hidden;border-radius:6px}
+#breakBar:after{content:"";position:absolute;left:0;bottom:0;height:3px;background:#fbcd84;width:var(--progress);transition:width .25s}
+#targets{display:flex;gap:3px;position:absolute;right:4px;bottom:3px;z-index:8}
+#targets button{display:flex;align-items:center;gap:3px;padding:2px 6px;font-size:11px;color:#fff;background:#10162ada;border:1px solid #7988ab}
+#targets .aim{border-color:#ffdf78;color:#ffdf78}
+#targets .beast{width:26px;height:26px}
+main:has(#breakBar){gap:clamp(5px,1svh,10px)}
+#grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#grid button{display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;text-align:center;padding:6px 0;gap:3px;font-size:clamp(10px,2.8vw,12px);min-height:61px;line-height:1.25}
+#grid button svg{width:19px;height:19px;margin:0;flex:none}
+#grid button small{display:block;font-size:10px;text-align:center;line-height:1.2;margin:2px 0 0}
+#grid button.finisher:not(:disabled){color:#ffdd98;border-color:#b18456}
+#mana{font-size:12px}
+#bars{gap:5%}#bars>div{font-size:11px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#bars span{font-size:11px}
+#intent{font-size:12px;padding:8px 9px}
+#turn{flex:none}
+#hint{font-size:11px}
+#condition{font-size:11px}
+.ultimateBurst{position:absolute;inset:0;background:radial-gradient(circle at 76% 50%,#080d21aa,#060918e0);overflow:hidden;z-index:15;pointer-events:none}
+.ultimateBurst strong{position:absolute;left:8%;top:34%;color:white;font-size:25px;font-style:italic;text-shadow:0 0 15px var(--ult);animation:titleStrike .8s both}
+.ultimateBurst i{position:absolute;top:calc(20% + 8% * var(--n));left:14%;width:114%;height:3px;background:#fff;box-shadow:0 0 4px var(--ult),0 0 15px 5px var(--ult);rotate:var(--angle);animation:bladeArc .38s calc(40ms * var(--n) + .15s) both}
+@keyframes bladeArc{from{transform:translateX(-100%);opacity:0}45%{opacity:1}to{transform:translateX(100%);opacity:0}}
+@keyframes titleStrike{0%{translate:-50%;opacity:0}35%,72%{opacity:1}100%{translate:20%;opacity:0}}
+@media(max-height:740px){main.duo #grid button,main #grid button{padding:4px 0;min-height:42px}main #grid button svg{display:none}main:has(#breakBar){gap:5px}main #bars progress{margin-top:3px}main #intent{padding:6px}main #go{padding:10px}main footer{padding-top:4px}}
+@media(max-height:660px){main.duo #arena{max-height:119px}main #orders{padding:3px}main #logs{min-height:26px}main #breakBar{padding:2px 5px 4px;min-height:20px}}
+
+#modal .artInfo .on{color:#93f9eb;background:#103942;border-color:#41c5bf}
+@media(max-width:360px){#mana{font-size:10px}#weapon{gap:4px;padding:6px;font-size:11px}#weapon small{font-size:10px}}

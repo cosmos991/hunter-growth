@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-const src=['gear','ranks','crisis','board','schedule','expedition','raids','boss-forge','combat','arsenal','warehouse'].map(k=>fs.readFileSync(__dirname+'/../'+k+'.js','utf8')).join('\n')
+const src=['gear','ranks','crisis','board','schedule','expedition','raids','boss-forge','combat','arsenal','warehouse','skills','encounters'].map(k=>fs.readFileSync(__dirname+'/../'+k+'.js','utf8')).join('\n')
 function run(script){
  vm.runInNewContext(src+`
  let w=0,k=0,h=100,e=100,stage=0,t=1,m=2,historyLines=[]
@@ -7,7 +7,7 @@ function run(script){
  state.gate=[{id:0,el:1,hp:100,power:0,elite:-1}]
  state.report={rank:0,penalty:0}
  warehouse=processView=pieceInfo=()=>{}
- `+script,{state:{arm:0,clears:0},xp:Array(9).fill(0),arms:Array.from({length:9},()=>['','',17]),assert,show(){},persist(){},calm:{matches:true}})
+ `+script,{state:{arm:0,clears:0},xp:Array(9).fill(0),arms:Array.from({length:9},()=>['','',17]),structuredClone,devMode:false,assert,show(){},persist(){},calm:{matches:true}})
 }
 test('all grade weights match 10,000 tickets and every slot can roll distinct mythic mods',()=>run(`
  for(let r=0;r<7;r++){
@@ -21,7 +21,7 @@ test('all grade weights match 10,000 tickets and every slot can roll distinct my
    const x=mint(s,r,s?9:0,5)
    assert.equal(x.q,100)
    assert.equal(new Set(x.mods.map(([key])=>key)).size,5)
-   assert(x.power>=0&&x.power<12)
+   assert(x.power>=0&&x.power<myths.length)
    for(const [key,n] of x.mods)assert(n<=affixBook[key][2]&&n>=affixBook[key][1])
   }
  }
@@ -93,7 +93,7 @@ test('split only once, revival once, DoT expires, enemy selection stays stable',
  h=0;afterExchange(a,0);assert.equal(h,30)
  h=0;afterExchange(a,0);assert.equal(h,0)
  delete state.gate[0].elite
- Math.random=()=>0;prepareEnemy(0);prepareEnemy(0);assert.equal(max(),130)
+ Math.random=()=>0;prepareEnemy(0);prepareEnemy(0);assert.equal(max(),168)
 `))
 test('drop boundaries and bonus cache are independent',()=>run(`
  Math.random=()=>.1

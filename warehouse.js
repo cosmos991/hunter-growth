@@ -58,12 +58,17 @@ function useBasic(i){
  persist();warehouse(0)
 }
 function presetMenu(){
- show('<h3>장비 프리셋</h3><small>등록된 장비는 분해할 수 없어요. 저장하면 해당 번호를 덮어씁니다.</small>'+[0,1,2].map(i=>`<h4>${i+1} · ${bag.presets[i]?slots[bag.presets[i].arm]:'비어 있음'}</h4><div class="workRow">${['저장','적용','삭제'].map((v,j)=>`<button onclick="presetAction(${i},${j})" ${j&&!bag.presets[i]?'disabled':''}>${v}</button>`).join('')}</div>`).join(''))
+ show('<h3>장비 · 스킬 프리셋</h3><small>등록된 장비는 분해할 수 없어요. 저장하면 해당 번호를 덮어씁니다.</small>'+[0,1,2].map(i=>`<h4>${i+1} · ${bag.presets[i]?slots[bag.presets[i].arm]:'비어 있음'}</h4><div class="workRow">${['저장','적용','삭제'].map((v,j)=>`<button onclick="presetAction(${i},${j})" ${j&&!bag.presets[i]?'disabled':''}>${v}</button>`).join('')}</div>`).join(''))
 }
 function presetAction(i,j){
- if(!j)bag.presets[i]={arm:state.arm,armor:gear.armor,arms:{...bag.arms},wear:{...bag.wear},relic:gear.relic,socket:gear.socket}
+ if(!j)bag.presets[i]={skills:structuredClone(state.paths||{}),arm:state.arm,armor:gear.armor,arms:{...bag.arms},wear:{...bag.wear},relic:gear.relic,socket:gear.socket}
  else if(j===1){
   const p=bag.presets[i]
+  for(const [id,saved] of Object.entries(p.skills||{})){
+   const path=pathFor(+id)
+   path.bar=saved.bar.slice();path.branch={...saved.branch}
+   if(path.key>=0&&saved.key>=0)path.key=saved.key
+  }
   bag.arms={...p.arms};bag.wear={...p.wear};state.arm=p.arm
   Object.assign(gear,{armor:p.armor,relic:p.relic,socket:p.socket})
  }else bag.presets[i]=null
@@ -95,6 +100,7 @@ function describe(x){
  <small>${grades[x.r]}급 · ${rarityNames[x.tier]} · 품질 ${x.q}% · #${x.id}</small>
  <h3>${itemLabel(x)}</h3><b>${bySlot[x.slot]} +${baseValue(x)}</b>
  ${x.mods.map(([key,n],j)=>'<div class="row">'+affixBook[key][0]+(x.enchant===j?' ✦':'')+'<strong>+'+modValue(key,n)+'</strong></div>').join('')}
+ ${x.art!=null?'<strong>'+arts[x.kind][x.art]+' Lv. +2</strong>':''}
  ${x.power>=0?'<p>◆ '+myths[x.power].join(' · ')+'</p>':''}
  ${x.set>=0?'<p>2세트 · '+setText[x.set][0]+'<br>4세트 · '+setText[x.set][1]+'</p>':''}
  ${x.hole?x.gem==null?'◇ 빈 소켓':stone(x.gem)+' · '+facetNames[x.gem]+' +'+innate(x.gem,x.r):''}</section>`

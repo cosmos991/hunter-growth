@@ -288,9 +288,10 @@ function spawn(){
 }
 const moveEffects=['','','숨 고르기','기력 흡수','생명 흡수','집중 포격','기술 반격']
 function monsterMove(id,turn){
+ const decide=x=>typeof decideAction==="function"?decideAction(x):x
  if(career.raid)return raidMove(turn)
  const pattern=beasts[id][2]
- return pattern[(turn-1)%pattern.length]
+ return decide(pattern[(turn-1)%pattern.length])
 }
 function resolveMonsterMove(action,hit){
  if(hit<=0)return
@@ -305,10 +306,12 @@ function resolveMonsterMove(action,hit){
   if(amount)historyLines.push('생명 흡수 · 적 체력 +'+amount)
  }
 }
-function intent(choice=typeof k==="number"?k:0){
+function rawIntent(choice=typeof k==="number"?k:0){
  const {id,power,el}=gate()[stage],species=beasts[id]
  if(gear.pack&&encounter.freeze===1)return ["빙결",0]
  const action=monsterMove(id,t)
+ if(action===7)return ["영웅의 분쇄",48+power]
+ if(action===8)return ["증원 소환",0]
  if(action===2)return ['숨 고르기',0]
  if(action===5&&choice<2)return ['집중 포격 차단',0]
  const heavy=action===1||action===5||(action===6&&choice===1)
@@ -317,6 +320,16 @@ function intent(choice=typeof k==="number"?k:0){
  const raw=gear.pack?enemyPower(rawBase):rawBase
  if(career.raid)return [action===1?career.raid.heavy:moveEffects[action]||species[3+action],Math.round(raw*career.raid.atk)]
  return [moveEffects[action]||species[3+action],raw]
+}
+function baseIntent(choice){
+ const [name,hit]=rawIntent(choice)
+ if(hit&&typeof enemyCrit==='function'&&enemyCrit())return ['치명 · '+name,Math.round(hit*1.3)]
+ return [name,hit]
+}
+function intent(choice){
+ const [name,hit]=baseIntent(choice)
+ const extra=typeof swarmDamage==='function'?swarmDamage():0
+ return [name+(extra?' + 협공':''),hit+extra]
 }
 function loot(){
  const {el}=gate()[stage],qty=stage===2?2:1
@@ -357,7 +370,11 @@ function stats(i=state.arm,armor=gear.armor,relic=gear.relic,socket=gear.socket)
 }
 function incoming(hit,action,weapon){
  const base=Math.max(0,hit-stats(weapon).defense)
- if(gear.pack)return reduceHit(action===1&&weapon===1?0:action===1&&weapon===0?Math.max(0,base-15):action===1&&weapon===7?Math.ceil(base*.5):base,action,kit(weapon))
+ if(gear.pack){
+  const counter=action===1&&activeArt(action)?.j===2
+  const net=counter&&weapon===1?0:counter&&weapon===0?Math.max(0,base-15):counter&&weapon===7?Math.ceil(base*.5):base
+  return reduceHit(net,action,kit(weapon))
+ }
  if(action===2)return Math.ceil(base*.15)
  if(action===1&&weapon===7)return Math.ceil(base*.5)
  if(action===1&&weapon<2)return weapon===1?0:Math.max(0,base-15)

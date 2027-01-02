@@ -95,7 +95,7 @@ function endRaid(outcome,allyReward=''){
   career.raids=(career.raids||0)+1
   if(a.rank===hunterRank())career.raidWins=(career.raidWins||0)+1
   const title=raidTitles.find(([n])=>n===career.raids)
-  result='<strong>'+a.name+' 전리품</strong><p>'+drops.map((n,i)=>n?raidParts[i]+' ×'+n:'').filter(Boolean).join(' · ')+'</p>'+grades[a.ticket]+'급 도전권 −1 · 보유 '+paid.tickets+'장'+(title?'<br>칭호 획득 · '+title[1]:'')
+  result=(s.wins===1?'<strong>최초 토벌 · 공용 SP +1</strong><br>':'')+'<strong>'+a.name+' 전리품</strong><p>'+drops.map((n,i)=>n?raidParts[i]+' ×'+n:'').filter(Boolean).join(' · ')+'</p>'+grades[a.ticket]+'급 도전권 −1 · 보유 '+paid.tickets+'장'+(title?'<br>칭호 획득 · '+title[1]:'')
  }
  state.arm=w
  if(win&&gear.pack)result+=rollDrop(a.rank)+rollDrop(a.rank)
@@ -120,10 +120,10 @@ function lineTurn(){
  if(!h||!line.hp||t>=15)return endLine(!!h&&line.hp>0)
  if(!e){
   line.wave++
-  stage=(stage+1)%3;if(gear.pack)encounter={revived:encounter.revived};e=max();spawn()
+  stage=(stage+1)%3;if(gear.pack)encounter={revived:encounter.revived,cd:encounter.cd,adds:[],stagger:0,target:-1};e=max();spawn()
   historyLines.push(enemy()+' 증원')
  }
- t++;busy=false;k=0;turnPlan=null;persist();render()
+ t++;busy=false;k=0;if(gear.pack)encounter.slot=0;turnPlan=null;persist();render()
 }
 function endLine(win){
  if(!career.line)return

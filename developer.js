@@ -48,6 +48,7 @@ function devPanel(message=''){
  <small>확정·지정 뽑기는 천장 횟수를 유지해요. 미보유 동료는 ★5 돌파 시 바로 영입돼요.</small>
  <button onclick="poolMenu()">＋ 내 모집 후보 관리</button>
  ${others.length?`<div class="row"><select id="devOther" aria-label="기타 보유 동료">${others.map(i=>`<option value="${i}">${esc(career.contacts[i].name)}</option>`).join('')}</select><button onclick="testMax(Number(document.getElementById('devOther').value))">보유 동료 ★5</button></div>`:''}
+ <button onclick="career.devSP=80;skillWindow()">스킬 트리 · 테스트 SP 80</button>
  <h4>장비 테스트</h4><button onclick="testGrant('loadout')">전설 7부위 · 신화 무기 · 가공 재료 지급</button>
  <h4>레이드 테스트</h4>
  <button onclick="testGrant('raid')">현재 등급 도전권 · 보스 재료 지급</button>

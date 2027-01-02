@@ -7,7 +7,7 @@ const myths=[
  ['끝없는 마력','기술 사용 시 25% 확률로 기력 반환'],['복수의 칼날','방어로 피해를 받으면 원래 위력 60% 반사'],
  ['서리 군주','빙결 중인 적에게 확정 치명타'],['맹독 군주','독 최대 5중첩'],
  ['처형자','체력 20% 이하 적에게 피해 +50%'],['지휘관','동료 기술 발동 시 기력 +1'],
- ['영혼 수확','처치 시 체력 15% 회복'],['운명의 주사위','턴 종료 시 공격·치명·기력 중 하나 강화']
+ ['영혼 수확','처치 시 체력 15% 회복'],['운명의 주사위','턴 종료 시 공격·치명·기력 중 하나 강화'],['무한 참격','연속 참격 1타마다 20%로 추가 참격, 최대 3회']
 ]
 const setText=[
  ['치명타 +8%','치명타 시 출혈'],['방어 +3','반사 능력 획득'],['독 피해 +30%','중독된 적 공격 −15%'],
@@ -41,7 +41,8 @@ function rollOption(x){
  return [key,min+Math.floor((max-min+1)*Math.random()**1.6)]
 }
 function mint(slot,r,kind,tier=drawTier(r),set=-1){
- const x={id:bag.next++,slot,r,kind,tier,set,q:1+Math.floor(Math.random()*100),up:0,mods:[],power:tier>=4?Math.floor(Math.random()*myths.length):-1}
+ const x={id:bag.next++,slot,r,kind,tier,set,q:1+Math.floor(Math.random()*100),up:0,mods:[],power:tier>=4?Math.floor(Math.random()*(kind===0?myths.length:12)):-1}
+ if(!slot&&tier>=4)x.art=x.power===12?3:randomPick([2,3,4])
  const n=tier?[0,2,3,4,4,5][tier]:Number(proc(50))
  for(let j=0;j<n;j++)x.mods.push(rollOption(x))
  return x
@@ -116,7 +117,7 @@ function kit(i=state.arm,relic=gear.relic,socket=gear.socket){
  a.crit=Math.min(85,5+a.crit);a.critDmg+=150;a.dodge=Math.min(40,a.dodge)
  a.block=Math.min(60,a.block);a.leech=Math.min(15,a.leech)
  const attack=Math.round((power+gems[0]+atk+2*Math.floor(Math.sqrt(xp[i]/4)))*(1+a.atk/100))
- return {...a,attack,bonus:attack-arms[i][2],defense:defense+def+gems[1],energy:Math.min(4,2-gear.armor+mp+gems[4]+a.start),
+ return {...a,attack,bonus:attack-arms[i][2],defense:defense+def+gems[1],energy:Math.min(10,2-gear.armor+mp+gems[4]+a.start),
   hp:Math.round(life*(1+a.life/100)),skillGem:gems[3],healGem:gems[2],sets,has:id=>powers.has(id)}
 }
 function protectedItem(x){

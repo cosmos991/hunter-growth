@@ -43,7 +43,8 @@ function page(key){
  <div class="row"><strong>자유 행동</strong><button id="pauseButton" onclick="restMenu()">☾　휴식</button></div>
  <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
  <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
- <nav class="hubMenu" aria-label="헌터 메뉴">
+ <button class="skillEntry" onclick="skillWindow()">성장 각성　·　스킬 트리 <span>${artSP(state.arm).shared+artSP(state.arm).mine} SP　›</span></button>
+ <nav class="hubMenu"  aria-label="헌터 메뉴">
  <button onclick="smith()">장비 공방</button>
  <button onclick="profile()">캐릭터 시트</button>
  <button id="teamButton" onclick="social()">동료 관리</button>
