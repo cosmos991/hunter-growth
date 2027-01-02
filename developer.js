@@ -16,6 +16,12 @@ function startDeveloper(){
   career.exam=false
  }
  career.defending=false
+ if(new URLSearchParams(location.search).get('scene')==='cafe'){
+  if(!cardOwner(0))drawCard(0)
+  career.partner=cardOwner(0).id
+  state.place=3;career.minute=1122
+  return page('hub')
+ }
  page('hub')
  devPanel()
 }

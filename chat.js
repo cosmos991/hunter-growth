@@ -24,7 +24,7 @@ function chatLine(text,mine=false,speaker="협회 안내"){
  return '<div class="utterance'+(mine?' mine':'')+'">'+(mine?'':'<b>'+esc(speaker)+'</b>')+'<p>'+parts.join('<br>')+'</p></div>'
 }
 
-function chat(context,ally){
+function chat(context,ally,inline){
  if(ally&&!ally.id){ally.id=crypto.randomUUID();persist()}
  const key=ally?'ally:'+ally.id:context
  const speaker=ally?.name||'협회 안내'
@@ -42,7 +42,38 @@ function chat(context,ally){
  if(ally&&active)status.support=forecast()?.action?.name||'대기'
  const battleReply=active?'이번 턴엔 '+status.support+' 준비할게. '+status.enemy+' 체력은 '+status.enemyHP+' 남았어.':after?(h?'좋아, '+status.enemy+' 상대하느라 고생했어.':'일단 물러나자. 부상부터 치료해야겠어.'):''
  const greeting=ally&&field?battleReply:ally?(context==='데이트'?'오늘은 어디부터 가 볼까?':'왔어? 오늘은 무슨 일이야?'):active?'교신 연결됐습니다. 현재 체력과 적의 상태를 확인해 드릴게요.':after?(h?'무사하셔서 다행이에요. 전투 기록을 확인할까요?':'부상이 확인됐어요. 호텔에서 쉬거나 집에서 푹 주무세요.'):'안녕하세요, '+(state.name||'헌터')+' 님. 무엇을 확인할까요?'
- const scene=field?'skyline':['lobby','title','rooftop'][state.place]
+ async function send(q){
+  if(!q||room.pending)return
+  let answer=/체력|상태|전투/.test(q)?field?intro+' · 헌터 '+status.hp+' HP · '+status.enemy+' '+status.enemyHP+' HP':'피로 '+career.fatigue+' / 100 · '+(career.injured?'부상':'정상'):
+   /위치|어디/.test(q)?state.city+' · '+status.location:
+   /무기|숙련/.test(q)?status.weapon+' · 사용 '+xp[weapon]+'회':
+   /임무|게이트|의뢰/.test(q)?field?status.location+' · '+intro:status.mission?status.mission+' 의뢰 진행 중입니다. 게이트 앞에서 입장하세요.':'협회에서 임무 리스트를 받아 수주하세요.':
+   '자동 안내에서는 임무, 위치, 무기, 상태를 확인할 수 있어요. 자유 대화는 AI를 켜 주세요.'
+  if(ally)answer=field&&/전황|전투|체력|작전/.test(q)?battleReply:/기억|약속/.test(q)?recall(ally):/소개/.test(q)?ally.bio||'우린 같이 쉬었던 사이잖아.':/사이/.test(q)?'우린 '+relation(ally)+'야. 같이 공략한 게이트가 '+journal(ally).clears+'개나 돼.':/안녕/.test(q)?'반가워, '+state.name+'! 오늘 컨디션은 어때?':'자유 대화를 하려면 AI를 켜 주세요.'
+  if(ally&&!field){
+   if(q==='조금 더 있다 가자')answer='좋아. 해가 다 지고 나면 강 건너 불빛도 예쁠 거야.'
+   if(q==='사진 한 장 찍을까?')answer='그럼 같이 찍자. 조금만 더 이쪽으로 와 봐.'
+   if(q==='오늘은 어때?')answer=career.injured?'네 부상이 걱정돼. 오늘은 푹 쉬자.':'좋아. 이렇게 너랑 잠깐 숨 돌릴 시간도 있고.'
+  }
+  let success=true
+  if(room.ai){
+   if(ally)status.ally=memoryContext(ally,q)
+   room.pending=q;room.draw?.();room.hubDraw?.()
+   const history=log.slice(-4).map(pair=>pair.map(line=>line.slice(0,ally?135:230)))
+   try{answer=(await askAI('chat',{partner:!!ally,input:JSON.stringify({q,status,history})})).text}
+   catch(err){success=false;answer=(aiErrors.missing===err.message?err.message:'AI 연결 실패')+' · '+answer}
+   finally{room.pending=null}
+  }
+  if(success&&ally){
+   rememberTalk(ally,context,status.location)
+   refreshRelations()
+  }
+  if(!field)room.arrival=places.indexOf(status.location)
+  log.push([q,answer]);if(log.length>50)log.shift()
+  persist();room.draw?.();room.hubDraw?.()
+ }
+ if(inline)return inline({room,log,speaker,reply,send,greeting})
+ const scene=field?'skyline':['lobby','title','rooftop','cafe'][state.place]
  const panel=document.createElement('dialog')
  panel.id='comms'
  panel.setAttribute('aria-label',context+' 대화')
@@ -120,28 +151,8 @@ function chat(context,ally){
   event.preventDefault()
   const q=input.value.trim()
   if(!q||room.pending)return
-  let answer=/체력|상태|전투/.test(q)?field?intro+' · 헌터 '+status.hp+' HP · '+status.enemy+' '+status.enemyHP+' HP':'피로 '+career.fatigue+' / 100 · '+(career.injured?'부상':'정상'):
-   /위치|어디/.test(q)?state.city+' · '+status.location:
-   /무기|숙련/.test(q)?status.weapon+' · 사용 '+xp[weapon]+'회':
-   /임무|게이트|의뢰/.test(q)?field?status.location+' · '+intro:status.mission?status.mission+' 의뢰 진행 중입니다. 게이트 앞에서 입장하세요.':'협회에서 임무 리스트를 받아 수주하세요.':
-   '자동 안내에서는 임무, 위치, 무기, 상태를 확인할 수 있어요. 자유 대화는 AI를 켜 주세요.'
-  if(ally)answer=field&&/전황|전투|체력|작전/.test(q)?battleReply:/기억|약속/.test(q)?recall(ally):/소개/.test(q)?ally.bio||'우린 같이 쉬었던 사이잖아.':/사이/.test(q)?'우린 '+relation(ally)+'야. 같이 공략한 게이트가 '+journal(ally).clears+'개나 돼.':/안녕/.test(q)?'반가워, '+state.name+'! 오늘 컨디션은 어때?':'자유 대화를 하려면 AI를 켜 주세요.'
   input.value='';resize()
-  let success=true
-  if(toggle.checked){
-   if(ally)status.ally=memoryContext(ally,q)
-   room.pending=q;draw()
-   const history=log.slice(-4).map(pair=>pair.map(line=>line.slice(0,ally?135:230)))
-   try{answer=(await askAI('chat',{partner:!!ally,input:JSON.stringify({q,status,history})})).text}
-   catch(err){success=false;answer=(aiErrors.missing===err.message?err.message:'AI 연결 실패')+' · '+answer}
-   finally{room.pending=null}
-  }
-  if(success&&ally){
-   rememberTalk(ally,context,status.location)
-   refreshRelations()
-  }
-  log.push([q,answer]);if(log.length>50)log.shift()
-  persist();room.draw?.()
+  await send(q)
  }
  panel.showModal()
  window.visualViewport?.addEventListener('resize',viewport)

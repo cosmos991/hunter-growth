@@ -15,3 +15,23 @@ test('user input cannot impersonate a speaker or inject markup',()=>{
  assert.match(mine,/협회 안내\|웃음\|<em>손을 든다<\/em>&lt;img/)
  assert.ok(!chatLine('협회 안내|<img>|<script>').includes('<img'))
 })
+
+test('hub and date share ally history, but location and memory reflect each interaction',async()=>{
+ const state={name:'민',world:'서울',place:3,arm:0,chats:{}},events=[]
+ const ally={id:'a',name:'백하린'}
+ const chat=vm.runInNewContext(source('chat.js')+'\nchat',{
+  state,career:{fatigue:0},places:['협회','게이트','전망대','카페'],arms:[['검']],
+  esc:String,allyStatus:()=>'',growth:()=>({news:[]}),persist(){},refreshRelations(){},
+  rememberTalk:(c,context,place)=>events.push([c.id,context,place])
+ })
+ const hub=chat('동행',ally,api=>api)
+ await hub.send('사진 한 장 찍을까?')
+ assert.match(hub.log[0][1],/같이 찍자/)
+ state.place=2
+ const date=chat('데이트',ally,api=>api)
+ assert.equal(date.log,hub.log)
+ await date.send('안녕')
+ assert.equal(hub.log.length,2)
+ assert.deepEqual(events,[['a','동행','카페'],['a','데이트','전망대']])
+ assert.equal(chat('단말',null,api=>api).log.length,0)
+})

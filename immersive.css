@@ -1,0 +1,59 @@
+#flow:has(>#immersive){padding:0;min-height:0;display:block}
+#flow #immersive{position:fixed;inset:0 0 auto;margin:auto;width:min(100%,520px);height:100dvh;overflow:hidden;background:center/cover;color:white;isolation:isolate;animation:none;--cream:#ffe1b2}
+#immersive:before{content:'';position:absolute;inset:0;background:linear-gradient(#100d21a8,transparent 24%,transparent 60%,#131221a1)}
+#flow #immersive button{min-height:0;min-width:0;padding:0;margin:0;border:none;border-radius:0;background:transparent;color:inherit;font:inherit;display:flex;justify-content:center;align-items:center;gap:6px}
+#immersive .glyph{color:inherit}
+#immersive .hubActor{position:absolute;top:14%;left:0;width:100%;height:90%;background:no-repeat center top/contain;pointer-events:auto}
+#immersive .cutout .liveFrame{object-position:center top;object-fit:contain}
+#immersive .cutout:has(.liveFrame){background-image:none!important}
+#immersive .hubActor .cardPortrait{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;width:auto;aspect-ratio:1/2}
+#immersive .softPortrait{mask-image:radial-gradient(ellipse 69% 54% at 50% 52%,black 54%,transparent 96%)}
+#immersive .softPortrait .cardPortrait{mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+#immersive .softPortrait .userPortrait{width:100%;mask-image:linear-gradient(transparent,black 12%)}
+#immersive .hubActor .founder{background-image:url(founders.png);background-size:200% auto}
+#immersive .sunKnight .cardPortrait{clip-path:url(#knightMask)}
+#immersive .hubActor .defaultPortrait{width:100%;height:75%}
+#flow #immersive .hubHead{display:flex;position:absolute;inset:0 0 auto;margin:0;padding:max(16px,env(safe-area-inset-top)) 16px 0;gap:8px;background:none;align-items:center;justify-content:flex-end;height:auto;border:none;box-shadow:none;backdrop-filter:none}
+#immersive .hubHead>div:first-child{margin-right:auto;text-shadow:0 1px 5px #21112d}
+#flow #immersive .hubClock{font:600 11px system-ui;color:var(--cream);letter-spacing:.6px;min-height:24px;white-space:nowrap}
+#flow #immersive .hubPlace{font-size:19px;font-weight:bold}
+#flow #immersive .orb,#flow #immersive .liveSwitch{position:relative;border-radius:32px;width:40px;height:40px;border:1px solid #ffeacc55;background:#1c12296e;backdrop-filter:blur(14px)}
+#flow #immersive .liveSwitch{width:64px;height:32px;font:bold 10px system-ui;color:var(--cream)}
+#flow #immersive .liveSwitch[aria-pressed=true]{color:#91f5dc}
+#immersive .orb.news:after{content:'';position:absolute;top:1px;right:1px;background:#ffa475;width:7px;height:7px;border-radius:50%}
+.hubTalk{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#160f22db 31%,#121020fa 79%);padding:clamp(56px,12dvh,118px) 18px max(20px,env(safe-area-inset-bottom));pointer-events:none}
+.hubTalk>*{pointer-events:auto}
+.hubSpeaker,.hubReplies,.hubRow,.hubLinks{display:flex;align-items:center;gap:9px}
+#flow #immersive #speaker{font-size:18px;font-weight:bold;color:var(--cream);margin-right:auto}
+#flow #immersive #history,#flow #immersive #talkMode{font-size:12px;color:#f4dac5;min-height:34px;white-space:nowrap}
+#immersive #history svg{width:15px}
+#immersive .hubLine{min-height:72px;max-height:22dvh;overflow:auto;margin:6px 0 12px;overscroll-behavior:contain}
+#immersive .hubLine b{display:none}
+#flow #immersive .hubLine p{color:#fff;font-size:16px;line-height:1.75;margin:0;text-shadow:0 1px 4px #110923}
+#flow #immersive .hubReplies button,#flow #immersive .jobShortcut{border-radius:25px;font-size:13px;background:#b9916d26;color:var(--cream);padding:9px 13px;border:1px solid #ffda9f59}
+#flow #immersive .jobShortcut{margin-bottom:10px;background:#211929b8}
+#flow #hubSend{display:flex;align-items:center;gap:4px;border:1px solid #fff4dd50;background:#ffffff12;border-radius:30px;padding:6px 7px 6px 16px;margin-top:14px}
+#flow #hubSend input{margin:0;padding:0;min-width:0;background:none;border:none;font-size:16px}
+#hubSend input::placeholder{color:#d2c8d4}
+#flow #immersive #hubSend button{width:38px;height:38px;flex:none;border-radius:50%;color:#352336;background:#ffdbac}
+.hubShade{position:absolute;inset:0;background:#0b081420}
+#actions{position:absolute;inset:auto 0 0;padding:14px 18px max(15px,env(safe-area-inset-bottom));background:linear-gradient(140deg,#322735f5,#151323fa 76%);border-top:1px solid #ffdca968;border-radius:26px 26px 0 0;backdrop-filter:blur(18px);max-height:85%;overflow:auto;overscroll-behavior:contain}
+@media(prefers-reduced-motion:no-preference){#actions{animation:sheetUp .22s ease-out}@keyframes sheetUp{from{transform:translateY(42%);opacity:.3}}}
+#actions:before{content:'';display:block;width:34px;height:3px;background:#fff5;border-radius:10px;margin:0 auto 5px}
+#immersive .hubRow{justify-content:space-between;font-size:17px;color:var(--cream)}
+#flow #immersive .closeActions{font-size:23px;width:34px;height:34px}
+.hubGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 2px;margin:12px 0}
+#flow #immersive .hubGrid button{font-size:12px;flex-direction:column;position:relative}
+.hubGrid span{display:grid;place-items:center;width:48px;height:48px;border:1px solid #ffdcb42b;border-radius:16px;background:#ffffff0b;color:#ffdcab}
+#summonButton span{background:#ffbc761c;border-color:#ffcf7869}
+#immersive .hubLinks{justify-content:space-around;font-size:12px;color:#dbd4e1;min-height:40px}
+#flow #immersive .hubLinks button{min-height:38px}
+#flow #immersive .incident{width:100%;color:var(--cream);font-size:13px;border-block:1px solid #ffffff24;padding:13px 4px;justify-content:space-between}
+@media(max-width:355px){#flow #immersive .hubHead{gap:5px;padding-inline:10px}#flow #immersive .hubClock{font-size:10px}#flow #immersive .hubReplies button{padding-inline:9px}.hubTalk{padding-inline:13px}}
+@media(max-height:640px){#immersive .hubActor{top:16%;height:84%}#immersive .hubLine{min-height:36px;max-height:15dvh;margin:3px 0 7px}#flow #immersive .hubLine p{font-size:14px}.hubTalk{padding-top:46px;padding-bottom:10px}#flow #hubSend{margin-top:8px}}
+#immersive.keyboard .hubReplies,#immersive.keyboard .jobShortcut{display:none}
+
+#immersive .hubRow strong{color:var(--cream)}
+#immersive .hubLine .utterance{animation:none}
+#immersive.keyboard .hubLine{max-height:18dvh}
+#immersive.keyboard .hubTalk{padding-top:20px}

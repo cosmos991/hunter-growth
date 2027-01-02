@@ -40,7 +40,7 @@ button svg{width:21px}small{font-size:11px}
 [hidden]{display:none!important}
 dialog{line-height:1.7}
 </style>
-<link rel="stylesheet" href="title.css?v=orbit1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=dock1"></script><section hidden id="flow"></section><script src="stories.js?v=hd1"></script><script src="flow.js?v=dock1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=lab1"></script><section id=home>
+<link rel="stylesheet" href="title.css?v=orbit1"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="polish.css"><script src="polish.js?v=dock1"></script><section hidden id="flow"></section><script src="stories.js?v=hd1"></script><script src="flow.js?v=immersive1"></script><link rel="stylesheet" href="ai.css?v=models2"><script src="ai-ui.js?v=lab1"></script><section id=home>
 <button disabled class="aiLaunch" onclick="aiSettings()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 2q0 9 9 9-9 0-9 10 0-10-9-10 9 0 9-9ZM19 1v6m-3-3h6m-3 11v7m-3-3h6"/></svg>AI 설정</button>
 <button disabled id="devStart" onclick="toggleDeveloper()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>개발자 모드</button>
 <button disabled id="storyList" onclick="stories()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h12a3 3 0 0 1 3 3v13H6a2 2 0 0 1-2-2Zm0 14q0-2 2-2h13M9 4v8l3-2 3 2V4"/></svg>내 이야기</button>
@@ -223,7 +223,7 @@ await loadPortraits()
 home.querySelectorAll("button").forEach(button=>button.disabled=false)
 if(devMode)startDeveloper()
 else if(sessionStorage.enterStory===storyId){delete sessionStorage.enterStory;enterGame()}
-</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=game2"></script><link rel="stylesheet" href="portrait-live.css?v=1">
+</script><link rel="stylesheet" href="chat.css"><script src="chat.js?v=immersive1"></script><link rel="stylesheet" href="portrait-live.css?v=1">
 <script src="harin/track.js?v=game2"></script><script src="harin/lids.js?v=game2"></script><script src="harin/chest.js?v=1"></script>
 <script src="harin/rig.js?v=game2"></script><script src="harin/renderer.js?v=layers2"></script>
-<script src="portrait-live.js?v=layers2"></script></html>
+<script src="portrait-live.js?v=immersive1"></script><link rel="stylesheet" href="immersive.css"><script src="immersive.js"></script></html>
