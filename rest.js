@@ -80,6 +80,6 @@ function takeBreak(i,topic=0){
   line='<strong>'+esc(contact.name)+'</strong><br>'+reply+'<br>친밀도 +3 · 누적 '+contact.bond
  }
  page('hub')
- show(`${restArt(o.scene)}<h3>${o.name} 완료</h3><p>${line}</p><strong>${timeLabel()}　피로 ${before} → ${career.fatigue}${healed?' · 부상 회복':''}</strong>${o.price?'<p>잔액 '+won(career.cash)+'</p>':''}`)
+ show(`${restArt(o.scene)}<h3>${o.name} 완료</h3><p>${line}</p>${contact?`<button class="on" onclick="chat('휴식',career.contacts[${career.contacts.indexOf(contact)}])">이야기 이어가기</button>`:''}<strong>${timeLabel()}　피로 ${before} → ${career.fatigue}${healed?' · 부상 회복':''}</strong>${o.price?'<p>잔액 '+won(career.cash)+'</p>':''}`)
  modal.scrollTop=0
 }

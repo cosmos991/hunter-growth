@@ -20,7 +20,7 @@ test('hub and date share ally history, but location and memory reflect each inte
  const state={name:'민',world:'서울',place:3,arm:0,chats:{}},events=[]
  const ally={id:'a',name:'백하린'}
  const chat=vm.runInNewContext(source('chat.js')+'\nchat',{
-  state,career:{fatigue:0},places:['협회','게이트','전망대','카페'],arms:[['검']],
+  state,storyStorage:{},hubScenes:[[],[],[],["cafe","안녕"]],career:{fatigue:0},places:['협회','게이트','전망대','카페'],arms:[['검']],
   esc:String,allyStatus:()=>'',growth:()=>({news:[]}),persist(){},refreshRelations(){},
   rememberTalk:(c,context,place)=>events.push([c.id,context,place])
  })
@@ -34,4 +34,15 @@ test('hub and date share ally history, but location and memory reflect each inte
  assert.equal(hub.log.length,2)
  assert.deepEqual(events,[['a','동행','카페'],['a','데이트','전망대']])
  assert.equal(chat('단말',null,api=>api).log.length,0)
+})
+
+test('scene playback separates dialogue, narration and player lines and starts at the latest reply',()=>{
+ const src=source('immersive.js')
+ const {sceneFrames,latestFrame}=vm.runInNewContext(source('chat.js')+src.slice(src.indexOf('function sceneFrames'),src.indexOf('function setupDrama'))+';({sceneFrames,latestFrame})')
+ const frames=sceneFrames([['A','이전 대화'],['나: 다음은?', '*고개를 든다.*\n하린|미소|기다렸어.\n하린: 여기야.']], '하린','헌터')
+ assert.equal(frames[2].text,'나: 다음은?')
+ assert.equal(frames[3].narration,true)
+ assert.equal(frames[4].emotion,'미소')
+ assert.equal(frames[5].text,'여기야.')
+ assert.equal(latestFrame(frames),3)
 })

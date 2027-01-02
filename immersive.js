@@ -4,13 +4,6 @@ const hubScenes=[
  ['rooftop','여기선 도시가 한눈에 보여. 저 멀리 빛나는 게 보이지?'],
  ['cafe','저기, 강에 노을 비치는 거 보여?\n임무 얘기는 딱 한 잔만큼만 미루자, 우리.']
 ]
-function hubMission(){
- if(state.job)show(`<h3>${grade()}급 · ${esc(titleOfGate())}</h3>${gateSummary()}
- <button id="scan" onclick="scanGate()">게이트 탐색</button>
- <button class="on" onclick="mission()">${state.place===1?'게이트 입장 · 4시간':'게이트 앞으로 이동'}</button>`)
- else show(state.place?'<h3>협회 의뢰 게시판</h3><button onclick="moveTo(0)">협회로 이동 · 30분</button>':board())
- modal.scrollTop=0
-}
 function hubActor(c){
  if(!c)return ''
  const art=companionArt(c),layers=portraitLayers(art)
@@ -20,110 +13,200 @@ function hubActor(c){
  }
  return `<div class="hubActor ${!art&&c.card===0?'sunKnight':'softPortrait'}">${teamPortrait(c)}</div>`
 }
-function immersiveHub(){
- const c=partner(),[image,line]=hubScenes[state.place]
- const buttons=[
-  ['sword',state.job?'진행 임무':'임무 수주','hubMission()'],['pin','장소 이동','travel()'],['home','휴식','restMenu()','pauseButton'],['chat','단말',"chat('단말')"],
-  ['gear','장비 공방','smith()'],['card','캐릭터 시트','profile()'],['meet','동료 관리','social()','teamButton'],['gacha','가챠','recruitDesk()','summonButton']
- ]
- flow.dataset.page='hub'
- flow.innerHTML=`<section id="immersive" style="background-image:url(${image}.png)">
- <svg width="0" height="0" aria-hidden="true"><defs><clipPath id="knightMask" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" transform="scale(.00277778 .00138889)" d="M0 201 Q13 212 32 219 L48 197 Q80 178 103 181 L85 184 Q40 165 12 184 L0 202 L0 177 Q31 153 64 164 L0 147 Q27 144 70 161 Q98 162 111 145 L91 156 L104 137 L80 141 L99 118 L81 114 L100 106 L93 101 L112 100 L116 88 L51 80 L111 75 L114 65 L88 47 L119 56 L130 39 L94 0 L140 30 L147 25 L146 0 L160 19 L177 16 L183 0 L191 17 L205 20 L218 0 L216 24 L229 30 L273 0 L240 40 L248 56 L279 45 L253 66 L255 76 L314 80 L249 89 L260 100 L238 88 Q248 107 277 115 L260 115 L278 134 L251 121 Q308 143 308 183 Q298 150 251 139 Q277 153 251 177 Q263 187 294 191 Q354 197 331 231 L355 224 L360 253 L360 720 L0 720 Z M121 81 Q126 36 177 26 L181 40 Q164 45 132 81 Z M190 26 Q236 36 245 81 L236 82 Q205 38 190 43 Z M261 149 Q267 168 250 175 Q277 166 261 149 Z M267 189 Q304 192 326 229 Q342 192 267 189 Z"/></clipPath></defs></svg>
- ${hubActor(c)}
- <header class="hubHead">
- <div><button class="hubClock" onclick="daily()">DAY ${career.day}　·　${timeLabel()}　·　${career.injured?'부상':'피로 '+career.fatigue}</button>
- <button class="hubPlace" onclick="travel()">${places[state.place]} ﹀</button></div>
- <div class="hubLive"></div>
- <button class="orb" aria-label="단말" onclick="chat('단말')">${glyph('chat')}</button>
- <button class="orb" id="openActions" aria-label="자유 행동" aria-expanded="false" aria-controls="actions"><svg class="glyph" viewBox="0 0 24 24"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button>
- </header>
- <div class="hubTalk">
- ${state.job||requesting?'<button class="jobShortcut" onclick="hubMission()">'+(requesting?'임무 생성 중…':esc(titleOfGate())+'  ›')+'</button>':''}
- <div class="hubSpeaker"><button id="speaker"></button><button id="talkMode"></button><button id="history">${glyph('chat')} 대화 기록</button></div>
- <div class="hubLine" aria-live="polite"></div>
- <div class="hubReplies"></div>
- <form id="hubSend"><input autocomplete="off" maxlength="500" aria-label="메시지"><button aria-label="전송">${glyph('send')}</button></form>
- </div>
- <div class="hubShade" hidden></div>
- <section id="actions" hidden aria-label="자유 행동">
- <div class="hubRow"><strong>자유 행동</strong><button class="closeActions" aria-label="메뉴 닫기">×</button></div>
- <div class="hubGrid">${buttons.map(([icon,title,fn,id])=>`<button ${id?'id="'+id+'"':''} onclick="${fn}"><span>${glyph(icon)}</span>${title}</button>`).join('')}</div>
- <div class="hubLinks"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button><button onclick="daily()">일정 · 취침</button><button onclick="hunterFile()">${grades[hunterRank()]}급 · 도감</button></div>
- <button class="incident" onclick="crisisReport()">◇　${phaseTitle()}　·　${crisisDay()} / 7일 <span>사건 보기　›</span></button>
- <div class="hubLinks"><button onclick="aiSettings()">AI 설정</button><button onclick="titleScreen()">타이틀</button>${devMode?'<button onclick="devPanel()">개발자 모드</button>':''}<button id="devHub" onclick="toggleDeveloper()">${devMode?'테스트 종료':'개발자 모드'}</button></div>
- </section></section>`
- const root=flow.querySelector('#immersive'),get=s=>root.querySelector(s)
- const sheet=get('#actions'),toggle=get('#openActions'),shade=get('.hubShade')
- function menu(open){
-  sheet.hidden=shade.hidden=!open
-  get('.hubTalk').inert=open
-  toggle.setAttribute('aria-expanded',String(open))
-  if(open){sheet.scrollTop=0;get('.closeActions').focus({preventScroll:true})}
-  else toggle.focus({preventScroll:true})
- }
- toggle.onclick=()=>menu(sheet.hidden)
- shade.onclick=()=>menu(false)
- sheet.addEventListener('click',e=>{if(e.target.closest('button'))menu(false)},true)
- root.onkeydown=e=>{if(e.key==='Escape'&&!sheet.hidden)menu(false)}
- updateTeamBadge()
- if(get('#teamButton').classList.contains('hasNews'))toggle.classList.add('news')
- const context=c?'동행':'단말'
- chat(context,c,({room,speaker,log,send,reply,greeting})=>{
-  if(room.arrival==null)room.arrival=state.place
-  const input=get('#hubSend input'),text=get('.hubLine'),mode=get('#talkMode')
-  input.placeholder=c?speaker+'에게 말하기…':'협회에 물어보기…'
-  input.value=room.draft
-  input.oninput=()=>room.draft=input.value
-  get('#history').onclick=()=>chat(context,c)
-  mode.onclick=()=>{
-   if(room.ai){room.ai=false;draw();return}
-   if(devMode)return show('<h3>테스트 대화</h3><p>개발자 모드에서는 외부 AI 호출이 꺼져 있어요. 추천 답변으로 대화를 체험할 수 있어요.</p>')
-   show(`<h3>AI 대화 · ${esc(providers[prefs.provider][0])}</h3>
-   <p>${c?'동료 기억, 캐릭터 시트, 주인공 이름, 세계관 일부, ':''}현재 상태와 최근 대화 4쌍을 메시지와 함께 전송해요. 추천 답변도 API 사용량에 포함돼요.</p>
-   <button class="on" id="enableHubAI">이 대화에서 AI 켜기</button><button onclick="aiSettings()">모델 및 API 설정</button>`)
-   modal.querySelector('#enableHubAI').onclick=()=>{room.ai=true;modal.close()}
-  }
-  get('#speaker').onclick=()=>c?manageAlly(career.contacts.indexOf(c)):social()
-  const choices=c?(state.place===3?['조금 더 있다 가자','사진 한 장 찍을까?']:['오늘은 어때?','우리 사이','기억나?']):['동료 선택','임무','상태']
-  for(const choice of choices){
-   const b=document.createElement('button')
-   b.textContent=choice
-   b.onclick=()=>choice==='동료 선택'?social():send(choice)
-   get('.hubReplies').append(b)
-  }
-  function draw(){
-   if(!root.isConnected)return
-   get('#speaker').textContent=speaker+(c?'  ♡ '+c.bond:'')
-   mode.textContent=room.ai?'AI ON':'AI OFF'
-   mode.title=room.ai?'AI 대화 끄기':'AI 대화 설정'
-   text.innerHTML=reply(room.pending?'답변 작성 중…':(room.arrival===state.place&&log.at(-1)?.[1])||(c?line:greeting))
-   text.scrollTop=0
-   for(const el of root.querySelectorAll('.hubReplies button,#hubSend button,#hubSend input,#talkMode'))el.disabled=!!room.pending
-  }
-  for(const other of conversations.values())delete other.hubDraw
-  room.hubDraw=draw
-  get('#hubSend').onsubmit=e=>{
-   e.preventDefault()
-   const q=input.value.trim()
-   if(!q||room.pending)return
-   input.value=room.draft=''
-   send(q)
-  }
-  draw()
- })
- window.scrollTo(0,0)
- fitHub()
+
+document.body.insertAdjacentHTML("beforeend",`<svg style="position:absolute" width="0" height="0" aria-hidden="true"><defs><clipPath id="knightMask" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" transform="scale(.00277778 .00138889)" d="M0 201 Q13 212 32 219 L48 197 Q80 178 103 181 L85 184 Q40 165 12 184 L0 202 L0 177 Q31 153 64 164 L0 147 Q27 144 70 161 Q98 162 111 145 L91 156 L104 137 L80 141 L99 118 L81 114 L100 106 L93 101 L112 100 L116 88 L51 80 L111 75 L114 65 L88 47 L119 56 L130 39 L94 0 L140 30 L147 25 L146 0 L160 19 L177 16 L183 0 L191 17 L205 20 L218 0 L216 24 L229 30 L273 0 L240 40 L248 56 L279 45 L253 66 L255 76 L314 80 L249 89 L260 100 L238 88 Q248 107 277 115 L260 115 L278 134 L251 121 Q308 143 308 183 Q298 150 251 139 Q277 153 251 177 Q263 187 294 191 Q354 197 331 231 L355 224 L360 253 L360 720 L0 720 Z M121 81 Q126 36 177 26 L181 40 Q164 45 132 81 Z M190 26 Q236 36 245 81 L236 82 Q205 38 190 43 Z M261 149 Q267 168 250 175 Q277 166 261 149 Z M267 189 Q304 192 326 229 Q342 192 267 189 Z"/></clipPath></defs></svg>`)
+
+function hubBanner(){
+ const [image,line]=hubScenes[state.place],c=partner()
+ return `<figure id="hubBanner" style="background-image:linear-gradient(0deg,#060e20ce,transparent 58%),url(${image}.png)">
+ <h2>${places[state.place]}</h2>
+ ${c?`<button id="talkPartner" aria-label="${esc(c.name)}와 대화" onclick="chat('동행',partner())">
+ ${hubActor(c)}<span class="speech"><b>${esc(c.name)}　›</b>${esc(line.split('\n')[0])}</span></button>`:
+ '<button class="selectPartner" onclick="social()">＋ 동료 선택</button>'}
+ </figure>`
 }
-function fitHub(){
- const hub=document.getElementById('immersive'),v=window.visualViewport
- if(!hub||!v)return
- hub.classList.toggle('keyboard',v.height<480)
- hub.style.height=v.height+'px'
- hub.style.top=v.offsetTop+'px'
-}
-window.visualViewport?.addEventListener('resize',fitHub)
-window.visualViewport?.addEventListener('scroll',fitHub)
+// Keep the banner in sync after edits without rebuilding the mission board.
 document.addEventListener('close',e=>{
- if(!flow.hidden&&flow.querySelector('#immersive')&&!document.querySelector('dialog[open]')&&
- (e.target===modal||e.target.id==='comms'))immersiveHub()
+ const banner=flow.querySelector('#hubBanner')
+ if(e.target!==modal||!banner||flow.hidden||modal.open)return
+ banner.outerHTML=hubBanner()
+ motes(flow.querySelector('#hubBanner'),17)
+ updateTeamBadge()
 },true)
+
+function dramaShell(c,image,status){
+ return `<section class="dramaStage" hidden style="--scene:url(${image}.png)">
+ ${hubActor(c)}
+ <div class="stageTop"><button id="leaveStage" aria-label="장면 닫기">‹</button>
+ <div class="sceneLocation"><small>DAY ${career.day} · ${timeLabel()}</small><strong>${esc(status.location)}</strong></div>
+ <div class="stageLive"></div><button id="stageHistory">대화 기록</button>
+ <button id="stageMore" aria-label="장면 설정" aria-expanded="false">•••</button></div>
+ <div class="stageTools" hidden>
+ <button id="stageBook">동료 기억</button>
+ <button id="stageFont">글자 크기</button>
+ <button id="stagePrivacy">캐릭터 숨기기</button>
+ <button id="stageAI">AI 대화</button>
+ <small>${esc(providers[prefs.provider][0])}에 기억, 동료 시트, 주인공 이름, 세계관 일부, 상태와 최근 대화 4쌍을 전송해요.</small>
+ </div>
+ <section class="stageRead">
+ <div class="stageName"><strong></strong><small></small><button id="stageAuto" aria-pressed="false">자동</button><button id="stageLatest">최신</button></div>
+ <div class="stageText" aria-live="polite"></div>
+ <div class="stageSteps"><button id="stagePrev" aria-label="이전 대사">‹</button><span></span><button id="stageNext">다음  ›</button></div>
+ </section></section>`
+}
+// One conversation, two views. Lumen-style frames are derived from saved turns.
+function sceneFrames(log,allyName,playerName){
+ const frames=[]
+ log.forEach(([q,a],turn)=>{
+  frames.push({turn,speaker:playerName||'나',text:q,mine:true})
+  for(const raw of a.split('\n')){
+   const line=raw.trim()
+   if(!line)continue
+   const parts=splitDialogueLine(line)
+   const spoken=parts&&[allyName,'협회 안내','안내원','협회 안내원'].includes(parts.name)
+   const narration=/^\*[^*]+\*$/.test(line)
+   frames.push({turn,speaker:spoken?parts.name:narration?'상황':allyName,
+    emotion:spoken?parts.emotion:null,text:spoken?parts.speech:line,narration})
+  }
+ })
+ return frames
+}
+function latestFrame(frames){
+ const last=frames.at(-1)
+ if(last?.turn==null)return frames.length-1
+ const first=frames.findIndex(f=>f.turn===last.turn&&!f.mine)
+ return first<0?frames.length-1:first
+}
+function setupDrama({panel,ally,log,room,opening,input,get,resize,bottom,dramatic,stamp}){
+ const stage=get('.dramaStage'),text=get('.stageText'),tools=get('.stageTools')
+ const mode=()=>panel.classList.contains('drama')
+ let frames=[],cursor=0,auto=false,timer,typing=false,animation,submitted=false
+ function syncAI(){
+  get('#stageAI').textContent='AI 대화 · '+(room.ai?'켜짐':'꺼짐')
+  get('#stageAI').setAttribute('aria-pressed',String(room.ai))
+  get('#stageAI').disabled=!!room.pending
+  get('#stageAuto').disabled=!!room.pending
+ }
+ function stop(){
+  clearTimeout(timer);auto=false
+  get('#stageAuto').setAttribute('aria-pressed','false')
+ }
+ function schedule(){
+  clearTimeout(timer)
+  if(!auto||typing)return
+  if(cursor===frames.length-1||text.scrollHeight>text.clientHeight+1)return stop()
+  timer=setTimeout(()=>{cursor++;render()},Math.min(8000,1300+frames[cursor].text.length*50))
+ }
+ function finish(){
+  cancelAnimationFrame(animation);typing=false
+  const frame=frames[cursor]
+  text.innerHTML=esc(frame.text).replace(/\*([^*\n]+)\*/g,'<em>$1</em>')
+  schedule()
+ }
+ function render(animate=true){
+  clearTimeout(timer);cancelAnimationFrame(animation)
+  const frame=frames[cursor]
+  const here=log[frame.turn]?.[2]||stamp
+  const image=['lobby','title','rooftop','cafe','skyline'].includes(here.scene)?here.scene:stamp.scene
+  stage.style.setProperty('--scene','url('+image+'.png)')
+  get('.sceneLocation strong').textContent=here.location
+  get('.sceneLocation small').textContent='DAY '+here.day+' · '+here.time
+  stage.classList.toggle('dimmed',!!(frame.mine||frame.narration))
+  get('.stageName strong').textContent=frame.speaker
+  get('.stageName small').textContent=frame.emotion||(!frame.mine&&!frame.narration?'♡ '+(ally.bond||0):'')
+  get('.stageSteps span').textContent=(cursor+1)+' / '+frames.length
+  get('#stagePrev').disabled=cursor===0
+  get('#stageNext').textContent=cursor===frames.length-1?'답장하기  ›':'다음  ›'
+  get('#stageLatest').disabled=cursor===latestFrame(frames)
+  get('#stageAuto').disabled=cursor===frames.length-1||!!room.pending
+  text.scrollTop=0
+  const letters=Array.from(frame.text)
+  if(!animate||room.pending||calm.matches||letters.length>220)return finish()
+  typing=true
+  const start=performance.now()
+  function reveal(now){
+   const n=Math.ceil((now-start)/23)
+   if(n>=letters.length)return finish()
+   text.textContent=letters.slice(0,n).join('')
+   animation=requestAnimationFrame(reveal)
+  }
+  animation=requestAnimationFrame(reveal)
+ }
+ function update(){
+  syncAI()
+  frames=sceneFrames(log,ally.name,state.name)
+  const last=log.at(-1)?.[2]
+  const same=last&&last.location===stamp.location&&last.context===stamp.context&&last.day===stamp.day
+  if(room.pending)frames.push({speaker:ally.name,text:'답변 작성 중…'})
+  else if(!frames.length||(!submitted&&dramatic&&!same))frames.push({speaker:ally.name,text:opening})
+  cursor=latestFrame(frames)
+  if(mode())render()
+ }
+ function menu(open){
+  tools.hidden=!open
+  get('#stageMore').setAttribute('aria-expanded',String(open))
+  if(open)stop()
+ }
+ function change(open){
+  stop();menu(false)
+  panel.classList.toggle('drama',open)
+  stage.hidden=!open
+  if(open&&frames.length)render(false)
+  else if(!open){cancelAnimationFrame(animation);typing=false;bottom()}
+  requestAnimationFrame(()=>{if(panel.open){resize();if(!open)bottom()}})
+ }
+ function jump(index){
+  stop();cursor=Math.max(0,Math.min(frames.length-1,index));render()
+ }
+ function next(){
+  stop()
+  if(typing)return finish()
+  if(cursor<frames.length-1)jump(cursor+1)
+  else input.focus()
+ }
+ get('#stagePrev').onclick=()=>jump(cursor-1)
+ get('#stageNext').onclick=next
+ get('#stageLatest').onclick=()=>jump(latestFrame(frames))
+ text.onclick=next
+ get('#stageAuto').onclick=()=>{
+  if(auto)return stop()
+  auto=true;get('#stageAuto').setAttribute('aria-pressed','true');schedule()
+ }
+ get('#leaveStage').onclick=()=>panel.close()
+ get('#stageHistory').onclick=()=>change(false)
+ get('#dramaOpen').onclick=()=>change(true)
+ get('#stageMore').onclick=()=>menu(tools.hidden)
+ stage.addEventListener('click',e=>{if(!e.target.closest('.stageTools,#stageMore'))menu(false)})
+ get('#stageBook').onclick=()=>{menu(false);showJournal(ally)}
+ get('#stagePrivacy').onclick=e=>{
+  const hidden=stage.classList.toggle('privateScene')
+  get('.stageLive').hidden=hidden
+  e.currentTarget.textContent=hidden?'캐릭터 보기':'캐릭터 숨기기'
+  menu(false)
+ }
+ get('#stageFont').onclick=()=>{
+  const big=panel.classList.toggle('largeText')
+  get('#stageFont').textContent=big?'기본 글자 크기':'글자 크게'
+  menu(false)
+ }
+ get('#stageAI').onclick=()=>{
+  if(devMode){get('.stageTools small').textContent='개발자 모드에서는 외부 AI 호출이 꺼져 있어요.';return}
+  get('#chatmode input').click();menu(false)
+ }
+ get('#thread').addEventListener('click',e=>{
+  const line=e.target.closest('.utterance')
+  if(!line)return
+  const i=[...get('#thread').querySelectorAll('.utterance')].indexOf(line)
+  const index=frames.findIndex(f=>f.turn===Math.floor(i/2)&&!!f.mine===line.classList.contains('mine'))
+  if(index>=0){cursor=index;change(true)}
+ })
+ input.addEventListener('focus',()=>{stop();menu(false)})
+ panel.addEventListener('keydown',e=>{
+  if(!mode()||e.target.closest('textarea,input,button'))return
+  if(e.key==='ArrowLeft')jump(cursor-1)
+  if(e.key==='ArrowRight')next()
+ })
+ panel.addEventListener('cancel',e=>{if(!tools.hidden){e.preventDefault();menu(false)}})
+ change(dramatic)
+ return {update,syncAI,sending(){stop();submitted=true},destroy(){stop();cancelAnimationFrame(animation)}}
+}

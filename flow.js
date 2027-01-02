@@ -8,7 +8,6 @@ function persist(){storyStorage.riftStory=JSON.stringify(state)}
 function page(key){
  modal.close();home.hidden=battle.hidden=true;flow.hidden=false
  state.page=key;persist()
- if(key==='hub')return immersiveHub()
  const s=state, city=esc(s.city),name=esc(s.name)
  const banner=(title,img='lobby.png',pos='center')=>`<figure style="background-image:linear-gradient(transparent 40%,#071024ed),url(${img});background-position:${pos}"><h2>${title}</h2></figure>`
  const top=`<header><i>◆　${{world:'01 / 03',sheet:'02 / 03',intro:'03 / 03',hub:grades[hunterRank()]+'급　'+name}[key]}</i><button onclick="titleScreen()" aria-label="타이틀">⌂</button></header>`
@@ -29,10 +28,33 @@ function page(key){
 <span id="prose">${esc(s.prose||'단말이 짧게 진동했다. 판정표 맨 아래, 처음 보는 문장이 떠올랐다.')}</span></p>
 <strong>「성장」 사용한 무기의 숙련도가 상승합니다.</strong><p>곧이어 인근 게이트의 경보가 울렸다. 나는 ${arms[s.arm][0]} 손잡이를 움켜쥐었다.</p></article>
  <button class="draft" onclick="draftAI('event',this)">✦ 인트로 AI 초안</button>
- <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`
+ <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`,
+ hub:()=>hubBanner()+`
+ <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
+ ${scheduleBar()}
+ ${crisisCard()}${rankCard()}
+ ${s.job?`<article><i>진행 중　 /　${grade()}급</i><div class="row"><h2>${esc(titleOfGate())}</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
+ ${gateSummary()}
+ <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · 4시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}
+ <div class="row"><strong>자유 행동</strong><button id="pauseButton" onclick="restMenu()">☾　휴식</button></div>
+ <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
+ <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
+ <nav class="hubMenu" aria-label="헌터 메뉴">
+ <button onclick="smith()">장비 공방</button>
+ <button onclick="profile()">캐릭터 시트</button>
+ <button id="teamButton" onclick="social()">동료 관리</button>
+ <button id="summonButton" onclick="recruitDesk()">가챠</button>
+ </nav>`
  }
  flow.innerHTML=top+views[key]()
  decorate(key)
+ if(key==='hub'){
+  updateTeamBadge()
+  const header=flow.querySelector('header')
+  ;(devMode?header:flow.querySelector('.hubMenu')).insertAdjacentHTML(devMode?'afterend':'beforebegin',devMode?
+   '<div class="devBar"><button onclick="devPanel()">⚙ 개발자 모드</button><button onclick="toggleDeveloper()">테스트 종료</button></div>':
+   '<button id="devHub" onclick="toggleDeveloper()">⚙ 개발자 모드</button>')
+ }
  flow.querySelector('header button').insertAdjacentHTML('beforebegin','<button class="aiLaunch" onclick="aiSettings()">AI 설정</button>')
  window.scrollTo(0,0)
  const form=flow.querySelector('form')

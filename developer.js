@@ -16,10 +16,12 @@ function startDeveloper(){
   career.exam=false
  }
  career.defending=false
- if(new URLSearchParams(location.search).get('scene')==='cafe'){
+ const scene=new URLSearchParams(location.search).get('scene')
+ if(scene==='cafe'||scene==='association'){
   if(!cardOwner(0))drawCard(0)
   career.partner=cardOwner(0).id
-  state.place=3;career.minute=1122
+  if(scene==='cafe'){state.place=3;career.minute=1122}
+  else career.minute=480
   return page('hub')
  }
  page('hub')

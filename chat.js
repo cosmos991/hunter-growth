@@ -31,10 +31,10 @@ function chat(context,ally,inline){
  const reply=text=>chatLine(text,false,speaker)
  const active=context==='전투 중',after=context==='전투 후',field=active||after
  const weapon=field?w:state.arm
- const status={context,location:field?titleOfGate():places[state.place],mission:state.job?titleOfGate():null,weapon:arms[weapon][0],
+ const status={context,location:field?titleOfGate():context==='휴식'?'루프톱 카페':places[state.place],mission:state.job?titleOfGate():null,weapon:arms[weapon][0],
   ...(active?{enemy:enemy(),hp:h,enemyHP:e,turn:t}:after?lastFight:{fatigue:career.fatigue,injured:career.injured})}
  if(ally)Object.assign(status,{allyStatus:allyStatus(ally),latestActivity:growth(ally).news[0],player:state.name,world:state.world.slice(0,350)})
- const room=conversations.get(key)||{draft:'',ai:false}
+ const room=conversations.get(key)||{draft:JSON.parse(storyStorage.riftDrafts||'{}')[key]||'',ai:false}
  conversations.set(key,room)
  const log=state.chats[key]??=[]
  const place=esc(status.location)
@@ -42,6 +42,10 @@ function chat(context,ally,inline){
  if(ally&&active)status.support=forecast()?.action?.name||'대기'
  const battleReply=active?'이번 턴엔 '+status.support+' 준비할게. '+status.enemy+' 체력은 '+status.enemyHP+' 남았어.':after?(h?'좋아, '+status.enemy+' 상대하느라 고생했어.':'일단 물러나자. 부상부터 치료해야겠어.'):''
  const greeting=ally&&field?battleReply:ally?(context==='데이트'?'오늘은 어디부터 가 볼까?':'왔어? 오늘은 무슨 일이야?'):active?'교신 연결됐습니다. 현재 체력과 적의 상태를 확인해 드릴게요.':after?(h?'무사하셔서 다행이에요. 전투 기록을 확인할까요?':'부상이 확인됐어요. 호텔에서 쉬거나 집에서 푹 주무세요.'):'안녕하세요, '+(state.name||'헌터')+' 님. 무엇을 확인할까요?'
+ const scene=field?'skyline':context==='휴식'?'cafe':['lobby','title','rooftop','cafe'][state.place]
+ const dramatic=ally&&context!=='단말'
+ const opening=!dramatic||field?greeting:context==='휴식'?'우리 조금만 더 얘기하다 갈까?':context==='데이트'?greeting:hubScenes[state.place][1]
+ const stamp={scene,context,location:status.location,day:career.day,time:typeof timeLabel==='function'?timeLabel():''}
  async function send(q){
   if(!q||room.pending)return
   let answer=/체력|상태|전투/.test(q)?field?intro+' · 헌터 '+status.hp+' HP · '+status.enemy+' '+status.enemyHP+' HP':'피로 '+career.fatigue+' / 100 · '+(career.injured?'부상':'정상'):
@@ -58,8 +62,8 @@ function chat(context,ally,inline){
   let success=true
   if(room.ai){
    if(ally)status.ally=memoryContext(ally,q)
-   room.pending=q;room.draw?.();room.hubDraw?.()
-   const history=log.slice(-4).map(pair=>pair.map(line=>line.slice(0,ally?135:230)))
+   room.pending=q;room.draw?.()
+   const history=log.slice(-4).map(pair=>pair.slice(0,2).map(line=>line.slice(0,ally?135:230)))
    try{answer=(await askAI('chat',{partner:!!ally,input:JSON.stringify({q,status,history})})).text}
    catch(err){success=false;answer=(aiErrors.missing===err.message?err.message:'AI 연결 실패')+' · '+answer}
    finally{room.pending=null}
@@ -68,25 +72,24 @@ function chat(context,ally,inline){
    rememberTalk(ally,context,status.location)
    refreshRelations()
   }
-  if(!field)room.arrival=places.indexOf(status.location)
-  log.push([q,answer]);if(log.length>50)log.shift()
-  persist();room.draw?.();room.hubDraw?.()
+  log.push(ally?[q,answer,stamp]:[q,answer]);if(log.length>50)log.shift()
+  persist();room.draw?.()
  }
  if(inline)return inline({room,log,speaker,reply,send,greeting})
- const scene=field?'skyline':['lobby','title','rooftop','cafe'][state.place]
  const panel=document.createElement('dialog')
  panel.id='comms'
  panel.setAttribute('aria-label',context+' 대화')
- panel.innerHTML=`<div class="commsBar"><button aria-label="대화 닫기" autofocus>‹</button><div><b>${esc(speaker)}</b><small>${context} · 연결됨</small></div>${ally?'<button id="bookLink">기억</button>':''}<button id="compact" aria-pressed="false">본문 확대</button></div>
+ panel.innerHTML=`${ally?dramaShell(ally,scene,status):''}<div class="commsBar"><button aria-label="대화 닫기" autofocus>‹</button><div><b>${esc(speaker)}</b><small>${context} · 연결됨</small></div>${ally?'<button id="bookLink">기억</button><button id="dramaOpen">장면 보기</button>':''}<button id="compact" aria-pressed="false">본문 확대</button></div>
  <div class="chatScene" style="background-image:linear-gradient(transparent,#071021f7),url(${scene}.png)">
  <small>DAY ${career.day}　 ${timeLabel()}</small><strong>${glyph('pin')} ${place}</strong><span ${ally?'data-relation="'+career.contacts.indexOf(ally)+'"':''}>${esc(intro)}</span></div>
  <div id="thread" role="log" aria-label="대화 기록"></div>
  <div class="compose">
- <div class="suggest">${(ally&&field?['전황','기억나?','우리 사이']:ally?['안녕','기억나?','우리 사이','자기소개']:field?['체력','전투 기록','무기']:['임무','위치','무기','상태']).map(v=>'<button>'+v+'</button>').join('')}</div>
+ <div class="suggest">${(ally&&field?['전황','기억나?','우리 사이']:dramatic&&scene==='cafe'?['조금 더 있다 가자','사진 한 장 찍을까?']:ally?['안녕','기억나?','우리 사이','자기소개']:field?['체력','전투 기록','무기']:['임무','위치','무기','상태']).map(v=>'<button>'+v+'</button>').join('')}</div>
  <label id="chatmode"><input type="checkbox" ${room.ai?'checked':''}> ${providers[prefs.provider][0]} · ${ally?'기억·동료 시트·주인공 이름·세계관 일부·상태':'현재 상태'}와 최근 대화 4쌍 전송</label>
  <form id="send"><button type="button" aria-label="행동 묘사 삽입">✧</button><textarea rows="1" maxlength="500" aria-label="메시지" placeholder="대화 또는 *행동* 입력"></textarea><button aria-label="전송">${glyph('send')}</button></form></div>`
  document.body.append(panel)
  const get=s=>panel.querySelector(s)
+ let stage
  const thread=get('#thread'),form=get('form'),input=get('textarea'),toggle=get('input')
  if(ally){
   const portrait=document.createElement('div')
@@ -100,7 +103,15 @@ function chat(context,ally,inline){
  function resize(){
   input.style.height='auto'
   input.style.height=input.scrollHeight+'px'
-  room.draft=input.value
+  if(room.draft!==input.value){
+   room.draft=input.value
+   try{
+    const drafts=JSON.parse(storyStorage.riftDrafts||'{}')
+    if(room.draft)drafts[key]=room.draft
+    else delete drafts[key]
+    storyStorage.riftDrafts=JSON.stringify(drafts)
+   }catch{input.title='저장 공간이 부족해 이 탭에서만 초안을 보관해요.'}
+  }
  }
  function viewport(){
   const v=window.visualViewport
@@ -111,15 +122,18 @@ function chat(context,ally,inline){
  }
  function draw(){
   thread.innerHTML=log.map(([q,a])=>chatLine(q,true)+reply(a)).join('')+
-   (room.pending?chatLine(room.pending,true)+'<span class="typing">답변 작성 중…</span>':!log.length?reply(greeting):'')
+   (room.pending?chatLine(room.pending,true)+'<span class="typing">답변 작성 중…</span>':!log.length?reply(opening):'')
   for(const control of panel.querySelectorAll('.suggest button,form button,textarea'))control.disabled=!!room.pending
   bottom()
+  stage?.update()
  }
+ if(ally)stage=setupDrama({panel,ally,log,room,opening,input,get,resize,bottom,dramatic,stamp})
  room.draw=draw
  panel.onclose=()=>{
   window.visualViewport?.removeEventListener('resize',viewport)
   window.visualViewport?.removeEventListener('scroll',viewport)
   if(room.draw===draw)delete room.draw
+  stage?.destroy()
   panel.remove()
  }
  get('.commsBar button').onclick=()=>panel.close()
@@ -132,7 +146,7 @@ function chat(context,ally,inline){
  }
  input.value=room.draft
  input.oninput=resize
- toggle.onchange=()=>room.ai=toggle.checked
+ toggle.onchange=()=>{room.ai=toggle.checked;stage?.syncAI()}
  form.querySelector('button').onclick=()=>{
   const start=input.selectionStart,end=input.selectionEnd
   if(input.value.length>498)return
@@ -151,7 +165,7 @@ function chat(context,ally,inline){
   event.preventDefault()
   const q=input.value.trim()
   if(!q||room.pending)return
-  input.value='';resize()
+  input.value='';resize();stage?.sending()
   await send(q)
  }
  panel.showModal()

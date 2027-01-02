@@ -24,8 +24,9 @@ const portraitLive=(()=>{
  }
  function controls(root){
   if(!root)return
-  const host=root.querySelector('.teamHead .row,.teamNav,.chatScene,.hubLive')||root
+  const host=root.classList.contains('drama')?root.querySelector('.stageLive'):root.querySelector('.teamHead .row,.teamNav,.chatScene,.hubLive')||root
   if(!host||host.querySelector('.liveSwitch'))return
+  root.querySelector('.liveSwitch')?.remove()
   const btn=document.createElement('button')
   btn.type='button';btn.className='liveSwitch'
   buttonState(btn)
@@ -119,17 +120,18 @@ const portraitLive=(()=>{
   const groups=new Map(),roots=new Set()
   const top=Array.from(document.querySelectorAll('dialog[open]')).at(-1)
   for(const el of document.querySelectorAll(selector)){
-   const root=el.closest('dialog,#immersive')
+   const root=el.closest('dialog')
    if(!root||root.hidden||root.closest('[hidden]')||root.matches('dialog:not([open])')||el.hidden)continue
+   if(root.id==='comms'&&!!el.closest('.dramaStage')!==root.classList.contains('drama'))continue
    const src=source(el);if(!src)continue
    roots.add(root)
    if(!observed.has(el)){observer.observe(el);observed.add(el)}
-   if(!enabled||document.hidden||!visible.has(el)||(root.id==='immersive'?!!top:root!==top))continue
+   if(!enabled||document.hidden||!visible.has(el)||root!==top)continue
    if(!groups.has(src))groups.set(src,[])
    groups.get(src).push(el)
   }
   for(const root of roots)controls(root)
-  document.querySelectorAll('.liveSwitch').forEach(btn=>{if(!roots.has(btn.closest('dialog,#immersive')))btn.remove()})
+  document.querySelectorAll('.liveSwitch').forEach(btn=>{if(!roots.has(btn.closest('dialog')))btn.remove()})
   for(const el of observed)if(!el.isConnected||!el.matches(selector)){
    observer.unobserve(el);observed.delete(el);visible.delete(el)
   }
