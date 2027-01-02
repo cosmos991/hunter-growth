@@ -19,10 +19,9 @@ function allyProfile(c){
 }
 function forecast(){
  if(!support)return null
- const [, ,normal,skill]=arms[w]
- const damage=k<2?(k?skillDamage():normal)+stats(w).bonus:0
+ const damage=k<2?projected(k):0,a=kit(w)
  return planSupport({...support,...allyProfile(partner()),turn:t,
-  enemyHp:e-damage,hit:incoming(intent()[1],k,w),hp:Math.min(100,h+turnHealing()),weakHealing:penalty()===1})
+  enemyHp:e-damage,hit:incoming(intent()[1],k,w),maxHp:a.hp,attackPct:a.ally,skillPct:a.aid,hp:Math.min(a.hp,h+turnHealing()),weakHealing:penalty()===1})
 }
 function drawSupport(plan){
  if(!plan)return
@@ -44,9 +43,10 @@ function command(event){
 }
 async function resolveSupport(action){
  const {kind,amount,name}=action
+ if((kind!=="attack"||t%3===0)&&kit(w).has(9)){special(9);m=Math.min(4,m+1)}
  if(kind==='attack')support.weaponUses=(support.weaponUses||0)+1
  if(kind!=='attack'||t%3===0)support.skillUses=(support.skillUses||0)+1
- if(kind==='heal'){support.heals--;h+=amount}
+ if(kind==='heal'){support.heals--;h=Math.min(vital(),h+amount)}
  if(kind==='shield')support.shieldReady=t+2
  if(kind==='attack')e=Math.max(0,e-amount)
  const label=kind==='heal'?'체력 +'+amount:kind==='shield'?'피해 '+amount+' 차단':amount+' 피해'

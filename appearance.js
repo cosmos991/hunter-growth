@@ -94,7 +94,7 @@ async function companionSquare(c,output){
 function appearance(ally=null){
  if(ally&&!ally.id){ally.id=crypto.randomUUID();persist()}
  const i=ally?ally.id:state.arm
- const equipment=ally?[...new Set([ally.role,isBlade(ally)?'결계 검사':'빙결 사수'])].filter(Boolean).join(' · '):[i,gear.armor+3].map(slot=>[qualities[qualityAt(slot)]?.[0],item(slot)].filter(Boolean).join(' ')).join(' / ')
+ const equipment=ally?[...new Set([ally.role,isBlade(ally)?'결계 검사':'빙결 사수'])].filter(Boolean).join(' · '):[i,gear.armor+3].map(slot=>[rarityNames[worn(isWeapon(slot)?0:2,slot)?.tier],item(slot)].filter(Boolean).join(' ')).join(' / ')
  show(`<section class="lookLab"><select id="whoLooks" aria-label="외형 편집 대상"><option value="-1">주인공 · ${esc(state.name)}</option>${career.contacts.map((c,n)=>`<option value="${n}" ${ally===c?'selected':''}>동료 · ${esc(c.name)}</option>`).join('')}</select>
  <div class="lookScene ${ally?'allyScene':''}"><div class="${ally&&isBlade(ally)?'blade':''}"></div></div>
  <div class="row"><small id="lookStage">현재 외형</small><button id="originalLook">기본으로 복원</button></div>

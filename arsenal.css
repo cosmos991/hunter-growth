@@ -1,0 +1,34 @@
+#flow #smith.workshop{gap:11px}
+.workshop .workStats{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 0;border:1px solid #334661;background:#101d30;border-radius:14px}
+.workStats span{text-align:center;color:#9caccc;font-size:11px}
+.workStats span+span{border-left:1px solid #36455e}
+.workStats b{display:block;color:#ccfffc;font-size:18px;margin-top:2px;font-variant-numeric:tabular-nums}
+.pieceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#flow #smith .piece{padding:11px 8px;display:flex;gap:8px;text-align:left;align-items:center;justify-content:flex-start;color:var(--hue);background:linear-gradient(120deg,color-mix(in srgb,var(--hue) 14%,#0c172b),#101726);border:1px solid color-mix(in srgb,var(--hue) 38%,#182333);font-size:13px;line-height:1.45;min-height:65px;word-break:keep-all}
+#flow #smith .piece small{font-size:10px;color:#c1cde2;display:block;line-height:1.5}
+.piece svg,.newPiece svg[aria-hidden]{width:27px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none;filter:drop-shadow(0 2px 7px currentColor)}
+.workRow{display:flex;gap:6px;align-items:center}
+#flow #smith .workRow>*,#modal .workRow>*{flex:1;min-width:0;padding:10px 5px;font-size:13px;min-height:42px;justify-content:center;text-align:center}
+.workRow select{border:1px solid #364d69;border-radius:10px;color:#c8eeff;background:#112238}
+#flow #smith .tabs button{padding:9px 1px;font-size:12px}
+#plans .pieceGrid{margin-top:12px}
+.statCard,.dropCard{padding:14px;margin:8px 0;border:1px solid color-mix(in srgb,var(--hue) 52%,#182333);background:linear-gradient(125deg,color-mix(in srgb,var(--hue) 12%,#0b1323),#111729);border-radius:13px;line-height:1.75}
+#modal .statCard h3,.statCard>p,.dropCard{color:var(--hue);margin:5px 0}
+.statCard .row{font-size:13px}
+.statCard b{color:#ffe7b4}
+#modal .detail summary{padding:10px 0;cursor:pointer}
+.newPiece{position:relative;text-align:center;color:var(--hue);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--hue) 30%,transparent),transparent 70%);height:132px}
+.newPiece>svg,.newPiece svg[aria-hidden]{height:100%;width:130px}
+.newPiece canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.combatFlash{position:absolute;z-index:12;left:52%;font-size:19px;color:#ffe681;text-shadow:0 2px 3px black,0 0 12px #ff7337;animation:combatText .95s ease-out forwards;pointer-events:none;white-space:nowrap}
+.combatFlash.drain,.combatFlash.evade,.combatFlash.skill{left:14%;color:#a3fff5;text-shadow:0 2px 3px black,0 0 12px #3873ff}
+.combatFlash.drain{color:#ff8c96;text-shadow:0 0 12px red}
+#condition{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .pillar{position:relative;isolation:isolate;overflow:hidden}
+ .pillar:before{content:'';inset:0;z-index:-1;position:absolute;background:linear-gradient(90deg,transparent,var(--hue),#fff,var(--hue),transparent);animation:lootBeam 1.6s both}
+ .newPiece svg{animation:revealPiece .7s both}
+}
+@keyframes combatText{0%{opacity:0;transform:scale(.7)}20%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:translateY(-32px)}}
+@keyframes lootBeam{0%{transform:scaleX(.02)}30%{opacity:.85;transform:scaleX(.48)}100%{opacity:.08;transform:scaleX(1.4)}}
+@keyframes revealPiece{0%{opacity:0;transform:translateY(20px) scale(.5)}65%{transform:scale(1.1)}}

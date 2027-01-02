@@ -48,6 +48,7 @@ function devPanel(message=''){
  <small>확정·지정 뽑기는 천장 횟수를 유지해요. 미보유 동료는 ★5 돌파 시 바로 영입돼요.</small>
  <button onclick="poolMenu()">＋ 내 모집 후보 관리</button>
  ${others.length?`<div class="row"><select id="devOther" aria-label="기타 보유 동료">${others.map(i=>`<option value="${i}">${esc(career.contacts[i].name)}</option>`).join('')}</select><button onclick="testMax(Number(document.getElementById('devOther').value))">보유 동료 ★5</button></div>`:''}
+ <h4>장비 테스트</h4><button onclick="testGrant('loadout')">전설 7부위 · 신화 무기 · 가공 재료 지급</button>
  <h4>레이드 테스트</h4>
  <button onclick="testGrant('raid')">현재 등급 도전권 · 보스 재료 지급</button>
  <button onclick="raidHall()">레이드 열기</button>
@@ -83,10 +84,14 @@ function testMax(other){
 function testGrant(type){
  if(!devMode)return
  let message
- if(type==='raid'){
+ if(type==='loadout'){
+  if(bag.items.length>92)return devPanel('가방 8칸이 필요해요.')
+  for(let i=0;i<8;i++)registerItem(mint(Math.min(6,i),hunterRank(),i===0?state.arm:i===2?3:9,i?4:5))
+  gear.dust+=200;bag.shards+=100;gear.gems=gear.gems.map(v=>v+8);message='가방에 장비 8개와 가공 재료 지급 완료'
+ }else if(type==='raid'){
   const stock=raidStock(hunterRank())
-  stock.tickets+=3;stock.parts=stock.parts.map(n=>n+50)
-  message='도전권 +3 · 전용 재료와 증표 +50'
+  stock.tickets+=3;stock.parts=stock.parts.map(n=>n+100)
+  message='도전권 +3 · 전용 재료와 증표 +100'
  }else if(type==='cash'){
   career.cash+=1000000
   message='잔액 '+won(career.cash)

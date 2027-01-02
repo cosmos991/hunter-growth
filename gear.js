@@ -153,7 +153,7 @@ const slots=['장검','단검','대검','경갑','중갑','장궁','건틀릿','
 // Preserve legacy armor ids 3 and 4 when extending the weapon roster.
 const weaponIds=[0,1,2,5,6,7,8]
 const isWeapon=i=>weaponIds.includes(i)
-const ownedWeapon=i=>isWeapon(i)&&(i<3||gear.tiers[i]>=0)
+const ownedWeapon=i=>isWeapon(i)&&(i<3||(gear.pack?!!worn(0,i):gear.tiers[i]>=0))
 for(const i of weaponIds){
  gear.up[i]??=0
  gear.tiers[i]??=-1
@@ -197,60 +197,6 @@ function materialStrip(rank,needed){
   const qty=gear.stock[rank][j]
   return `<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[j]}"/></svg><small>${name}</small><b class="${needed&&qty<needed[j]?'short':''}">${qty}${needed?' / '+needed[j]:''}</b></div>`
  }).join('')+'</div>'
-}
-function craftPanel(rank){
- return `<section id="plans" style="--tier:${tierColors[rank]}">
- <div class="row"><strong>제작 재료</strong><small>${grades[rank]}급 게이트에서 획득</small></div>
- <div class="tierPick">${Array.from(grades,(name,r)=>`<button aria-pressed="${r===rank}" style="--tone:${tierColors[r]}" onclick="smith(3,${r})">${name}</button>`).join('')}</div>
- ${materialStrip(rank)}
- <div class="row"><strong>${grades[rank]}급 · ${series[rank]} 설계도</strong><small>같은 등급 재료만 사용</small></div>
- <div class="items">${slots.map((_,i)=>row(i,craftedName(i,rank)+' '+qualityName(qualityAt(i,rank)),(isWeapon(i)?'공격 피해 +':'피해 감소 +')+gearBonus(i,rank),false,'inspectPlan('+i+','+rank+')',craftStatus(i,rank))).join('')}</div>
- </section>`
-}
-function inspectPlan(i,rank){
- const status=craftStatus(i,rank),best=qualityAt(i,rank),selected=gear.tiers[i]===rank
- const chance=qualities.slice(best+1).reduce((total,q)=>total+q[1],0)
- show(`<section class="rollPlan" style="--tier:${tierColors[rank]}">
- <h3>${craftedName(i,rank)}</h3>
- ${isWeapon(i)?'<small>'+arms[i][1]+' · '+arms[i][5]+' · 기력 '+arms[i][4]+'</small>':''}
- <small>사용 중인 등급 · ${item(i)} ${qualityName(qualityAt(i))}</small>
- <div class="row">${isWeapon(i)?'공격 피해':'피해 감소'} 보너스<strong>+${gearBonus(i)} → +${gearBonus(i,rank)}</strong></div>
- ${best<0?'':`<div class="row">${qualityName(best)}<span>${optionName(i)} +${qualityPower(i,best)}</span></div>
- <button ${selected?'disabled':''} onclick="useGrade(${i},${rank})">${selected?'현재 사용 중인 등급':'이 등급으로 변경'}</button>`}
- <div class="row">품질 확률<small>${optionName(i)} 추가량</small></div>
- ${qualityTable(i)}
- <div class="row">${grades[rank]}급 재료<small>보유 / 필요</small></div>${materialStrip(rank,requirements(i,rank))}
- <small>${best>=0?'품질 상승 확률 '+chance+'%. 같은 품질이나 낮은 품질이 나와도 재료는 소모되고 최고 품질이 유지돼요.':'제작할 때마다 품질을 뽑아요. 등급별 최고 품질을 보관하고 강화 수치와 숙련도를 공유해요.'}</small>
- <button class="on" ${status==='제작 가능'?'':'disabled'} onclick="completeCraft(${i},${rank})">${status==='제작 가능'?(best<0?'재료 소모 및 제작':'재료 소모 및 재제작'):status}</button></section>`)
- modal.scrollTop=0
-}
-function useGrade(i,rank){
- if(qualityAt(i,rank)<0)return
- gear.tiers[i]=rank
- persist();smith(3,rank);inspectItem(i)
-}
-function completeCraft(i,rank){
- if(!forgeItem(i,rank))return
- smith(3,rank)
- const {q,prior}=gear.lastCraft
- const selected=gear.tiers[i]===rank
- const equipped=isWeapon(i)?state.arm===i:gear.armor===i-3
- const improved=q>prior
- const best=Math.max(q,prior)
- const result=prior<0?'제작 성공':improved?'품질 상승':'품질 상승 실패'
- const note=!selected?'제작 탭에 보관했어요.':equipped?'장착 중인 장비에 적용했어요.':'공방에 보관했어요.'
- show(`<section class="forgeResult ${improved?'won':'miss'}" style="--hue:${qualities[best][2]};--flare:${improved?qualities[q][2]:'#ff8262'}">
- <div class="forgeStage" aria-hidden="true">${forgeArt(i,improved?q:0)}<canvas></canvas></div>
- <div class="forgeInfo" role="status">
- <h2>${result}</h2>
- <div class="forgeItem">${qualityName(best)} ${craftedName(i,rank)}</div>
- <strong>${optionName(i)} ${prior>=0&&improved?'+'+qualityPower(i,prior)+' → ':''}+${qualityPower(i,best)}</strong>
- <p>${improved?note:'이번 결과 · '+qualityName(q)+'<br>재료를 소모하고 기존 '+qualityName(best)+' 장비를 유지했어요.'}</p>
- </div></section>
- ${!selected?`<button onclick="inspectPlan(${i},${rank})">등급 비교</button>`:equipped?'':'<button onclick="equip('+i+')">바로 장착</button>'}
- ${qualityAt(i,rank)<4?`<button onclick="inspectPlan(${i},${rank})">재제작 확인</button>`:''}`)
- animateForge(modal.querySelector('.forgeStage'),improved,q)
- modal.scrollTop=0
 }
 const roll=()=>Math.random()
 function generateGate(){
@@ -300,7 +246,7 @@ function report(){
 }
 const grade=()=>grades[report().rank]
 const penalty=()=>report().penalty
-const healValue=()=>(penalty()===1?30:45)+qualityPower(3+gear.armor)+stoneStats()[2]
+const healValue=()=>gear.pack?Math.round(((penalty()===1?30:45)+kit(w).healGem)*(1+kit(w).potion/100)):(penalty()===1?30:45)+qualityPower(3+gear.armor)+stoneStats()[2]
 const guardGain=()=>penalty()===2?1:2
 const initialEnergy=()=>Math.max(0,stats(w).energy-Number(penalty()===3))
 const enraged=()=>!career.line&&stage===2&&t>=5&&report().surge
@@ -349,6 +295,7 @@ function monsterMove(id,turn){
 function resolveMonsterMove(action,hit){
  if(hit<=0)return
  if(action===3&&k!==2&&m>0){
+  if(gear.pack&&proc(kit(w).resist))return combatFlash("흡수 저항")
   m--
   historyLines.push('기력 흡수 · 기력 −1')
  }
@@ -360,12 +307,14 @@ function resolveMonsterMove(action,hit){
 }
 function intent(choice=typeof k==="number"?k:0){
  const {id,power,el}=gate()[stage],species=beasts[id]
+ if(gear.pack&&encounter.freeze===1)return ["빙결",0]
  const action=monsterMove(id,t)
  if(action===2)return ['숨 고르기',0]
  if(action===5&&choice<2)return ['집중 포격 차단',0]
  const heavy=action===1||action===5||(action===6&&choice===1)
  const base=heavy?34+stage*5:action===3||action===4?22+stage*4:14+stage*3
- const raw=base+power+hazard()*2+(el===0?2:0)+(enraged()?surgePower():0)
+ const rawBase=base+power+hazard()*2+(el===0?2:0)+(enraged()?surgePower():0)
+ const raw=gear.pack?enemyPower(rawBase):rawBase
  if(career.raid)return [action===1?career.raid.heavy:moveEffects[action]||species[3+action],Math.round(raw*career.raid.atk)]
  return [moveEffects[action]||species[3+action],raw]
 }
@@ -373,6 +322,7 @@ function loot(){
  const {el}=gate()[stage],qty=stage===2?2:1
  gear.gems[el]+=qty;gear.dust+=qty
  let extra=registerKill()+awardParts(report().rank,stage)
+ if(gear.pack)extra+=extraLoot(report().rank,stage,stage===2&&p===2)
  if(stage===2){
   const pay=gatePay(report().rank)
   career.cash+=pay
@@ -391,8 +341,14 @@ function loot(){
  persist()
  return '<p>'+stone(el)+' 마석 원석 ×'+qty+' · 가루 ×'+qty+extra+'</p>'
 }
-const item=i=>gear.tiers[i]>=0?craftedName(i,gear.tiers[i]):(i>=5?slots[i]+' · 미제작':isWeapon(i)?weaponsByTier[Number(gear.drops>i)][i]:armorNames[i-3])+(gear.up[i]?' +'+gear.up[i]:'')
+function item(i){
+ const piece=gear.pack&&worn(isWeapon(i)?0:2,i)
+ if(piece)return itemLabel(piece)
+ if(!gear.pack&&gear.tiers[i]>=0)return craftedName(i,gear.tiers[i])
+ return (i>=5?slots[i]+' · 미제작':isWeapon(i)?weaponsByTier[Number(gear.drops>i)][i]:armorNames[i-3])+(gear.up[i]?' +'+gear.up[i]:'')
+}
 function stats(i=state.arm,armor=gear.armor,relic=gear.relic,socket=gear.socket){
+ if(gear.pack)return kit(i,relic,socket)
  const [power,shield,,,energy]=stoneStats(socket)
  const [,,,atk=0,def=0,mp=0]=recipes[relic]||[]
  const [bossAtk,bossDef]=gear.bossSlots?bossStats():[0,0]
@@ -401,6 +357,7 @@ function stats(i=state.arm,armor=gear.armor,relic=gear.relic,socket=gear.socket)
 }
 function incoming(hit,action,weapon){
  const base=Math.max(0,hit-stats(weapon).defense)
+ if(gear.pack)return reduceHit(action===1&&weapon===1?0:action===1&&weapon===0?Math.max(0,base-15):action===1&&weapon===7?Math.ceil(base*.5):base,action,kit(weapon))
  if(action===2)return Math.ceil(base*.15)
  if(action===1&&weapon===7)return Math.ceil(base*.5)
  if(action===1&&weapon<2)return weapon===1?0:Math.max(0,base-15)
@@ -414,14 +371,10 @@ function summary(next){
  }).join('')+'</div>'
 }
 function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
+ if(tab!==2)return warehouse(tab,rank)
+ workTab=2
  modal.close()
- const list=tab===0?weaponIds:[3,4]
- const rows=tab===3?'':tab<2?list.map(i=>{
- if(tab===0&&!ownedWeapon(i))return row(i,slots[i],arms[i][1]+' · '+arms[i][5],false,'inspectPlan('+i+','+rank+')','제작')
- const equipped=isWeapon(i)?state.arm===i:gear.armor===i-3
- const note=isWeapon(i)?arms[i][1]+' · 일반 피해 '+stats(i).attack:'피해 감소 '+((i-3)*3+gear.up[i]+gearBonus(i))+' · 시작 기력 '+(5-i)
- return row(i,item(i)+' '+qualityName(qualityAt(i)),note,equipped,'inspectItem('+i+')')
- }).join(''):recipes.map(([name,a,b],i)=>row(9,name,stone(a)+' + '+stone(b),gear.relic===i,'inspectGem('+i+')',gear.owned.includes(i)?'보유':gear.gems[a]&&gear.gems[b]?'제작 가능':'미보유')).join('')
+ const rows=recipes.map(([name,a,b],i)=>row(9,name,stone(a)+' + '+stone(b),gear.relic===i,'inspectGem('+i+')',gear.owned.includes(i)?'보유':gear.gems[a]&&gear.gems[b]?'제작 가능':'미보유')).join('')
  flow.innerHTML=`<section id="smith">
  <header><button onclick="page('hub')" aria-label="돌아가기">‹</button>장비 공방<small>가루　<strong>${gear.dust}</strong></small></header>
  <figure><h2>장비 관리</h2></figure>
@@ -429,34 +382,16 @@ function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
  <div class="loadout">${item(state.arm)}　/　${item(3+gear.armor)}　/　${recipes[gear.relic]?.[0]||'장신구 없음'}${gear.socket<0?'':'<br>'+stone(gear.socket)+' '+grades[gear.cutStones[gear.socket].rank]+'급 마석'}</div>
  <button class="bossLink" onclick="bossForge()">◆　보스 장비 제작 · 증표 교환　›</button>
  <button class="lookButton" onclick="appearance()">✧　AI 외형 변경　›</button>
- <div class="tabs">${['무기','방어구','마석 조합','제작'].map((a,i)=>`<button class="${tab===i?'on':''}" onclick="smith(${i})">${a}</button>`).join('')}</div>
- ${tab===2?stoneBench():''}
- ${tab===3?craftPanel(rank):'<div class="items">'+rows+'</div>'}
- <small>${tab===3?'구역마다 광석과 가죽을 하나씩 얻고, 보스에게서 핵을 하나 더 얻습니다.':tab===2?'서로 다른 마석 두 개를 조합해 장신구를 만드세요. 한 번에 하나만 장착할 수 있습니다.':'몬스터를 처치해 얻은 마석 가루로 +5까지 강화합니다. 제작 탭에서 게이트 재료로 상위 장비를 만들 수 있습니다.'}</small></section>`
+ <div class="tabs">${['장비','가방','마석 조합','제작'].map((a,i)=>`<button class="${tab===i?'on':''}" onclick="smith(${i})">${a}</button>`).join('')}</div>
+ ${stoneBench()}
+ <div class="items">${rows}</div>
+ <small>서로 다른 마석 두 개를 조합해 장신구를 만드세요. 한 번에 하나만 장착할 수 있습니다.</small></section>`
  motes(flow.querySelector('figure'),16)
  window.scrollTo(0,0)
 }
 function row(i,name,note,on,action,status='비교'){
  const path=['M4 20L9 15M5 11L13 19M8 14L17 4L22 2L20 7L10 17','M3 21L7 17M4 13L11 20M7 16L10 8L21 3L16 14L9 18Z','M3 21L9 15M3 11L13 21M6 14L16 2H22V8L11 18Z','M8 3L12 7L16 3L22 7L19 12L17 10V21H7V10L5 12L2 7Z','M12 2L21 6Q21 18 12 22Q3 18 3 6Z','M3 3Q18 5 21 21L3 3ZM4 20L20 4M14 4H20V10','M5 13V6Q5 3 9 5V3H13V5H17V7H20V14L16 18V22H7V18L3 14V10H6M7 18H16M9 5V10M13 5V10M17 7V11','M3 20L13 10M5 6L9 2L22 15L18 19Z','M3 21L15 9M13 3L21 2L20 10L13 9ZM4 16L8 20','M12 2L21 10L12 22L3 10ZM12 2L9 10L12 22L15 10ZM3 10H21'][i]
  return `<button onclick="${action}" class="${on?'on':''}"><svg class="glyph" viewBox="0 0 24 24"><path d="${path}"/></svg><span>${name}<small>${note}</small></span><small>${on?'장착 중':status} 〉</small></button>`
-}
-function inspectItem(i){
- const blade=isWeapon(i),cost=gear.up[i]+1,active=blade?state.arm===i:gear.armor===i-3
- const next=blade?stats(i):stats(state.arm,i-3)
- show(`<h3>${item(i)} ${qualityName(qualityAt(i))}</h3>${summary(next)}${gear.tiers[i]<0?'':'<p>'+optionName(i)+' +'+qualityPower(i)+'</p>'}<p>${blade?arms[i][1]+' · 피해 '+(arms[i][3]+next.bonus+qualityPower(i)+stoneStats()[3])+' · 기력 '+arms[i][4]+'<br>'+arms[i][5]:'장비의 피해 감소는 방어 행동보다 먼저 적용됩니다.'}</p>
- <button ${active?'disabled':''} onclick="equip(${i})">${active?'장착 중':'장착하기'}</button>
- <button ${cost>5||gear.dust<cost?'disabled':''} onclick="upgrade(${i})">${cost>5?'최대 강화':'강화 · '+(blade?'피해 +2':'피해 감소 +1')+'　가루 '+gear.dust+'/'+cost}</button>`)
-}
-function equip(i){
- if(isWeapon(i)&&!ownedWeapon(i))return
- if(isWeapon(i))state.arm=i
- else gear.armor=i-3
- persist();smith(isWeapon(i)?0:1)
-}
-function upgrade(i){
- const cost=gear.up[i]+1
- if(cost>5||gear.dust<cost)return
- gear.dust-=cost;gear.up[i]++;persist();smith(isWeapon(i)?0:1);inspectItem(i)
 }
 function inspectGem(i){
  const [name,a,b,x,y,z=0]=recipes[i],owned=gear.owned.includes(i),active=gear.relic===i

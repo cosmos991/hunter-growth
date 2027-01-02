@@ -18,7 +18,7 @@ function raidSpec(rank){
  const [name,id,el,hpScale,atk,type,heavy]=raidBosses[rank]
  const hp=Math.round((255+rank*52+rank*rank*7+beasts[id][1]+5)*hpScale)
  const phases=rank===6?[75,50,25]:rank>=3?[70,30]:[50]
- return {rank,name,type,heavy,atk,phases,boss:{id,el,hp,power:rank+1},
+ return {rank,name,type,heavy,atk,phases,boss:{id,el,hp,power:rank+1+Math.min(14,3*rank)},
  report:{rank,risk:Math.min(5,rank+2),potential:5,chance:0,penalty:0,surge:false},phase:0}
 }
 // Spend the closest eligible grade first, only on victory.
@@ -45,7 +45,7 @@ function raidHall(rank=hunterRank()){
  const a=raidSpec(rank),s=raidStock(rank),d=dailyRuns(),blocked=raidBlocked(rank)
  show(`<section class="raidHall"><h3>게이트 레이드 <small>오늘 ${d.attempts}/2회 도전 · ${+d.victory}/1회 성공</small></h3>
  ${raidTabs(rank,'raidHall')}
- <div class="raidCover">${sprite(a.boss.id)}<div><small>${grades[rank]}급 · ${a.type}</small><h3>${a.name}</h3>${stone(a.boss.el)} · HP ${a.boss.hp}<br>${a.phases.length+1}페이즈 · 공격 ×${a.atk}</div></div>
+ <div class="raidCover">${sprite(a.boss.id)}<div><small>${grades[rank]}급 · ${a.type}</small><h3>${a.name}</h3>${stone(a.boss.el)} · HP ${a.boss.hp}<br>${a.phases.length+1}페이즈 · 공격 ×${a.atk} · 위력 +${a.boss.power}</div></div>
  <p>${a.heavy}에 주의하세요. 체력 ${a.phases.join(' · ')}%에서 공격 순서가 바뀌어요. 강공격을 방어하면 보스 체력의 3%를 반격합니다.</p>
  <strong>도전권 ${s.tickets}장　·　충전 ${s.progress}/${ticketSteps[rank]}</strong>
  <progress value="${s.progress}" max="${ticketSteps[rank]}"></progress>
@@ -98,6 +98,7 @@ function endRaid(outcome,allyReward=''){
   result='<strong>'+a.name+' 전리품</strong><p>'+drops.map((n,i)=>n?raidParts[i]+' ×'+n:'').filter(Boolean).join(' · ')+'</p>'+grades[a.ticket]+'급 도전권 −1 · 보유 '+paid.tickets+'장'+(title?'<br>칭호 획득 · '+title[1]:'')
  }
  state.arm=w
+ if(win&&gear.pack)result+=rollDrop(a.rank)+rollDrop(a.rank)
  if(outcome==='lost')career.injured=true
  if(partner())remember(partner(),'레이드',a.name+(win?' 토벌 성공':' 토벌 중 철수'),0,win?2:0)
  delete career.raid
@@ -119,7 +120,7 @@ function lineTurn(){
  if(!h||!line.hp||t>=15)return endLine(!!h&&line.hp>0)
  if(!e){
   line.wave++
-  stage=(stage+1)%3;e=max();spawn()
+  stage=(stage+1)%3;if(gear.pack)encounter={revived:encounter.revived};e=max();spawn()
   historyLines.push(enemy()+' 증원')
  }
  t++;busy=false;k=0;turnPlan=null;persist();render()

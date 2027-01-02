@@ -34,13 +34,14 @@ export function supportStats({rank,blade,trust=0,training={}}){
 }
 
 // Project the hunter's action first. Both the preview and resolution use this plan.
-export function planSupport({hp,enemyHp,hit,turn,rank,blade,trust,training,order='auto',heals=2,shieldReady=1,weakHealing=false}){
+export function planSupport({hp,maxHp=100,attackPct=0,skillPct=0,enemyHp,hit,turn,rank,blade,trust,training,order='auto',heals=2,shieldReady=1,weakHealing=false}){
  const burst=turn%3===0
  const stats=supportStats({rank,blade,trust,training})
- const power=burst?stats.burst:stats.attack
+ const power=Math.round((burst?stats.burst:stats.attack)*(1+(attackPct+(burst?skillPct:0))/100))
+ stats.heal=Math.round(stats.heal*(1+skillPct/100));stats.shield=Math.round(stats.shield*(1+skillPct/100))
  const attack={kind:'attack',amount:power,target:{hp:enemyHp},name:blade?(burst?'결계 파열':'섬광 베기'):(burst?'빙결 일제사격':'서리 화살')}
- const shield={kind:'shield',amount:Math.min(hit,stats.shield),target:{hp,maxHp:100,incoming:hit},name:blade?'반월 결계':'빙벽'}
- const heal={kind:'heal',amount:Math.min(100-hp,weakHealing?Math.floor(stats.heal*2/3):stats.heal),target:{hp,maxHp:100},name:'응급 처치'}
+ const shield={kind:'shield',amount:Math.min(hit,stats.shield),target:{hp,maxHp,incoming:hit},name:blade?'반월 결계':'빙벽'}
+ const heal={kind:'heal',amount:Math.min(maxHp-hp,weakHealing?Math.floor(stats.heal*2/3):stats.heal),target:{hp,maxHp},name:'응급 처치'}
  const trait=training?.trait
  if(trait){
   if(trait.stat==='burst'&&burst||trait.stat==='attack'&&!burst)attack.name=trait.skill
