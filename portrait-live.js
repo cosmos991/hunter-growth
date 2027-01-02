@@ -54,7 +54,7 @@ const portraitLive=(()=>{
   const image=new Image(),count=index>=9?2:3
   const layers=portraitLayers(src),url=layers?.actor||src
   image.src=builtin?['radiant','ember','dawn','founders'][Math.floor(index/3)]+'.png':url
-  await image.decode()
+  const [,file]=await Promise.all([image.decode(),builtin?null:fetch(url).then(r=>r.blob())])
   // Match the coordinate space of the live editor for full-size originals.
   const fit=Math.min(1,1024/image.naturalWidth,1536/image.naturalHeight)
   const width=builtin?512:Math.max(1,Math.round(image.naturalWidth*fit)),height=builtin?1024:Math.max(1,Math.round(image.naturalHeight*fit))
@@ -63,7 +63,6 @@ const portraitLive=(()=>{
   const art=surface(w,h),ctx=art.getContext('2d',{willReadFrequently:true})
   if(builtin)ctx.drawImage(image,(index>=9?index-9:index%3)*image.width/count,0,image.width/count,image.height,0,0,w,h)
   else ctx.drawImage(image,0,0,w,h)
-  const file=builtin?null:await (await fetch(url)).blob()
   const id=builtin?src:await portraitDigest(file)
   let setting=storedRig(storyId,id,width,height)
   if(!setting){
@@ -154,7 +153,7 @@ const portraitLive=(()=>{
     }
     item.player=player
     if(!animation)animation=requestAnimationFrame(tick)
-   }).catch(err=>console.warn('라이브 일러스트 준비 실패',err))
+   }).catch(err=>{if(players.get(src)===item&&item.nodes.some(el=>el.isConnected))console.warn('라이브 일러스트 준비 실패',err)})
   }
  }
  function schedule(){
