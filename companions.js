@@ -302,14 +302,17 @@ function previewCompanion(key){
  const {c}=entry,card=entry.card??c.card,founder=entry.founder??founderIndex(c)
  const picture=companionArt(c,card)
  const preset=card!=null&&card<baseCount?card:founder>=0?9+founder:-1
+ openPortraitStudio(c.name,picture,preset,'동료 관리로')
+}
+function openPortraitStudio(name,picture,preset,backLabel){
  const dialog=document.createElement('dialog'),frame=document.createElement('iframe'),back=document.createElement('button')
  dialog.style.cssText='padding:0;width:min(100vw,540px);max-width:100vw;max-height:100dvh;background:#091427;border:0'
  frame.style.cssText='display:block;width:100%;height:calc(100dvh - 56px);border:0'
- frame.title=c.name+' 라이브'
+ frame.title=name+' 라이브'
  const layers=portraitLayers(picture)
- frame.onload=()=>frame.contentWindow?.postMessage({type:'portrait',name:c.name,src:layers?.actor||picture?.sprite||picture,background:layers?.bg,preset},location.origin)
+ frame.onload=()=>frame.contentWindow?.postMessage({type:'portrait',name,src:layers?.actor||picture?.sprite||picture,background:layers?.bg,preset},location.origin)
  frame.src='harin/?studio=1'
- back.textContent='‹ 동료 관리로 돌아가기'
+ back.textContent='‹ '+backLabel+' 돌아가기'
  back.onclick=()=>dialog.close()
  dialog.onclose=()=>{dialog.remove();portraitLive.refresh()}
  dialog.append(frame,back);document.body.append(dialog);dialog.showModal()

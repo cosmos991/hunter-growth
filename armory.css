@@ -1,0 +1,70 @@
+#flow:has(>#smith.armory){padding:0;background:#071021}
+#flow #smith.armory{--bar:clamp(42px,6dvh,54px);gap:0;grid-template-columns:minmax(0,1fr);color:#f1f7ff}
+#flow #smith.equipped{height:min(100dvh,1000px);min-height:540px;grid-template-rows:var(--bar) auto minmax(214px,1fr) auto auto;padding-bottom:env(safe-area-inset-bottom)}
+#flow #smith.armory header{margin:0;height:var(--bar);padding:0 8px;display:flex;gap:4px;font-size:17px;font-weight:750;background:#091326;white-space:nowrap}
+#flow #smith.armory header button{background:none;border:none;padding:0;min-height:38px;min-width:32px;color:white}
+#flow #smith.armory .wallet{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.wallet span{display:flex;align-items:center;gap:3px;padding:3px 6px 3px 3px;border-radius:6px;background:#101e36;border:1px solid #27415c}
+.wallet span:before{content:'';width:18px;height:18px;background:url(arm-items.webp) 100% 100%/400%}
+.wallet span+span:before{filter:hue-rotate(69deg)}
+#flow #smith.armory .tabs{top:var(--bar);padding:0;gap:0;border-bottom:1px solid #304365}
+#flow #smith.armory .tabs button{min-height:40px;border-radius:0;background:none;border:0;color:#93a8c6;font-size:14px}
+#flow #smith.armory .tabs .on{color:#9aecff;background:linear-gradient(transparent,#0c88cf45);box-shadow:inset 0 -2px #55dbff}
+.armoryStage{position:relative;container-type:size;isolation:isolate;background:#071022}
+#flow #smith .heroStand{position:absolute;inset:0 0 32px;width:100%;background:url(arm-hero.webp) center top/auto 100% no-repeat;border:none;padding:0;border-radius:0;overflow:hidden}
+#flow #smith .heroStand.custom{background-image:url(arm-hall.webp);background-size:cover}
+.heroStand .sharedPortrait{position:absolute;inset:0;margin:auto;width:min(100%,74cqh);background:center/contain no-repeat;overflow:hidden}
+.heroStand .liveFrame{object-fit:contain}
+.armoryStage .hubLive{position:absolute;top:5px;right:24%}
+.armoryStage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 82%,#071021 96%),linear-gradient(90deg,#060e20b3,transparent 30% 70%,#060e20b3);z-index:1}
+.gearRail{position:absolute;left:4%;inset-block:3% 9%;display:grid;align-items:center;grid-template-rows:repeat(4,1fr);z-index:2}
+.gearRail+.gearRail{left:auto;right:4%}
+.gearArt{display:block;aspect-ratio:1;background:url(arm-items.webp) 0 0/400% 400%;border-radius:inherit}
+#flow #smith .gearSlot{display:grid;place-items:center;position:relative;width:min(17cqw,19cqh);aspect-ratio:1;min-height:0;padding:2px;border:1px solid var(--hue);border-radius:12px;background:#081629e6;color:#acc8e6;box-shadow:0 3px 10px #010616,0 0 12px color-mix(in srgb,var(--hue) 34%,transparent),inset 0 0 10px #2172a755}
+.gearSlot .gearArt{width:100%;box-shadow:inset 0 0 14px color-mix(in srgb,var(--hue) 38%,transparent)}
+.gearSlot svg,.gearRead svg{width:50%;stroke:#6586ab;stroke-width:1.45;fill:none}
+#flow #smith .gearSlot small{font-size:10px;line-height:1;color:#abc3df}
+.gearSlot em,.relicCell em{position:absolute;right:1px;bottom:1px;padding:1px 5px;border-radius:6px;background:#020915d9;font:800 12px system-ui;color:white}
+.gearSlot[aria-pressed=true]:after{content:'';position:absolute;inset:-5px;border:2px solid #ffe097;border-radius:14px;box-shadow:0 0 10px #ffb13499,inset 0 0 8px #ffb13488;pointer-events:none}
+.armPresets{position:absolute;bottom:3px;width:100%;display:flex;justify-content:center;gap:6px;z-index:2}
+#flow #smith .armPresets button{padding:0 8px;min-height:31px;min-width:34px;border-radius:7px;color:#b0c6e2;font-size:12px;background:#0f2038bd;border:1px solid #344966}
+#flow #smith .armPresets .saved{color:#84edff;border-color:#48ccef;background:#123357}
+#flow #smith .armStats{display:grid;grid-template-columns:repeat(4,1fr);padding:0;align-items:center;height:clamp(48px,7.7dvh,74px);border:0;border-radius:0;background:linear-gradient(#091326,#101e34);color:#b5cae4;font-size:12px}
+.armStats i{color:#63dfff;font:16px system-ui}
+.armStats span+span{border-left:1px solid #283e59}
+.armStats b{display:block;font-size:clamp(15px,2.25dvh,21px);color:white;font-variant-numeric:tabular-nums}
+.gearDetail{position:relative;display:grid;align-content:space-evenly;padding:0 4%;min-height:clamp(160px,26dvh,238px);background:radial-gradient(ellipse at left top,color-mix(in srgb,var(--hue) 12%,#0b162a),transparent 72%),#081225;border-top:1px solid #354862}
+#flow #smith .gearRead{display:grid;align-items:center;grid-template-columns:clamp(56px,9dvh,82px) 1fr auto;gap:14px;text-align:left;padding:0;background:none;font-size:24px;border:none;color:#bcd2ed}
+.gearRead .gearArt{border-radius:11px;border:1px solid var(--hue);width:100%}
+.gearRead svg{justify-self:center}
+.gearRead strong{font-size:clamp(16px,2.3dvh,21px);color:var(--hue);display:block;line-height:1.2}
+#flow #smith .gearRead small{display:flex;align-items:center;gap:10px;color:#c0d3ea;font-size:12px;margin-top:3px;font-weight:500}
+.gearRead small i{flex:1;height:5px;background:linear-gradient(90deg,var(--hue) var(--q),#29364f var(--q));border-radius:4px}
+.gearMods{display:flex;align-items:center;justify-content:space-evenly;border-top:1px solid #32415b;color:#afd6f5;font-size:12px;padding-top:clamp(5px,1dvh,12px)}
+.gearActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#flow #smith .gearActions button{min-height:clamp(40px,6dvh,54px);border:1px solid #466589;color:#edf6ff;background:linear-gradient(#233b5b,#14263f);border-radius:10px;font-size:15px}
+#flow #smith .gearActions button+button{background:linear-gradient(110deg,#0577e7,#10b2e6);border-color:#64dfff;box-shadow:inset 0 0 12px #91f4ff35,0 0 14px #0786e82e}
+.workBody{padding:12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.workBody .piece .gearArt{width:34%;flex:none;border-radius:6px}
+#flow #smith .workBody .pieceGrid:has(.relicCell){grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+#flow #smith .piece.relicCell{display:block;position:relative;text-align:center;padding:3px 3px 6px;border-radius:10px}
+#flow #smith .relicCell .gearArt{width:100%}
+.relicCell em{top:4px;bottom:auto;right:4px;font-size:10px}
+.relicCell b{display:block;margin:4px 0 2px;font-size:11px}
+.statCard .gearArt{float:right;width:54px;border-radius:8px}
+.newPiece .gearArt{width:102px;border-radius:14px;position:relative;box-shadow:0 0 24px var(--hue)}
+.statCard.forgeGlow{position:relative}
+.boostNote{position:absolute;top:0;left:50%;transform:translate(-50%,-40%);background:#112139;border:1px solid #ffe4a2;color:#ffe4a2;border-radius:18px;padding:6px 16px;pointer-events:none;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+ .forgeGlow .gearArt{animation:gearBurst .78s ease-out}
+ .boostNote{animation:gearLift 1.15s ease-out forwards}
+ @keyframes gearBurst{35%{filter:brightness(2.6);transform:scale(1.1) rotate(-6deg);box-shadow:0 0 22px 5px var(--hue)}}
+ @keyframes gearLift{0%{opacity:0;translate:0 20px}25%,75%{opacity:1}100%{opacity:0;translate:0 -24px}}
+}
+@media(max-width:355px){#flow #smith.armory header{font-size:15px;padding:0 3px}.wallet span{padding:2px}.gearMods{font-size:11px}#flow #smith .gearActions button{font-size:13px}}
+
+.materials svg{stroke:var(--tier,#8fdaff);fill:color-mix(in srgb,var(--tier,#8fdaff) 15%,transparent);filter:drop-shadow(0 0 4px var(--tier,#4496bd))}
+.heroStand .sharedPortrait:has(.liveFrame){background-image:none!important}
+.heroStand .sharedPortrait .liveFrame{object-position:center}
+#flow #smith .liveSwitch{min-height:30px}
+@media(prefers-reduced-motion:no-preference){#flow>#smith.armory{animation:appear .2s ease-out}}

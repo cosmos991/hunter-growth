@@ -4,10 +4,91 @@ function pieceIcon(x){
  const paths=['M4 20L10 14M4 12L12 20M8 14L18 3H21V6L10 16','M4 19V10Q12 -4 20 10V19L15 21V14L19 11H5L9 14V21Z','M3 5L12 2L21 5V11Q21 18 12 22Q3 18 3 11Z M12 3V21','M6 20L3 10L7 12V5H10V3H14V5H18V8H21L18 20Z M6 17H18','M9 3H19V16L21 21H3V17L10 13Z M10 7H18','M3 3L12 14L21 3M8 17L12 13L16 17L12 22Z','M5 14A7 7 0 1 0 19 14A7 7 0 1 0 5 14 M8 5L12 2L16 5L12 9Z']
  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[x.slot]}"/></svg>`
 }
-function pieceCard(x,s,compact=false){
- const label=parts8[s]+(s>=6?' '+(s-5):'')
- return `<button class="piece" style="--hue:${x?hues[x.tier]:'#7690a8'}" onclick="${x?'pieceInfo('+x.id+')':'openSlot('+Math.min(6,s)+')'}">${pieceIcon(x||{slot:Math.min(6,s)})}<span><small>${compact?(x.lock?'◆ ':'')+rarityNames[x.tier]+' · '+x.q+'%'+(inUse(x)?' · 장착':''):label+(x?' · '+rarityNames[x.tier]:'')}</small><b>${x?grades[x.r]+' '+itemLabel(x):s===0?slots[state.arm]:s===2?armorNames[gear.armor]:'＋ 선택'}</b></span></button>`
+let selectedSlot=0
+function gearArt(x){
+ const k=x.kind===9?[0,7,8,10,11,12,13+(x.id%2||0)][x.slot]:[0,1,2,8,9,3,4,5,6][x.kind]
+ return `<i aria-hidden="true" class="gearArt" style="background-position:${k%4*100/3}% ${Math.floor(k/4)*100/3}%"></i>`
 }
+function pieceCard(x){
+ return `<button class="piece relicCell" style="--hue:${hues[x.tier]}" onclick="pieceInfo(${x.id})">
+ ${gearArt(x)}<em>${x.lock?'◆ ':''}${inUse(x)?'장착':grades[x.r]+'급'}</em>
+ <b>${itemLabel(x)}</b><small>${rarityNames[x.tier]} · ${x.q}%</small></button>`
+}
+function armoryHeader(tab){
+ return `<header><button onclick="page('hub')" aria-label="돌아가기">‹</button>장비 공방
+ <button class="wallet" onclick="workMenu()"><span>가루 ${gear.dust}</span><span>파편 ${bag.shards}</span></button>
+ <button onclick="workMenu()" aria-label="공방 메뉴">⋯</button></header>
+ <div class="tabs">${['장비','가방 '+bag.items.length,'마석','제작'].map((name,i)=>`<button class="${tab===i?'on':''}" onclick="${i===1?'openSlot(-1)':'warehouse('+i+')'}">${name}</button>`).join('')}</div>`
+}
+function workMenu(){
+ show(`<h3>장비 공방</h3><p>가방 ${bag.items.length}/100 · 마석 가루 ${gear.dust} · 파편 ${bag.shards}</p>
+ <button onclick="buildSheet()">상세 능력치</button><button onclick="presetMenu()">장비 · 스킬 프리셋</button>
+ <button onclick="training()">기본 장비</button><button onclick="bossForge()">보스 세트 제작 · 증표 교환</button>
+ <button onclick="heroArtMenu()">공방 일러스트 변경</button><button onclick="appearance()">AI 전투 외형 변경</button>
+ <button onclick="lootGuide()">드롭 확률 · 가공과 전투 안내</button>`)
+}
+function heroStudio(){
+ const url=portraitFiles.get(customArt.armoryHero?.originalId)?.url
+ if(url)openPortraitStudio(state.name||'주인공',url,-1,'장비 공방으로')
+}
+function heroArtMenu(){
+ show(`<h3>공방 일러스트</h3><p>투명 배경의 전신 그림을 추천해요. 전투 이미지는 그대로 유지됩니다.</p>
+ <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="주인공 일러스트" onchange="changeHero(this)">
+ <p role="status"></p>${portraitFiles.has(customArt.armoryHero?.originalId)?'<button onclick="heroStudio()">라이브 정밀 조정</button>':''}${customArt.armoryHero?'<button onclick="changeHero(null)">기본 일러스트로 복원</button>':''}`)
+}
+async function changeHero(input){
+ if(input&&!input.files.length)return
+ const status=modal.querySelector('[role=status]')
+ let data
+ if(input)input.disabled=true
+ try{
+  data=input?await portraitData(input.files[0]):null
+  if(!status.isConnected||!modal.open){if(data)releasePortrait(data);return}
+  savePortraitKey('armoryHero',data)
+  data=null
+  warehouse(0)
+ }catch(err){if(data)releasePortrait(data);status.textContent=err.message;if(input)input.disabled=false}
+}
+function gearSlot(s){
+ const x=worn(s),basic=s===0?state.arm:s===2?gear.armor+3:null
+ const name=parts8[s]+(s>=6?' '+(s-5):'')
+ const up=x?x.up:gear.up[basic]
+ return `<button class="gearSlot" aria-label="${name} ${x?itemLabel(x):basic!=null?item(basic):'미장착'}" aria-pressed="${s===selectedSlot}" data-slot="${s}" style="--hue:${x?hues[x.tier]:basic!=null?'#84bafa':'#466486'}" onclick="selectGear(${s})">
+ ${x||basic!=null?gearArt(x||{kind:basic}):pieceIcon({slot:Math.min(6,s)})+'<small>'+name+'</small>'}
+ ${up?'<em>+'+up+'</em>':''}</button>`
+}
+function selectGear(s){
+ selectedSlot=s
+ flow.querySelectorAll('.gearSlot').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.slot===s))
+ flow.querySelector('.gearDetail').outerHTML=gearDetail()
+}
+function gearDetail(){
+ const s=selectedSlot,x=worn(s),k=s===0?state.arm:s===2?3+gear.armor:null
+ const slot=Math.min(s,6),label=parts8[s]+(s>=6?' '+(s-5):'')
+ const affixes=x?.mods.slice(0,2).map(([key,n])=>affixBook[key][0]+' +'+modValue(key,n))||[]
+ const info=x?'pieceInfo('+x.id+')':k!=null?'training()':'openSlot('+slot+')'
+ return `<div class="gearDetail" style="--hue:${x?hues[x.tier]:'#93d5ff'}">
+ <button class="gearRead" onclick="${info}">
+ ${x||k!=null?gearArt(x||{kind:k}):pieceIcon({slot})}
+ <span><strong>${x?itemLabel(x):k!=null?item(k):label+' 미장착'}</strong>
+ <small>${x?grades[x.r]+'급 · '+rarityNames[x.tier]+'　'+bySlot[slot]+' +'+baseValue(x):k!=null?'기본 '+label+' · 기본 장비 변경':'가방에서 장비 선택'}</small>
+ ${x?`<small>품질 ${x.q}%<i style="--q:${x.q}%"></i></small>`:''}</span>›</button>
+ <div class="gearMods">${affixes.length?affixes.map(v=>'<span>✦ '+v+'</span>').join('')+(x.mods.length>2?' 외 '+(x.mods.length-2)+'개':''):x?'추가 옵션 없음 · 장비를 눌러 가공하기':'제작 시 품질과 추가 옵션이 무작위로 결정돼요.'}</div>
+ <div class="gearActions"><button onclick="openSlot(${slot})">장비 ${x||k!=null?'교체':'선택'}</button>
+ ${x?`<button onclick="processItem(${x.id},'quick')" ${x.up>=10||gear.dust<=x.up?'disabled':''}>${x.up>=10?'최대 강화':'강화　·　가루 '+(x.up+1)}</button>`:
+ '<button onclick="warehouse(3)">장비 제작</button>'}</div></div>`
+}
+function armoryView(){
+ const a=kit(),url=portraitFiles.get(customArt.armoryHero?.originalId)?.url
+ return `<div class="armoryStage">
+ <button class="heroStand ${url?'custom':''}" aria-label="공방 일러스트 변경" onclick="heroArtMenu()">${url?`<span class="sharedPortrait" style="background-image:url('${url}')"></span>`:''}</button>
+ <div class="hubLive"></div>
+ ${[[0,1,2,3],[5,6,7,4]].map(slots=>'<div class="gearRail">'+slots.map(gearSlot).join('')+'</div>').join('')}
+ <div class="armPresets"><button onclick="presetMenu()">프리셋</button>${[0,1,2].map(i=>`<button class="${bag.presets[i]?'saved':''}" onclick="${bag.presets[i]?'presetAction('+i+',1)':'presetMenu()'}">${i+1}</button>`).join('')}</div></div>
+ <button class="armStats" onclick="buildSheet()">${[['⚔','공격',a.attack],['⬡','방어',a.defense],['♥','체력',a.hp],['✧','치명',a.crit+'%']].map(([icon,name,v])=>`<span><i>${icon}</i> ${name}<b>${v}</b></span>`).join('')}</button>
+ ${gearDetail()}`
+}
+
 function openSlot(s){bagFilter=s;warehouse(1)}
 function inUse(x){return Array.from({length:8},(_,i)=>worn(i)).includes(x)}
 function inventoryView(){
@@ -15,33 +96,28 @@ function inventoryView(){
  return `<div class="workRow"><select aria-label="부위" onchange="openSlot(+this.value)">${['전체',...parts8.slice(0,7)].map((name,i)=>`<option value="${i-1}" ${bagFilter===i-1?'selected':''}>${name}</option>`).join('')}</select>
  <select aria-label="정렬" onchange="bagOrder=+this.value;warehouse(1)">${['희귀도순','등급순','최신순'].map((name,i)=>`<option value="${i}" ${bagOrder===i?'selected':''}>${name}</option>`).join('')}</select><button onclick="scrapView()">일괄 분해</button></div>
  ${bag.overflow.length?'<small>임시 보관 '+bag.overflow.length+'개 · 빈칸이 생기면 순서대로 이동합니다.</small>':''}
- ${list.length?'<div class="pieceGrid">'+list.map(x=>pieceCard(x,x.slot,true)).join('')+'</div>':'<p>이 부위의 장비가 없어요. 제작 탭에서 원하는 부위를 만들어 보세요.</p>'}`
+ ${list.length?'<div class="pieceGrid">'+list.map(x=>pieceCard(x)).join('')+'</div>':'<p>이 부위의 장비가 없어요. 제작 탭에서 원하는 부위를 만들어 보세요.</p>'}`
 }
 function workshopView(r){
  const plans=[...weaponIds.map(i=>[0,i]),[2,3],[2,4],...[1,3,4,5,6].map(s=>[s,9])]
  return `<section id="plans"><div class="tierPick">${Array.from(grades,(g,i)=>`<button style="--tone:${tierColors[i]}" aria-pressed="${i===r}" onclick="warehouse(3,${i})">${g}</button>`).join('')}</div>
  ${materialStrip(r)}<small>제작할 때마다 품질 1~100%와 옵션을 새로 뽑습니다.</small>
- <div class="pieceGrid">${plans.map(([s,i])=>`<button class="piece" style="--hue:${tierColors[r]}" onclick="blueprint(${s},${i},${r})">${pieceIcon({slot:s})}<span><small>${canPay(gear.stock[r],bill(s,i,r))?'제작 가능':'재료 부족'}</small>${i===9?parts8[s]:slots[i]}</span></button>`).join('')}</div></section>`
+ <div class="pieceGrid">${plans.map(([s,i])=>`<button class="piece" style="--hue:${tierColors[r]}" onclick="blueprint(${s},${i},${r})">${gearArt({slot:s,kind:i})}<span><small>${canPay(gear.stock[r],bill(s,i,r))?'제작 가능':'재료 부족'}</small>${i===9?parts8[s]:slots[i]}</span></button>`).join('')}</div></section>`
 }
 function warehouse(tab=workTab,r=workGrade,notice=''){
  const same=tab===workTab
- workTab=tab;workGrade=r
+ workGrade=r
  if(tab===2)return smith(2)
+ workTab=tab
  const y=openSubview("smith",same)
  modal.close()
- const a=kit()
- flow.innerHTML=`<section id="smith" class="workshop">
- <header><button onclick="page('hub')" aria-label="돌아가기">‹</button>장비 공방<small>가루 ${gear.dust} · 파편 ${bag.shards}</small></header>
- <figure><h2>헌터 무기고</h2></figure>
- <div class="workStats">${[['공격',a.attack],['방어',a.defense],['체력',a.hp],['치명',a.crit+'%']].map(([key,v])=>'<span>'+key+'<b>'+v+'</b></span>').join('')}</div>
- <div class="tabs">${['장비','가방 '+bag.items.length,'마석','제작'].map((label,i)=>`<button class="${tab===i?'on':''}" onclick="warehouse(${i})">${label}</button>`).join('')}</div>
+ flow.innerHTML=`<section id="smith" class="armory ${tab===0?'equipped':''}">
+ ${armoryHeader(tab)}
+ ${tab===0?armoryView():`<div class="workBody">
  ${notice?'<strong role="status">'+notice+'</strong>':''}
- ${tab===1?inventoryView():tab===3?workshopView(r):`<div class="pieceGrid">${parts8.map((_,s)=>pieceCard(worn(s),s)).join('')}</div>
- <div class="workRow"><button onclick="buildSheet()">상세 능력치</button><button onclick="presetMenu()">프리셋</button><button onclick="training()">기본 장비</button></div>
- <small>가방 ${bag.items.length}/100 · 무기 종류별로 마지막에 장착한 한 자루를 전투 중 교체할 수 있어요.</small>`}
+ ${tab===1?inventoryView():workshopView(r)}
  <button class="bossLink" onclick="bossForge()">◆　보스 세트 제작 · 증표 교환　›</button>
- <button onclick="lootGuide()">장비 드롭 확률 · 가공과 전투 안내　›</button>
- <button class="lookButton" onclick="appearance()">✧　AI 외형 변경　›</button></section>`
+ <button onclick="lootGuide()">장비 드롭 확률 · 가공과 전투 안내　›</button></div>`}</section>`
  window.scrollTo(0,y)
 }
 function buildSheet(){
@@ -99,7 +175,7 @@ function modValue(key,n){return n+(['regen','start'].includes(key)?'':'%')}
 function describe(x){
  if(!x)return '<small>기본 장비 또는 빈 슬롯</small>'
  return `<section class="statCard" style="--hue:${hues[x.tier]}">
- <small>${grades[x.r]}급 · ${rarityNames[x.tier]} · 품질 ${x.q}% · #${x.id}</small>
+ ${gearArt(x)}<small>${grades[x.r]}급 · ${rarityNames[x.tier]} · 품질 ${x.q}% · #${x.id}</small>
  <h3>${itemLabel(x)}</h3><b>${bySlot[x.slot]} +${baseValue(x)}</b>
  ${x.mods.map(([key,n],j)=>'<div class="row">'+affixBook[key][0]+(x.enchant===j?' ✦':'')+'<strong>+'+modValue(key,n)+'</strong></div>').join('')}
  ${x.art!=null?'<strong>'+arts[x.kind][x.art]+' Lv. +2</strong>':''}
@@ -115,7 +191,7 @@ function pieceInfo(id,msg='',flash=false){
  const equip=slot=>action(slot===6?'반지 1':slot===7?'반지 2':'장착','wearPiece('+id+','+slot+')')
  show(`<section class="detail">
  ${msg?'<strong role="status">'+msg+'</strong>':''}
- ${flash?`<div class="newPiece ${x.tier>=4?'pillar':''}" style="--flare:${hues[x.tier]};--hue:${hues[x.tier]}"><canvas></canvas>${x.kind===9?pieceIcon(x):forgeArt(x.kind,Math.min(4,x.tier))}</div>`:''}
+ ${flash?`<div class="newPiece ${x.tier>=4?'pillar':''}" style="--flare:${hues[x.tier]};--hue:${hues[x.tier]}"><canvas></canvas>${gearArt(x)}</div>`:''}
  ${describe(x)}
  <div class="workRow">${active?'<button onclick="removePiece('+id+')">해제</button>':equip(s)+(s===6?equip(7):'')}
  ${action(x.lock?'잠금 해제':'잠금','lockPiece('+id+')')+action('가공','processView('+id+')')}</div>
@@ -135,6 +211,7 @@ function wearPiece(id,s){
   bag.wear[s]=id
   if(s===2)gear.armor=x.kind-3
  }
+ selectedSlot=s
  persist();warehouse(0)
 }
 function removePiece(id){
@@ -172,7 +249,7 @@ function processItem(id,type,j){
  const x=lookup(id)
  if(!x)return
  let note=''
- if(type==='up'&&x.up<10&&gear.dust>x.up){gear.dust-=++x.up;note='강화 성공'}
+ if((type==='up'||(type==='quick'&&worn(selectedSlot)===x))&&x.up<10&&gear.dust>x.up){gear.dust-=++x.up;note='강화 성공'}
  else if(type==='quality'&&x.q<100&&bag.shards>=3){
   const q=1+Math.floor(Math.random()*100)
   bag.shards-=3;note='재련 '+q+'% · '+(q>x.q?'품질 상승':'기존 품질 유지');x.q=Math.max(x.q,q)
@@ -182,7 +259,15 @@ function processItem(id,type,j){
  else if(type==='in'&&x.hole&&x.gem==null&&gear.gems[j]>0){gear.gems[j]--;x.gem=j}
  else if(type==='out'&&x.gem!=null){gear.gems[x.gem]++;delete x.gem}
  else return
- persist();warehouse();processView(id,note)
+ persist();warehouse()
+ if(type!=='quick')processView(id,note)
+ if(note==='강화 성공'&&typeof document!=='undefined'){
+  const el=type==='quick'?flow.querySelector('.gearDetail'):modal.querySelector('.statCard')
+  if(!el)return
+  el.classList.add('forgeGlow')
+  el.insertAdjacentHTML('beforeend','<b role="status" class="boostNote">✦ 강화 성공　+'+x.up+'</b>')
+  setTimeout(()=>{el.querySelector('.boostNote')?.remove();el.classList.remove('forgeGlow')},1150)
+ }
 }
 function setForge(rank,notice){
  const stock=raidStock(rank),name=raidBosses[rank][0]

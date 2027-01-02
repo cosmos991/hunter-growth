@@ -389,18 +389,12 @@ function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
  workTab=2
  modal.close()
  const rows=recipes.map(([name,a,b],i)=>row(9,name,stone(a)+' + '+stone(b),gear.relic===i,'inspectGem('+i+')',gear.owned.includes(i)?'보유':gear.gems[a]&&gear.gems[b]?'제작 가능':'미보유')).join('')
- flow.innerHTML=`<section id="smith">
- <header><button onclick="page('hub')" aria-label="돌아가기">‹</button>장비 공방<small>가루　<strong>${gear.dust}</strong></small></header>
- <figure><h2>장비 관리</h2></figure>
- ${summary()}
+ flow.innerHTML=`<section id="smith" class="armory">${armoryHeader(2)}
+ <div class="workBody">${summary()}
  <div class="loadout">${item(state.arm)}　/　${item(3+gear.armor)}　/　${recipes[gear.relic]?.[0]||'장신구 없음'}${gear.socket<0?'':'<br>'+stone(gear.socket)+' '+grades[gear.cutStones[gear.socket].rank]+'급 마석'}</div>
- <button class="bossLink" onclick="bossForge()">◆　보스 장비 제작 · 증표 교환　›</button>
- <button class="lookButton" onclick="appearance()">✧　AI 외형 변경　›</button>
- <div class="tabs">${['장비','가방','마석 조합','제작'].map((a,i)=>`<button class="${tab===i?'on':''}" onclick="smith(${i})">${a}</button>`).join('')}</div>
  ${stoneBench()}
  <div class="items">${rows}</div>
- <small>서로 다른 마석 두 개를 조합해 장신구를 만드세요. 한 번에 하나만 장착할 수 있습니다.</small></section>`
- motes(flow.querySelector('figure'),16)
+ <small>서로 다른 마석 두 개를 조합해 장신구를 만드세요. 한 번에 하나만 장착할 수 있습니다.</small></div></section>`
  window.scrollTo(0,y)
 }
 function row(i,name,note,on,action,status='비교'){

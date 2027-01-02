@@ -20,7 +20,7 @@ const portraitLive=(()=>{
  function buttonState(btn){
   btn.textContent=enabled?'LIVE ON':'LIVE OFF'
   btn.setAttribute('aria-pressed',enabled)
-  btn.setAttribute('aria-label','동료 일러스트 라이브 '+(enabled?'끄기':'켜기'))
+  btn.setAttribute('aria-label','일러스트 라이브 '+(enabled?'끄기':'켜기'))
  }
  function controls(root){
   if(!root)return
@@ -118,9 +118,9 @@ const portraitLive=(()=>{
  }
  function sync(){
   const groups=new Map(),roots=new Set()
-  const top=Array.from(document.querySelectorAll('dialog[open]')).at(-1)
+  const top=Array.from(document.querySelectorAll('dialog[open]')).at(-1)||document.querySelector('.armoryStage')
   for(const el of document.querySelectorAll(selector)){
-   const root=el.closest('dialog')
+   const root=el.closest('dialog,.armoryStage')
    if(!root||root.hidden||root.closest('[hidden]')||root.matches('dialog:not([open])')||el.hidden)continue
    if(root.id==='comms'&&!!el.closest('.dramaStage')!==root.classList.contains('drama'))continue
    const src=source(el);if(!src)continue
@@ -131,7 +131,7 @@ const portraitLive=(()=>{
    groups.get(src).push(el)
   }
   for(const root of roots)controls(root)
-  document.querySelectorAll('.liveSwitch').forEach(btn=>{if(!roots.has(btn.closest('dialog')))btn.remove()})
+  document.querySelectorAll('.liveSwitch').forEach(btn=>{if(!roots.has(btn.closest('dialog,.armoryStage')))btn.remove()})
   for(const el of observed)if(!el.isConnected||!el.matches(selector)){
    observer.unobserve(el);observed.delete(el);visible.delete(el)
   }
