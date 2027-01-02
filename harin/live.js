@@ -1,5 +1,5 @@
 'use strict'
-const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d',{alpha:false})
+const $=s=>document.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d',{alpha:true})
 const {sin,cos,PI}=Math,TAU=PI*2,clamp=x=>Math.max(0,Math.min(1,x))
 let renderer,art,t=0,hit=-10,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,target=0,raf,serial=0
 const main=$('main'),picker=$('input[type=file]')
@@ -87,6 +87,7 @@ function refreshSkin(){
 }
 function eyes(amount){renderer.eyes(amount)}
 function draw(){
+ if(editing&&!testing||!editing&&(paused||rig.manual))g.clearRect(0,0,canvas.width,canvas.height)
  if(editing&&!testing){g.drawImage(art,0,0);guides();return}
  if(!editing&&(paused||rig.manual)){g.drawImage(art,0,0);return}
  renderer.draw(t,hit,target,burst)
@@ -116,7 +117,8 @@ if(window===parent){
 }else{
  window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='portrait')return
-  const {src,name,preset}=e.data
+  const {src,name,preset,background}=e.data
+  if(background?.startsWith('blob:'+location.origin+'/'))canvas.style.background='url("'+background+'") center/cover'
   if(typeof src==='string'&&(src.startsWith('blob:'+location.origin+'/')||src.startsWith('data:image/')))use(await(await fetch(src)).blob(),false,name)
   else if(names[preset])builtin(preset)
  })

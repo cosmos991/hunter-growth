@@ -84,3 +84,12 @@ html:has(#flow[data-page=hub]:not([hidden])){scroll-padding-bottom:calc(72px + e
 #teamButton.hasNews:after{content:"";position:absolute;top:5px;left:calc(50% + 10px);width:7px;height:7px;border-radius:50%;background:#ff8d87;box-shadow:0 0 5px #f78c92}
 .teamSummary{margin:10px 14px 0;font-size:12px;color:#b8cce6;overflow-wrap:anywhere}
 .teamGrid .userPortrait[style*="--thumb"]{background-image:var(--thumb)!important}
+.sceneSetup canvas{display:block;margin:10px auto;width:auto;max-width:100%;height:auto;max-height:33dvh;background:#101829;border:1px solid #395576;border-radius:12px}
+.sceneSetup .row label{position:relative;flex:1;text-align:center;padding:10px 0;background:#162a40;border:1px solid #487193;border-radius:10px;cursor:pointer;font-size:14px}
+.sceneSetup .row label small{display:block;margin-top:4px;color:#8bcadf}
+.sceneSetup .row input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sceneSetup .row label:focus-within{outline:2px solid #78dfef}
+#modal .sceneRange{display:grid;grid-template-columns:38px 1fr 48px;gap:6px;align-items:center;font-size:13px;margin:10px 0}
+#modal .sceneRange input{min-width:0;width:100%;padding:0;margin:0;accent-color:#79eedf}
+.sceneRange output{text-align:right;color:#9ff6e1}
+#modal .sceneSetup .row button{font-size:13px;padding:10px 4px;flex:1}

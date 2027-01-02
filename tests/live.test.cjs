@@ -110,3 +110,21 @@ test('battle selects only a combat sprite, regardless of illustration changes',(
  assert.equal(el.style.backgroundImage,'')
  `,{assert,storyStorage:{}})
 })
+test('hair moves transparent edges without leaving the old strand or previous frame',()=>{
+ const renderer=fs.readFileSync(__dirname+'/../harin/renderer.js','utf8')
+ const data=new Uint8ClampedArray(40*40*4)
+ const center=(20*40+20)*4
+ data[center]=data[center+3]=255
+ const ctx={getImageData:()=>({data}),putImageData(){}}
+ const art={width:40,height:40,getContext:()=>ctx}
+ const rig={unit:25,parts:{2:{on:true,soft:10,strength:200,speed:100},4:{on:false}}}
+ const warp=vm.runInNewContext(renderer+'\nhairPatch(art,rig)',{
+  art,rig,region:()=>[20,20,20,20,0],sin:Math.sin,cos:Math.cos,clamp:v=>Math.max(0,Math.min(1,v))
+ })
+ warp(ctx,.6,0)
+ assert.equal(data[center+3],0)
+ assert.ok(data.some(v=>v>0))
+ warp(ctx,0,0)
+ assert.equal(data[center+3],255)
+ assert.equal(data.filter(v=>v!==0).length,2)
+})

@@ -205,7 +205,8 @@ function manageAlly(i){
  bindPortrait('owned:'+i)
 }
 function portraitInput(key,storageKey=key){
- return `<input type="file" aria-label="초상화 선택" accept="image/png,image/jpeg,image/webp">
+ return `<button class="profileLink" onclick="sceneEditor('${key}')">배경 + 투명 캐릭터 설정</button>
+ <small>일러스트 한 장으로 교체</small><input type="file" aria-label="초상화 선택"  accept="image/png,image/jpeg,image/webp">
  <small role="status">원본은 이 브라우저에 저장돼요. 사이트 데이터를 지우면 함께 삭제돼요.</small>
  ${customArt[storageKey]?`<button onclick="setRosterPortrait('${key}',null)">기본 초상화로 복원</button>`:''}`
 }
@@ -219,12 +220,12 @@ function bindPortrait(key){
  input.onchange=()=>{if(input.files[0])setRosterPortrait(key,input.files[0])}
  modal.scrollTop=0
 }
-async function setRosterPortrait(key,file){
+async function setRosterPortrait(key,file,scene){
  const notice=modal.querySelector('[role=status]')
  let data
  try{
   notice.textContent='저장 중…'
-  data=file?await portraitData(file):null
+  data=file?await portraitData(file,scene):null
   if(!notice.isConnected||!modal.open)return releasePortrait(data)
   if(key.startsWith('owned:')){
    const c=career.contacts[Number(key.slice(6))]
@@ -305,7 +306,8 @@ function previewCompanion(key){
  dialog.style.cssText='padding:0;width:min(100vw,540px);max-width:100vw;max-height:100dvh;background:#091427;border:0'
  frame.style.cssText='display:block;width:100%;height:calc(100dvh - 56px);border:0'
  frame.title=c.name+' 라이브'
- frame.onload=()=>frame.contentWindow?.postMessage({type:'portrait',name:c.name,src:picture?.sprite||picture,preset},location.origin)
+ const layers=portraitLayers(picture)
+ frame.onload=()=>frame.contentWindow?.postMessage({type:'portrait',name:c.name,src:layers?.actor||picture?.sprite||picture,background:layers?.bg,preset},location.origin)
  frame.src='harin/?studio=1'
  back.textContent='‹ 동료 관리로 돌아가기'
  back.onclick=()=>dialog.close()

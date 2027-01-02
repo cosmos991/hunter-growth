@@ -52,7 +52,8 @@ const portraitLive=(()=>{
  async function prepare(src,small){
   const builtin=src.startsWith('base'),index=builtin?Number(src.slice(4)):-1
   const image=new Image(),count=index>=9?2:3
-  image.src=builtin?['radiant','ember','dawn','founders'][Math.floor(index/3)]+'.png':src
+  const layers=portraitLayers(src),url=layers?.actor||src
+  image.src=builtin?['radiant','ember','dawn','founders'][Math.floor(index/3)]+'.png':url
   await image.decode()
   // Match the coordinate space of the live editor for full-size originals.
   const fit=Math.min(1,1024/image.naturalWidth,1536/image.naturalHeight)
@@ -62,7 +63,7 @@ const portraitLive=(()=>{
   const art=surface(w,h),ctx=art.getContext('2d',{willReadFrequently:true})
   if(builtin)ctx.drawImage(image,(index>=9?index-9:index%3)*image.width/count,0,image.width/count,image.height,0,0,w,h)
   else ctx.drawImage(image,0,0,w,h)
-  const file=builtin?null:await (await fetch(src)).blob()
+  const file=builtin?null:await (await fetch(url)).blob()
   const id=builtin?src:await portraitDigest(file)
   let setting=storedRig(storyId,id,width,height)
   if(!setting){
@@ -82,7 +83,15 @@ const portraitLive=(()=>{
   scaleRig(rig,w/width,h/height)
   const output=surface(w,h),renderer=createPortrait(output,art,rig)
   renderer.rebuild()
-  return {output,renderer}
+  if(!layers)return {output,renderer}
+  const bg=new Image()
+  bg.src=layers.bg
+  await bg.decode()
+  const scene=surface(w,h)
+  return {output:scene,pose:layers.pose,renderer:{draw(...args){
+   renderer.draw(...args)
+   paintScene(scene,output,bg,layers.pose)
+  }}}
  }
  function dispose(el){
   frames.get(el)?.remove();frames.delete(el)
@@ -100,7 +109,9 @@ const portraitLive=(()=>{
      frame=surface(output.width,output.height);frame.className='liveFrame';frame.setAttribute('aria-hidden','true')
      frames.set(el,frame);el.append(frame)
     }
-    frame.getContext('2d').drawImage(output,0,0)
+    const ctx=frame.getContext('2d')
+    ctx.globalCompositeOperation='copy'
+    ctx.drawImage(output,0,0)
    }
   }
   if(!document.hidden&&Array.from(players.values()).some(item=>item.player))animation=requestAnimationFrame(tick)
@@ -169,7 +180,10 @@ const portraitLive=(()=>{
   const rect=el.getBoundingClientRect(),{width,height}=item.player.output
   const scale=Math.max(rect.width/width,rect.height/height)
   item.hit=performance.now()/1000+item.offset
-  item.burst=[(e.clientX-rect.left-rect.width/2)/scale+width/2,(e.clientY-rect.top)/scale]
+  const {size,x,y}=item.player.pose||{size:100,x:0,y:0}
+  const top=parseFloat(getComputedStyle(el.querySelector('.liveFrame')||el).objectPosition.split(' ')[1])||0
+  const localY=(e.clientY-rect.top+(height*scale-rect.height)*top/100)/scale
+  item.burst=[width/2+((e.clientX-rect.left-rect.width/2)/scale-width*x/100)*100/size,height/2+(localY-height*(.5+y/100))*100/size]
  })
  schedule()
  return {refresh}

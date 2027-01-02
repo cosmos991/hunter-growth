@@ -1,15 +1,48 @@
-// Keep only colours close to the selected strand, feathering fine edges and highlights.
-function isolateHair(layer,[u,v],d){
- const ctx=layer.getContext('2d'),x=Math.max(0,Math.floor(u-d*1.6)),y=Math.max(0,Math.floor(v-d*1.6))
- const w=Math.min(layer.width-x,Math.ceil(d*3.2)),h=Math.min(layer.height-y,Math.ceil(d*3.2))
- if(w<2||h<2)return
- const data=ctx.getImageData(x,y,w,h),a=data.data
- const k=(Math.min(w-1,Math.floor(u-x))+Math.min(h-1,Math.floor(v-y))*w)*4
- for(let i=0;i<a.length;i+=4){
-  const distance=Math.abs(a[i]-a[k])+Math.abs(a[i+1]-a[k+1])+Math.abs(a[i+2]-a[k+2])
-  a[i+3]*=clamp((310-distance)/154)
+// Cache the original pixels and an elliptical falloff. Sample each strand
+// once at its displaced coordinates, including alpha along its silhouette.
+function hairPatch(art,rig){
+ const zones=[2,4].filter(i=>rig.parts[i].on).map(i=>{
+  const [cx,cy,rx,ry,a]=region(i,rig),c=cos(a),s=sin(a)
+  const dx=Math.hypot(rx*c,ry*s),dy=Math.hypot(rx*s,ry*c)
+  return {cx,cy,rx,ry,c,s,dx,dy,i,part:rig.parts[i]}
+ })
+ if(!zones.length)return null
+ const x=Math.max(0,Math.floor(Math.min(...zones.map(z=>z.cx-z.dx))))
+ const y=Math.max(0,Math.floor(Math.min(...zones.map(z=>z.cy-z.dy))))
+ const w=Math.min(art.width,Math.ceil(Math.max(...zones.map(z=>z.cx+z.dx))))-x
+ const h=Math.min(art.height,Math.ceil(Math.max(...zones.map(z=>z.cy+z.dy))))-y
+ if(w<2||h<2)return null
+ const frame=art.getContext('2d').getImageData(x,y,w,h),pixels=frame.data,source=pixels.slice()
+ // Both regions share one patch so their bounding boxes never erase one another.
+ const weights=new Float32Array(w*h),owner=new Uint8Array(w*h),active=[]
+ zones.forEach(({cx,cy,rx,ry,c,s,part},index)=>{
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   const u=i+x-cx,v=j+y-cy,l=(u*c+v*s)/rx,t=(v*c-u*s)/ry
+   const f=1-l*l-t*t
+   if(f<=0)continue
+   const k=j*w+i,weight=Math.pow(f,1+part.soft/80)*clamp(.76+t*.6)
+   if(weight<=weights[k])continue
+   if(!weights[k])active.push(k)
+   weights[k]=weight
+   owner[k]=index
+  }
+ })
+ return (ctx,time,tilt)=>{
+  const shifts=zones.map(({i,part,rx})=>{
+   const phase=time*part.speed/100+(i===4?1.65:0)
+   const wind=sin(phase*1.9)+.45*sin(phase*3.2)+tilt*4
+   return Math.min(rx*.24,rig.unit*.075)*wind*part.strength/100
+  })
+  for(const k of active){
+   const col=k%w,pos=Math.max(0,Math.min(w-1,col-shifts[owner[k]]*weights[k]))
+   const left=Math.floor(pos),a=(k-col+left)*4,b=left===w-1?a:a+4
+   const t=pos-left,p=k*4,wa=(1-t)*source[a+3],wb=t*source[b+3],alpha=wa+wb
+   pixels[p+3]=alpha
+   if(alpha)for(let n=0;n<3;n++)pixels[p+n]=(source[a+n]*wa+source[b+n]*wb)/alpha
+   else pixels[p]=pixels[p+1]=pixels[p+2]=0
+  }
+  ctx.putImageData(frame,x,y)
  }
- ctx.putImageData(data,x,y)
 }
 function portraitMetrics(rig){
  const [l,r,h,b]=rig.points,x=(l[0]+r[0])/2,y=(l[1]+r[1])/2,d=Math.max(4,Math.hypot(r[0]-l[0],r[1]-l[1]))
@@ -18,17 +51,16 @@ function portraitMetrics(rig){
 function createPortrait(canvas,art,rig){
  const g=canvas.getContext('2d')
  let side=0,headLayer,hairLayer,shoulderLayer,skinTone
-let secondHair,chestMotion
+ let chestMotion
 function rebuild(){
  function oval(i){
   if(!rig.parts[i].on)return null
   const shape=new Path2D();shape.ellipse(...region(i,rig),0,TAU)
   const out=cut(shape,Math.max(1,rig.unit*rig.parts[i].soft/100))
-  if(i===2||i===4)isolateHair(out,rig.points[i],rig.unit)
   return out
  }
  chestMotion=chestPatch(art,region(7,rig),rig.parts[7])
- headLayer=oval(5);shoulderLayer=oval(3);hairLayer=oval(2);secondHair=oval(4)
+ headLayer=oval(5);shoulderLayer=oval(3);hairLayer=hairPatch(art,rig)
  refreshSkin()
 }
 function refreshSkin(){
@@ -87,20 +119,16 @@ function magic(age){
 }
 function draw(t,hit=-10,target=0,burst=[0,0]){
  const {x,y}=portraitMetrics(rig),d=rig.unit,age=t-hit,react=Math.exp(-age*1.7)*sin(age*6)
+ g.clearRect(0,0,canvas.width,canvas.height)
  g.drawImage(art,0,0)
  const p=rig.parts,fx=p[6],head=p[5],body=p[3]
  side+=(target-side)*.09
  const breath=body.on?sin(t*1.72*body.speed/100)*body.strength/100:0
- if(chestMotion)chestMotion(g,chestPhase(t,p[7],body))
  const tilt=(.005*sin(t*1.12*head.speed/100)+.009*side*fx.follow/100+.017*react)*head.strength/100
  const blink=blinkPhase((t%fx.interval-fx.interval/2)*1000/fx.duration+.4)
  const lid=Math.max(blink,blinkPhase((age-.1)/.46))
- for(const i of [2,4]){
-  if(!p[i].on)continue
-  const phase=t*p[i].speed/100+(i===4?1.65:0)
-  const wind=sin(phase*1.9)+.45*sin(phase*3.2)
-  layer(i===2?hairLayer:secondHair,x,y,(.016*wind+tilt*.2)*p[i].strength/100,0,-d*.014*breath*p[i].strength/100,1)
- }
+ hairLayer?.(g,t,tilt)
+ if(chestMotion)chestMotion(g,chestPhase(t,p[7],body))
  if(body.on)layer(shoulderLayer,...rig.points[3],0,0,-d*.022*breath,1)
  g.save()
  if(head.on){
