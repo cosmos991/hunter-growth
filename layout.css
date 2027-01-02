@@ -1,0 +1,111 @@
+/* The document owns long screens. Only the open sheet and combat log scroll independently. */
+html{scrollbar-gutter:stable;scroll-padding-block:8px}
+html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
+dialog{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#39536c transparent}
+body>svg[aria-hidden][width="0"]{position:fixed;inset:0;width:0;height:0;pointer-events:none}
+#home{height:100dvh}
+#flow{min-height:100dvh;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#flow>*{min-width:0}
+#flow[data-page=hub]{padding:0 15px;gap:clamp(9px,1.42dvh,15px)}
+#flow[data-page=hub]>header{margin:0 -15px calc(-1 * clamp(9px,1.42dvh,15px));padding:6px 14px;gap:6px}
+#flow[data-page=hub]>header i{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:0}
+#flow[data-page=hub]>header button{flex:none;border-radius:11px;min-height:36px}
+#flow[data-page=hub] #devHub{margin-left:auto;color:#9fb2cb;background:none;border-color:#2c405b;font:600 11px monospace}
+#flow[data-page=hub] #devHub+.aiLaunch{margin-left:0}
+#flow .devBar{margin-top:10px}
+#flow[data-page=hub] #hubBanner{margin-inline:-15px;height:clamp(158px,23dvh,245px);padding:13px 16px;background-position:50% 46%;border-bottom-color:#385776}
+#hubBanner h2{display:flex;align-items:center;gap:12px;max-width:100%;line-height:1.2}
+#hubBanner h2 small{display:flex;gap:4px;align-items:center;font-size:12px;color:#cad8ee;font-weight:500;letter-spacing:0;max-width:130px;overflow:hidden;white-space:nowrap}
+#hubBanner .glyph{width:14px;height:14px;flex:none}
+#hubBanner .speech{top:9%;border:1px solid #9cc9ee42;border-radius:14px 14px 14px 3px;line-height:1.5;background:#081527cf}
+#flow #hubBanner .hubActor{top:4%;height:192%}
+#flow #hubBanner .hubActor.cutout{height:168%}
+#flow[data-page=hub] #schedule{background:#0d1c31;border:1px solid #29415c;border-radius:11px;padding:10px 13px;min-height:42px}
+#flow #schedule strong{color:#a0f7ed;font-size:13px;font-variant-numeric:tabular-nums}
+#flow[data-page=hub]>article{border-radius:15px;padding:15px;gap:9px}
+#flow[data-page=hub] .missionBoard{background:linear-gradient(100deg,#112e46 0%,#0d2138e3 42%,#0b182b99),url(rooftop.png) center 45%/cover;border-color:#396885}
+#flow .missionBoard i{font:700 17px system-ui;color:#eeffff;letter-spacing:-.03em}
+#flow .missionBoard p{font-size:13px;line-height:1.4}
+#flow .missionBoard small{font-size:11px;color:#b8cde0}
+#flow .missionBoard button{margin-top:0;border-radius:10px}
+#flow .missionBoard button.primary{margin-top:4px;font-weight:800}
+#flow[data-page=hub] .raidShortcut{padding:12px 14px;margin:0;border-radius:13px;background:linear-gradient(115deg,#322538,#1e1b31 62%,#2a2232);border-color:#795570}
+#flow .raidShortcut small{margin-top:4px}
+.hubStatus{display:grid;grid-template-columns:1.16fr 1fr;gap:9px}
+#flow .hubStatus #crisisCard,#flow .hubStatus .license{padding:12px;gap:6px;border-radius:13px;min-width:0}
+#flow .hubStatus #crisisCard{background-position:center right;align-content:center}
+.hubStatus #crisisCard b{font-size:16px}
+.hubStatus #crisisCard span,.hubStatus #crisisCard small{font-size:11px}
+#flow .hubStatus .license{display:grid;grid-template-columns:31px 1fr;align-content:center;background:linear-gradient(130deg,#14334b,#0c1a30)}
+.hubStatus .license b{width:30px;font-size:23px}
+.hubStatus .license span{min-width:0}
+.hubStatus .license span small{display:block;color:#a3dff8;line-height:1.5}
+.hubStatus .license progress{display:block;margin:3px 0 0;width:100%}
+.hubStatus .license>small{grid-column:1/-1;color:#bccce2}
+.quickActions{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px 3px;border-block:1px solid #273950}
+#flow .quickActions button,#flow .quickActions #pauseButton{border:0;background:none;display:grid;justify-items:center;align-content:center;gap:6px;padding:6px 0;min-height:57px;font-size:12px;color:#d6e8fc}
+.quickActions button:nth-child(n+3) .glyph{color:#d2baff}
+#flow .quickActions #pauseButton .glyph{color:#f5d694}
+#flow[data-page=hub] .hubMenu{margin:auto -15px 0;padding:8px 9px max(8px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#12243a,#091526);border-color:#3c526b}
+#flow .hubMenu button,#flow .hubMenu .skillEntry{display:flex;flex-direction:column;justify-content:center;width:auto;gap:5px;padding:5px 1px;min-height:54px;font-size:12px}
+#flow .hubMenu .skillEntry{background:none;color:#8ff9ff;border:0;text-shadow:none}
+#flow .skillEntry .glyph{color:#95ffff}
+#flow .hubMenu .skillEntry small{position:absolute;white-space:nowrap;font:700 9px system-ui;border-radius:8px;margin:0;padding:1px 4px;top:-6px;right:0;color:#0c1828;background:#f9d797}
+#flow .hubMenu #summonButton{border-radius:14px}
+#flow .hubMenu button:active,#flow .quickActions button:active{background:#1d3850}
+#flow[data-page=skills] #skillTree header,#flow #smith header{position:sticky;top:0;z-index:5;align-items:center;margin:0 -18px;padding:6px 16px;background:#0b172af5;border-bottom:1px solid #284059;backdrop-filter:blur(12px)}
+#flow #skillTree header button{border-radius:10px;min-height:38px;min-width:46px;font-size:12px}
+#flow #skillTree header button:first-child{font-size:25px}
+#flow #skillTree .pathArt{border-radius:14px}
+#flow #skillTree .pathNode b{line-height:1.4}
+#flow #skillTree .pathLabel small{color:#a2bbd7}
+#flow #skillTree .respec{min-height:42px;border:1px solid #263d58;border-radius:10px}
+#flow #smith figure{margin-top:-12px}
+#flow #smith .tabs{position:sticky;top:51px;z-index:4;background:#0d1a2cf7;padding:6px 0}
+#flow #smith .tabs button{border-radius:10px;min-height:40px}
+html:has(#smith):not(:has(#flow[hidden])){scroll-padding-top:112px}
+html:has(#skillTree):not(:has(#flow[hidden])){scroll-padding-top:62px}
+main:has(#breakBar){height:min(100dvh,980px);min-height:min(100dvh,554px);padding-bottom:max(10px,env(safe-area-inset-bottom));gap:clamp(5px,1.05dvh,11px)}
+main #logs{overscroll-behavior:contain;min-height:30px;overflow-y:auto;overflow-wrap:anywhere;flex:1 1 0}
+main #grid button{border-radius:11px;min-height:62px;gap:4px}
+main #grid button.on{background:linear-gradient(125deg,#134b54,#103043);box-shadow:inset 0 0 0 1px #87ffed33,0 2px 14px #35f5ff12}
+main #grid button.finisher{background:linear-gradient(125deg,#372639,#1c1c31)}
+main #go{min-height:43px;border-radius:11px}
+main #breakBar,main #intent,main #orders{border-radius:10px}
+main #mana{font-variant-numeric:tabular-nums}
+main #gateName{display:inline-block;max-width:47vw;overflow:hidden;vertical-align:bottom;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:360px){
+ #flow .hubStatus #crisisCard,#flow .hubStatus .license{padding:9px 7px}
+ #flow .quickActions button,#flow .hubMenu button,#flow .hubMenu .skillEntry{font-size:11px}
+ #flow .quickActions{gap:1px}
+ #flow #schedule strong{font-size:12px}
+ #flow #hubBanner h2{font-size:21px}
+ main #grid button{font-size:10px}
+}
+@media(max-height:760px){
+ #flow[data-page=hub] .missionBoard{padding:12px;gap:6px}
+ #flow[data-page=hub] #hubBanner{height:155px}
+ main:has(#breakBar){padding-block:5px;gap:5px}
+ main #grid button,main.duo #grid button{min-height:43px;gap:1px;padding:4px 0}
+ main #grid button svg{display:none}
+ main #go{padding:9px}
+}
+@media(max-height:660px){
+ main.duo:has(#breakBar){gap:4px}
+ main.duo #arena{max-height:clamp(92px,18svh,118px)}
+ main.duo #logs{min-height:20px;line-height:1.4}
+ main.duo #go{min-height:38px;padding:7px}
+}
+@media(max-height:580px){main:has(#breakBar){min-height:554px}main.duo #arena{max-height:86px}main.duo #orders{padding:2px}main.duo .commands button{padding:5px 0}}
+#flow[data-page=hub] .activeJob{gap:8px;padding:13px 15px}
+#flow .activeJob #scan{flex:none;min-height:40px;border-radius:10px}
+#flow .activeJob .row{gap:8px;color:#d3e2f6}
+#flow .activeJob .row>div{min-width:0}
+#flow[data-page=hub] .activeJob h2{margin-top:3px;font-size:19px;letter-spacing:-.04em}
+#flow .activeJob .primary{margin-top:2px}
+#flow[data-page=hub]:has(.activeJob) #hubBanner{height:clamp(154px,20dvh,216px)}
+@media(min-height:761px) and (max-height:843px){
+ #flow[data-page=hub]{gap:10px}
+ #flow[data-page=hub] #hubBanner{height:clamp(155px,20dvh,170px)}
+ #flow[data-page=hub]>header{margin-bottom:-10px}
+}

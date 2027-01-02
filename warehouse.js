@@ -24,8 +24,10 @@ function workshopView(r){
  <div class="pieceGrid">${plans.map(([s,i])=>`<button class="piece" style="--hue:${tierColors[r]}" onclick="blueprint(${s},${i},${r})">${pieceIcon({slot:s})}<span><small>${canPay(gear.stock[r],bill(s,i,r))?'제작 가능':'재료 부족'}</small>${i===9?parts8[s]:slots[i]}</span></button>`).join('')}</div></section>`
 }
 function warehouse(tab=workTab,r=workGrade,notice=''){
+ const same=tab===workTab
  workTab=tab;workGrade=r
  if(tab===2)return smith(2)
+ const y=openSubview("smith",same)
  modal.close()
  const a=kit()
  flow.innerHTML=`<section id="smith" class="workshop">
@@ -40,7 +42,7 @@ function warehouse(tab=workTab,r=workGrade,notice=''){
  <button class="bossLink" onclick="bossForge()">◆　보스 세트 제작 · 증표 교환　›</button>
  <button onclick="lootGuide()">장비 드롭 확률 · 가공과 전투 안내　›</button>
  <button class="lookButton" onclick="appearance()">✧　AI 외형 변경　›</button></section>`
- window.scrollTo(0,0)
+ window.scrollTo(0,y)
 }
 function buildSheet(){
  const a=kit()

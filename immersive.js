@@ -14,12 +14,12 @@ function hubActor(c){
  return `<div class="hubActor ${!art&&c.card===0?'sunKnight':'softPortrait'}">${teamPortrait(c)}</div>`
 }
 
-document.body.insertAdjacentHTML("beforeend",`<svg style="position:absolute" width="0" height="0" aria-hidden="true"><defs><clipPath id="knightMask" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" transform="scale(.00277778 .00138889)" d="M0 201 Q13 212 32 219 L48 197 Q80 178 103 181 L85 184 Q40 165 12 184 L0 202 L0 177 Q31 153 64 164 L0 147 Q27 144 70 161 Q98 162 111 145 L91 156 L104 137 L80 141 L99 118 L81 114 L100 106 L93 101 L112 100 L116 88 L51 80 L111 75 L114 65 L88 47 L119 56 L130 39 L94 0 L140 30 L147 25 L146 0 L160 19 L177 16 L183 0 L191 17 L205 20 L218 0 L216 24 L229 30 L273 0 L240 40 L248 56 L279 45 L253 66 L255 76 L314 80 L249 89 L260 100 L238 88 Q248 107 277 115 L260 115 L278 134 L251 121 Q308 143 308 183 Q298 150 251 139 Q277 153 251 177 Q263 187 294 191 Q354 197 331 231 L355 224 L360 253 L360 720 L0 720 Z M121 81 Q126 36 177 26 L181 40 Q164 45 132 81 Z M190 26 Q236 36 245 81 L236 82 Q205 38 190 43 Z M261 149 Q267 168 250 175 Q277 166 261 149 Z M267 189 Q304 192 326 229 Q342 192 267 189 Z"/></clipPath></defs></svg>`)
+document.body.insertAdjacentHTML("beforeend",`<svg style="position:fixed;inset:0 auto auto 0;width:0;height:0;pointer-events:none" width="0" height="0" aria-hidden="true"><defs><clipPath id="knightMask" clipPathUnits="objectBoundingBox"><path clip-rule="evenodd" transform="scale(.00277778 .00138889)" d="M0 201 Q13 212 32 219 L48 197 Q80 178 103 181 L85 184 Q40 165 12 184 L0 202 L0 177 Q31 153 64 164 L0 147 Q27 144 70 161 Q98 162 111 145 L91 156 L104 137 L80 141 L99 118 L81 114 L100 106 L93 101 L112 100 L116 88 L51 80 L111 75 L114 65 L88 47 L119 56 L130 39 L94 0 L140 30 L147 25 L146 0 L160 19 L177 16 L183 0 L191 17 L205 20 L218 0 L216 24 L229 30 L273 0 L240 40 L248 56 L279 45 L253 66 L255 76 L314 80 L249 89 L260 100 L238 88 Q248 107 277 115 L260 115 L278 134 L251 121 Q308 143 308 183 Q298 150 251 139 Q277 153 251 177 Q263 187 294 191 Q354 197 331 231 L355 224 L360 253 L360 720 L0 720 Z M121 81 Q126 36 177 26 L181 40 Q164 45 132 81 Z M190 26 Q236 36 245 81 L236 82 Q205 38 190 43 Z M261 149 Q267 168 250 175 Q277 166 261 149 Z M267 189 Q304 192 326 229 Q342 192 267 189 Z"/></clipPath></defs></svg>`)
 
 function hubBanner(){
  const [image,line]=hubScenes[state.place],c=partner()
  return `<figure id="hubBanner" style="background-image:linear-gradient(0deg,#060e20ce,transparent 58%),url(${image}.png)">
- <h2>${places[state.place]}</h2>
+ <h2>${places[state.place]}<small>${glyph("pin")}${esc(state.city)}</small></h2>
  ${c?`<button id="talkPartner" aria-label="${esc(c.name)}와 대화" onclick="chat('동행',partner())">
  ${hubActor(c)}<span class="speech"><b>${esc(c.name)}　›</b>${esc(companionCue(c,state.place,line).split('\n')[0])}</span></button>`:
  '<button class="selectPartner" onclick="social()">＋ 동료 선택</button>'}

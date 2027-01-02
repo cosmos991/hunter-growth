@@ -255,10 +255,6 @@ function riskBars(){
  const r=report(),risk=ratedRisk(r),potential=Math.min(5,r.potential+hazard())
  return '<div class="risks">'+[risk,potential].map((v,j)=>`<div>${j?'잠재 위험도':'위험도'} <b>${v}/5</b><div>${[1,2,3,4,5].map(n=>'<span class="'+(n<=v?'filled':'')+'"></span>').join('')}</div></div>`).join('')+'</div>'
 }
-function gateSummary(){
- if(commission()!==0)return riskBars()
- return riskBars()+preview()+'<div class="modifiers"><span>디버프 · '+penalties[penalty()]+'</span><span>숨겨진 보상 · ?</span></div>'
-}
 function scanGate(){
  if(commission()!==0&&!career.defending&&!career.raid&&!career.exam){
   show(`<h3>${esc(titleOfGate())} · ${grade()}급</h3>${contractSummary()}${riskBars()}
@@ -389,6 +385,7 @@ function summary(next){
 }
 function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
  if(tab!==2)return warehouse(tab,rank)
+ const y=openSubview("smith",workTab===2)
  workTab=2
  modal.close()
  const rows=recipes.map(([name,a,b],i)=>row(9,name,stone(a)+' + '+stone(b),gear.relic===i,'inspectGem('+i+')',gear.owned.includes(i)?'보유':gear.gems[a]&&gear.gems[b]?'제작 가능':'미보유')).join('')
@@ -404,7 +401,7 @@ function smith(tab=0,rank=Math.max(0,gear.stock.findLastIndex(v=>v[2]>0))){
  <div class="items">${rows}</div>
  <small>서로 다른 마석 두 개를 조합해 장신구를 만드세요. 한 번에 하나만 장착할 수 있습니다.</small></section>`
  motes(flow.querySelector('figure'),16)
- window.scrollTo(0,0)
+ window.scrollTo(0,y)
 }
 function row(i,name,note,on,action,status='비교'){
  const path=['M4 20L9 15M5 11L13 19M8 14L17 4L22 2L20 7L10 17','M3 21L7 17M4 13L11 20M7 16L10 8L21 3L16 14L9 18Z','M3 21L9 15M3 11L13 21M6 14L16 2H22V8L11 18Z','M8 3L12 7L16 3L22 7L19 12L17 10V21H7V10L5 12L2 7Z','M12 2L21 6Q21 18 12 22Q3 18 3 6Z','M3 3Q18 5 21 21L3 3ZM4 20L20 4M14 4H20V10','M5 13V6Q5 3 9 5V3H13V5H17V7H20V14L16 18V22H7V18L3 14V10H6M7 18H16M9 5V10M13 5V10M17 7V11','M3 20L13 10M5 6L9 2L22 15L18 19Z','M3 21L15 9M13 3L21 2L20 10L13 9ZM4 16L8 20','M12 2L21 10L12 22L3 10ZM12 2L9 10L12 22L15 10ZM3 10H21'][i]

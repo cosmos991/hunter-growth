@@ -107,7 +107,7 @@ function crisisInfo(){
 function crisisCard(){
  const event=crisis()
  return `<button id="crisisCard" class="${event.phase}" onclick="crisisReport()">
- <small>도시 경보　${crisisDay()} / 7일　·　${district()} · 예상 ${crisisRating().grade}</small>
+ <small>${district()}　${crisisDay()}/7일 · 예상 ${crisisRating().grade}</small>
  <b>${phaseTitle()}　›</b><span>${crisisInfo()}</span></button>`
 }
 function crisisReport(){

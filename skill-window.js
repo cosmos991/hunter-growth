@@ -16,9 +16,10 @@ function sigil(j){
 }
 function skillWindow(i=state.arm){
  if(storyStorage.riftBattle)return
- modal.close();flow.dataset.page='skills'
+ modal.close()
+ const y=openSubview('skills',flow.querySelector('#skillTree')?.dataset.weapon===String(i))
  const a=pathFor(i),sp=artSP(i)
- flow.innerHTML=`<section id="skillTree">
+ flow.innerHTML=`<section id="skillTree" data-weapon="${i}">
  <header><button onclick="page('hub')" aria-label="돌아가기">‹</button><b>스킬 트리</b><button onclick="skillHelp(${i})">SP 안내</button></header>
  <div class="pathArt"><small>AWAKENING　/　0${weaponIds.indexOf(i)+1}</small><h2>${slots[i]}의 길</h2>
  <span>숙련 Lv.${1+Math.floor(Math.sqrt(xp[i]/4))}　·　${i===state.arm?'사용 중':ownedWeapon(i)?'보유':'미보유'}</span>
@@ -36,7 +37,7 @@ function skillWindow(i=state.arm){
  <div class="pathLabel"><strong>장착 기술</strong><small>${a.bar.filter(v=>v!=null).length} / 6</small></div>
  <div class="slotRow">${a.bar.map((j,n)=>`<button onclick="artInfo(${i},${j??loadKinds[n].find(q=>!a.bar.includes(q))})">${j==null?'＋':sigil(j)}<small>${artTypes[loadKinds[n][0]]}</small></button>`).join('')}</div>
  <button class="respec" onclick="resetPath(${i})">이 무기 초기화 · 20,000원</button></section>`
- window.scrollTo(0,0)
+ window.scrollTo(0,y)
 }
 function skillHelp(i){
  show(`<h3>성장 각성 · 스킬 포인트</h3>기본 3 SP · 헌터 승급마다 4 SP<br>등급별 첫 레이드 토벌과 장기 사건 첫 업적마다 1 SP<br>무기 숙련 5레벨마다 해당 무기 전용 1 SP

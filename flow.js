@@ -5,7 +5,17 @@ const state=JSON.parse(storyStorage.riftStory||'null')||{
 const places=['헌터 협회','게이트 앞','전망대','한강 카페']
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function persist(){storyStorage.riftStory=JSON.stringify(state)}
+// Keep one document scroller. Back from a subview restores the hub, while
+// refreshing a subview retains its own position (e.g. after a skill upgrade).
+let hubY=0
+function openSubview(view,keep=true){
+ const previous=flow.dataset.page
+ if(previous==='hub')hubY=window.scrollY
+ flow.dataset.page=view
+ return previous===view&&keep?window.scrollY:0
+}
 function page(key){
+ const back=key==='hub'&&!flow.hidden&&['skills','smith'].includes(flow.dataset.page)
  modal.close();home.hidden=battle.hidden=true;flow.hidden=false
  state.page=key;persist()
  if(key==='hub'&&state.field){
@@ -33,20 +43,23 @@ function page(key){
  <button class="draft" onclick="draftAI('event',this)">✦ 인트로 AI 초안</button>
  <div class="pair"><button onclick="page('sheet')">수정</button><button class="primary" onclick="page('hub')">협회로 이동　›</button></div>`,
  hub:()=>hubBanner()+`
- <div class="row"><strong>${glyph("pin")}${city}</strong><small>게이트 공략　${s.clears}회</small></div>
  ${scheduleBar()}
- ${crisisCard()}${rankCard()}
- ${s.job?`<article><i>진행 중　 /　${grade()}급</i><div class="row"><h2>${esc(titleOfGate())}</h2><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
- ${contractSummary()}${gateSummary()}
+ ${s.job?`<article class="activeJob">
+ <div class="row"><div><i>${grade()}급 · ${contract()[0]} 진행 중</i><h2>${esc(titleOfGate())}</h2></div><button id="scan" onclick="scanGate()">게이트 탐색 〉</button></div>
+ <div class="row"><span>${contract()[3]}</span><small>${contract()[1]}시간 · 피로 +${contract()[2]}</small></div>
+ ${riskBars()}
  <button class="primary" onclick="mission()">${s.place===1?'게이트 입장 · '+contract()[1]+'시간':'게이트 앞으로 이동'}　›</button></article>`:s.place?'<article><i>협회 의뢰 게시판</i><button onclick="moveTo(0)">협회로 이동</button></article>':board()}
  ${raidShortcut()}
- <div class="row"><strong>자유 행동</strong><button id="pauseButton" onclick="restMenu()">☾　휴식</button></div>
- <div class="pair"><button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button></div>
- <div class="pair"><button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button></div>
- <button class="skillEntry" onclick="skillWindow()">성장 각성　·　스킬 트리 <span>${artSP(state.arm).shared+artSP(state.arm).mine} SP　›</span></button>
- <nav class="hubMenu"  aria-label="헌터 메뉴">
- <button onclick="smith()">장비 공방</button>
+ <div class="hubStatus">${crisisCard()}${rankCard()}</div>
+ <section class="quickActions" aria-label="자유 행동">
+ <button onclick="travel()">장소 이동</button><button onclick="chat('단말')">단말 채팅</button>
+ <button onclick="social('만남')">만남</button><button onclick="social('데이트')">데이트</button>
+ <button id="pauseButton" onclick="restMenu()">휴식</button>
+ </section>
+ <nav class="hubMenu" aria-label="헌터 메뉴">
  <button onclick="profile()">캐릭터 시트</button>
+ <button onclick="smith()">장비 공방</button>
+ <button class="skillEntry" onclick="skillWindow()">스킬 트리${skillBadge()}</button>
  <button id="teamButton" onclick="social()">동료 관리</button>
  <button id="summonButton" onclick="recruitDesk()">가챠</button>
  </nav>`
@@ -56,17 +69,20 @@ function page(key){
  if(key==='hub'){
   updateTeamBadge()
   const header=flow.querySelector('header')
-  ;(devMode?header:flow.querySelector('.hubMenu')).insertAdjacentHTML(devMode?'afterend':'beforebegin',devMode?
-   '<div class="devBar"><button onclick="devPanel()">⚙ 개발자 모드</button><button onclick="toggleDeveloper()">테스트 종료</button></div>':
-   '<button id="devHub" onclick="toggleDeveloper()">⚙ 개발자 모드</button>')
+  if(devMode)header.insertAdjacentHTML('afterend','<div class="devBar"><button onclick="devPanel()">⚙ 개발자 모드</button><button onclick="toggleDeveloper()">테스트 종료</button></div>')
+  else header.querySelector('button').insertAdjacentHTML('beforebegin','<button id="devHub" onclick="toggleDeveloper()" aria-label="개발자 모드" title="개발자 모드">DEV</button>')
  }
- flow.querySelector('header button').insertAdjacentHTML('beforebegin','<button class="aiLaunch" onclick="aiSettings()">AI 설정</button>')
- window.scrollTo(0,0)
+ flow.querySelector('header button[aria-label=타이틀]').insertAdjacentHTML('beforebegin','<button class="aiLaunch" onclick="aiSettings()">AI 설정</button>')
+ window.scrollTo(0,back?hubY:0)
  const form=flow.querySelector('form')
  if(form){
  form.oninput=()=>{delete s.prose;for(const [field,val] of new FormData(form))s[field]=field==='arm'?Number(val):val.trim();persist()}
  form.onsubmit=event=>{event.preventDefault();form.oninput();if(!s.city||!s.world||key==='sheet'&&!s.name)return show('빈칸을 채워 주세요.');page(key==='world'?'sheet':'intro')}
  }
+}
+function skillBadge(){
+ const {shared,mine}=artSP(state.arm)
+ return shared+mine>0?'<small>'+ (shared+mine)+' SP</small>':''
 }
 function travel(){show('<h3>장소 이동</h3>'+places.map((a,j)=>`<button onclick="moveTo(${j})" ${j===state.place?'disabled':''}>${a}${j===state.place?' · 현재 위치':''}</button>`).join(''))}
 function profile(){show(`<h3>${esc(state.name)} · ${state.age}세</h3><button class="on" onclick="records(true)">${glyph("sword")}　무기 숙련도　›</button><button onclick="appearance()">AI 외형 변경</button><button onclick="hunterFile()">${grades[hunterRank()]}급 · 협회 공적 ${state.merit}점</button><strong>성장　/　${arms[state.arm][0]}</strong><p>${esc(state.bio)}</p><h4>${esc(state.city)}</h4><p>${esc(state.world)}</p>`)}

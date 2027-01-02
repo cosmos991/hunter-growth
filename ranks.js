@@ -61,7 +61,7 @@ function creditContract(rank){
 function rankCard(){
  const rank=hunterRank(),next=thresholds[rank+1]
  const progress=next?criteria().reduce((sum,[,v,n],i)=>sum+Math.min(1,i===0?(v-thresholds[rank])/(n-thresholds[rank]):i===2?(v-1)/(n-1):n?v/n:1),0)/4:1
- return `<button class="license" onclick="hunterFile()"><b>${grades[rank]}</b><span>헌터 등급　<small>${next?eligible()?'시험 응시 가능':grades[rank+1]+'급 준비 '+Math.floor(progress*100)+'%':'최고 등급'}</small><progress value="${progress}" max="1"></progress></span><small>도감 ${Object.keys(state.kills).length}/${beasts.length}　〉</small></button>`
+ return `<button class="license" onclick="hunterFile()"><b>${grades[rank]}</b><span>헌터 등급<small>${next?eligible()?'시험 응시 가능':grades[rank+1]+'급 준비 '+Math.floor(progress*100)+'%':'최고 등급'}</small><progress value="${progress}" max="1"></progress></span><small>공략 ${state.clears}회 · 도감 ${Object.keys(state.kills).length}/${beasts.length}</small></button>`
 }
 function hunterFile(){
  const rank=hunterRank()

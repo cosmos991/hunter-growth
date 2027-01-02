@@ -47,10 +47,10 @@ function offlineList(){
 }
 function board(){
  if(state.job)return ''
- return `<article><i>협회 의뢰 게시판</i>
- ${state.board?.length&&!requesting?'<button onclick="listMissions()">받은 임무 보기　'+state.board.length+'건</button>':'<p>게이트 5곳의 조사 정보를 받아보세요.</p>'}
+ return `<article class="missionBoard"><i>협회 의뢰 게시판</i>
+ ${state.board?.length&&!requesting?'<button onclick="listMissions()">받은 임무 보기　'+state.board.length+'건</button>':'<p>새 게이트 5곳을 조사할 수 있어요.</p>'}
  <button class="primary" ${requesting?'disabled':''} onclick="requestMissions()">${requesting?'임무 생성 중…':'임무 리스트 받아오기'}</button>
- <small>${requesting?'협회에서 게이트 5곳을 조사하고 있습니다.':state.board?.length?'새 목록을 받으면 미수주 의뢰가 교체됩니다.':'AI 생성에 배경 키워드와 공략 횟수를 사용합니다.'}</small></article>`
+ <small>${requesting?'협회에서 게이트 5곳을 조사하고 있습니다.':state.board?.length?'새 목록을 받으면 미수주 의뢰가 교체됩니다.':'AI 생성 시 세계관 키워드와 공략 횟수를 사용해요.'}</small></article>`
 }
 async function requestMissions(){
  if(requesting||state.job)return
